@@ -1,0 +1,380 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Active Workout — Crew</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#062121',
+        'light-on-primary': '#EEEEEE',
+        'light-primary-container': '#0B3B3B',
+        'light-on-primary-container': '#E4DCAD',
+        'light-secondary': '#E4DCAD',
+        'light-on-secondary': '#062121',
+        'light-secondary-container': '#F2ECD0',
+        'light-on-secondary-container': '#062121',
+        'light-tertiary': '#181810',
+        'light-on-tertiary': '#EEEEEE',
+        'light-tertiary-container': '#2C2C20',
+        'light-on-tertiary-container': '#E4DCAD',
+        'light-error': '#E4DCAD',
+        'light-on-error': '#062121',
+        'light-error-container': '#181810',
+        'light-on-error-container': '#E4DCAD',
+        'light-background': '#EEEEEE',
+        'light-on-background': '#062121',
+        'light-surface': '#EEEEEE',
+        'light-surface-dim': '#E0E0E0',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F5F5F5',
+        'light-surface-container': '#EBEBEB',
+        'light-surface-container-high': '#E0E0E0',
+        'light-surface-container-highest': '#D6D6D6',
+        'light-on-surface': '#062121',
+        'light-surface-variant': '#E4DCAD',
+        'light-on-surface-variant': '#181810',
+        'light-outline': '#0B3B3B',
+        'light-outline-variant': '#C9C9C9',
+        'light-inverse-surface': '#062121',
+        'light-inverse-on-surface': '#EEEEEE',
+        'light-inverse-primary': '#E4DCAD',
+        'dark-primary': '#E4DCAD',
+        'dark-on-primary': '#062121',
+        'dark-primary-container': '#0B3B3B',
+        'dark-on-primary-container': '#E4DCAD',
+        'dark-secondary': '#E4DCAD',
+        'dark-on-secondary': '#062121',
+        'dark-secondary-container': '#181810',
+        'dark-on-secondary-container': '#E4DCAD',
+        'dark-tertiary': '#0B3B3B',
+        'dark-on-tertiary': '#EEEEEE',
+        'dark-tertiary-container': '#062121',
+        'dark-on-tertiary-container': '#E4DCAD',
+        'dark-error': '#E4DCAD',
+        'dark-on-error': '#062121',
+        'dark-error-container': '#181810',
+        'dark-on-error-container': '#E4DCAD',
+        'dark-background': '#062121',
+        'dark-on-background': '#EEEEEE',
+        'dark-surface': '#062121',
+        'dark-surface-dim': '#181810',
+        'dark-surface-bright': '#0B3B3B',
+        'dark-surface-container-lowest': '#0D2424',
+        'dark-surface-container-low': '#132926',
+        'dark-surface-container': '#1A2E2A',
+        'dark-surface-container-high': '#223630',
+        'dark-surface-container-highest': '#2A3E36',
+        'dark-on-surface': '#EEEEEE',
+        'dark-surface-variant': '#181810',
+        'dark-on-surface-variant': '#A8B0B0',
+        'dark-outline': '#485C58',
+        'dark-outline-variant': '#263D3B',
+        'dark-inverse-surface': '#EEEEEE',
+        'dark-inverse-on-surface': '#062121',
+        'dark-inverse-primary': '#062121',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '16px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '18px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.8px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['17px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-lg': ['24px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'mono-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .crew-canvas {
+      background-color: #062121;
+      background-image:
+        radial-gradient(circle at 50% 25%, rgba(228, 220, 173, 0.09) 0%, transparent 45%),
+        radial-gradient(rgba(238, 238, 238, 0.08) 1px, transparent 1px),
+        linear-gradient(135deg, #062121 0%, #181810 100%);
+      background-size: 100% 100%, 24px 24px, 100% 100%;
+    }
+    .glass-card {
+      background: rgba(238, 238, 238, 0.06);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(228, 220, 173, 0.20);
+      box-shadow: inset 1px 1px 0 rgba(228, 220, 173, 0.16), inset -1px -1px 0 rgba(238, 238, 238, 0.04);
+    }
+    .glass-card-elevated {
+      background: rgba(238, 238, 238, 0.10);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(228, 220, 173, 0.28);
+    }
+    .glass-pill {
+      background: rgba(238, 238, 238, 0.08);
+      border: 1px solid rgba(238, 238, 238, 0.14);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body class="bg-dark-background text-dark-on-surface font-body antialiased">
+
+  <!-- Full-Screen Distraction-Free Modal: Zero feed, zero notifications, zero bottom nav -->
+  <div class="crew-canvas min-h-[884px] max-w-[430px] mx-auto px-page-margin py-gutter-xl flex flex-col gap-gutter-lg" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top Bar: Session Timer, Collapsed Music Pill, End Button -->
+    <header class="flex items-center justify-between gap-gutter-sm">
+      <div class="glass-pill px-gutter-md py-gutter-xs rounded-full inline-flex items-center gap-gutter-xs">
+        <span class="w-2 h-2 rounded-full bg-dark-primary"></span>
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface tabular-nums">12:04</span>
+      </div>
+
+      <button type="button" onclick="toggleMusic(this)" class="glass-pill px-gutter-md py-gutter-xs rounded-full inline-flex items-center gap-gutter-xs text-dark-on-surface">
+        <span class="material-symbols-outlined text-body-md text-dark-primary">music_note</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Skip / Pause</span>
+      </button>
+
+      <a href="../crew-home/CrewHome.html" class="glass-pill px-gutter-md py-gutter-xs rounded-full font-label text-label-sm text-dark-primary">
+        <span data-design-text-token="label-sm">End</span>
+      </a>
+    </header>
+
+    <!-- Center Hero Card: Single Exercise Focus -->
+    <section class="glass-card-elevated rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+      <div class="flex items-start justify-between gap-gutter-sm">
+        <div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-primary">EXERCISE 2 OF 4 · CHEST</span>
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-dark-on-surface">Incline Dumbbell Press</h1>
+        </div>
+        <button type="button" onclick="swapExercise(this)" class="glass-pill px-gutter-md py-gutter-xs rounded-full inline-flex items-center gap-gutter-xs text-dark-on-surface shrink-0">
+          <span class="material-symbols-outlined text-body-md text-dark-primary">sync</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Swap Machine</span>
+        </button>
+      </div>
+
+      <!-- Clean Looping Movement Line-Art Diagram (inspired by screenshot) -->
+      <div class="rounded-md bg-dark-surface-container-lowest p-gutter-md flex items-center justify-center">
+        <svg width="220" height="108" viewBox="0 0 220 108" fill="none" aria-label="Incline dumbbell press movement diagram">
+          <!-- Incline Bench -->
+          <path d="M46 88 L88 52 L106 58 L66 94 Z" stroke="#EEEEEE" stroke-opacity="0.4" stroke-width="1.5"></path>
+          <line x1="60" y1="90" x2="60" y2="100" stroke="#EEEEEE" stroke-opacity="0.4" stroke-width="1.5"></line>
+          <line x1="118" y1="78" x2="118" y2="100" stroke="#EEEEEE" stroke-opacity="0.4" stroke-width="1.5"></line>
+          <!-- Lifter Line-Art -->
+          <circle cx="96" cy="40" r="7" stroke="#EEEEEE" stroke-width="1.6"></circle>
+          <path d="M98 48 L124 68 L148 68 L156 92" stroke="#EEEEEE" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+          <path d="M104 52 L104 22" stroke="#E4DCAD" stroke-width="2" stroke-linecap="round"></path>
+          <path d="M114 54 L122 24" stroke="#E4DCAD" stroke-width="2" stroke-linecap="round"></path>
+          <!-- Dumbbells -->
+          <rect x="94" y="16" width="20" height="6" rx="2" fill="#E4DCAD"></rect>
+          <rect x="114" y="18" width="20" height="6" rx="2" fill="#E4DCAD"></rect>
+        </svg>
+      </div>
+
+      <!-- Common Mistake Collapsible Tip -->
+      <button type="button" onclick="toggleTip()" class="glass-pill rounded-md px-gutter-md py-gutter-sm flex items-center justify-between text-left">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-body-md text-dark-primary">lightbulb</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface">Common Mistake: Elbows flared too wide</span>
+        </div>
+        <span class="material-symbols-outlined text-body-md text-dark-on-surface-variant">expand_more</span>
+      </button>
+      <p id="mistake-tip" hidden class="text-body-sm text-dark-on-surface-variant px-gutter-xs">Tuck your elbows at a 45° angle to keep your shoulders comfortable and push smoothly.</p>
+    </section>
+
+    <!-- Rest Timer Bar with Sleek Waveform & Screen Flash On -->
+    <section class="glass-card rounded-lg p-gutter-md flex flex-col gap-gutter-sm" aria-label="Rest timer">
+      <div class="flex items-center justify-between">
+        <button type="button" onclick="adjustRest(-15)" class="glass-pill px-gutter-md py-gutter-xs rounded-full font-mono text-mono-sm text-dark-on-surface">-15s</button>
+        <div class="text-center">
+          <p id="rest-readout" data-design-text-token="mono-lg" class="font-mono text-mono-lg text-dark-primary tabular-nums">01:15 Rest</p>
+        </div>
+        <button type="button" onclick="adjustRest(15)" class="glass-pill px-gutter-md py-gutter-xs rounded-full font-mono text-mono-sm text-dark-on-surface">+15s</button>
+      </div>
+      <!-- Waveform Bars -->
+      <div class="flex items-center justify-between gap-1 px-gutter-xs h-5" aria-hidden="true">
+        <span class="w-1 h-4 rounded-full bg-dark-primary"></span>
+        <span class="w-1 h-5 rounded-full bg-dark-primary"></span>
+        <span class="w-1 h-3 rounded-full bg-dark-primary"></span>
+        <span class="w-1 h-5 rounded-full bg-dark-primary"></span>
+        <span class="w-1 h-4 rounded-full bg-dark-primary"></span>
+        <span class="w-1 h-3 rounded-full bg-dark-primary"></span>
+        <span class="w-1 h-5 rounded-full bg-dark-primary"></span>
+        <span class="w-1 h-4 rounded-full bg-dark-primary"></span>
+        <span class="w-1 h-4 rounded-full bg-dark-primary"></span>
+        <span class="w-1 h-3 rounded-full bg-dark-outline-variant"></span>
+        <span class="w-1 h-5 rounded-full bg-dark-outline-variant"></span>
+        <span class="w-1 h-3 rounded-full bg-dark-outline-variant"></span>
+        <span class="w-1 h-4 rounded-full bg-dark-outline-variant"></span>
+        <span class="w-1 h-3 rounded-full bg-dark-outline-variant"></span>
+      </div>
+      <div class="flex items-center justify-center gap-gutter-xs">
+        <span class="material-symbols-outlined text-body-sm text-dark-primary">flash_on</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Screen Flash On for loud gyms</span>
+      </div>
+    </section>
+
+    <!-- 1-Tap Set Logger -->
+    <section class="glass-card rounded-lg p-gutter-md flex flex-col gap-gutter-sm" aria-label="Set logger">
+      <div class="grid grid-cols-12 text-center pb-gutter-xs border-b border-dark-outline-variant">
+        <span data-design-text-token="label-sm" class="col-span-2 font-label text-label-sm text-dark-on-surface-variant">SET</span>
+        <span data-design-text-token="label-sm" class="col-span-4 font-label text-label-sm text-dark-on-surface-variant">KG</span>
+        <span data-design-text-token="label-sm" class="col-span-4 font-label text-label-sm text-dark-on-surface-variant">REPS</span>
+        <span data-design-text-token="label-sm" class="col-span-2 font-label text-label-sm text-dark-on-surface-variant">DONE</span>
+      </div>
+
+      <!-- Set 1 (Checked) -->
+      <div class="grid grid-cols-12 items-center gap-gutter-xs py-gutter-xs">
+        <span data-design-text-token="mono-md" class="col-span-2 text-center font-mono text-mono-md text-dark-primary">1</span>
+        <div class="col-span-4 flex items-center justify-center gap-gutter-xs">
+          <button type="button" onclick="stepVal(this,-2.5)" class="w-6 h-6 rounded-full glass-pill text-dark-on-surface text-body-sm">-</button>
+          <span data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-on-surface tabular-nums">12.5</span>
+          <button type="button" onclick="stepVal(this,2.5)" class="w-6 h-6 rounded-full glass-pill text-dark-on-surface text-body-sm">+</button>
+        </div>
+        <div class="col-span-4 flex items-center justify-center gap-gutter-xs">
+          <button type="button" onclick="stepVal(this,-1)" class="w-6 h-6 rounded-full glass-pill text-dark-on-surface text-body-sm">-</button>
+          <span data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-on-surface tabular-nums">10</span>
+          <button type="button" onclick="stepVal(this,1)" class="w-6 h-6 rounded-full glass-pill text-dark-on-surface text-body-sm">+</button>
+        </div>
+        <div class="col-span-2 flex justify-center">
+          <button type="button" onclick="toggleSet(this)" aria-pressed="true" class="w-9 h-9 rounded-full bg-dark-primary text-dark-on-primary inline-flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-md">check</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Set 2 -->
+      <div class="grid grid-cols-12 items-center gap-gutter-xs py-gutter-xs">
+        <span data-design-text-token="mono-md" class="col-span-2 text-center font-mono text-mono-md text-dark-on-surface">2</span>
+        <div class="col-span-4 flex items-center justify-center gap-gutter-xs">
+          <button type="button" onclick="stepVal(this,-2.5)" class="w-6 h-6 rounded-full glass-pill text-dark-on-surface text-body-sm">-</button>
+          <span data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-on-surface tabular-nums">12.5</span>
+          <button type="button" onclick="stepVal(this,2.5)" class="w-6 h-6 rounded-full glass-pill text-dark-on-surface text-body-sm">+</button>
+        </div>
+        <div class="col-span-4 flex items-center justify-center gap-gutter-xs">
+          <button type="button" onclick="stepVal(this,-1)" class="w-6 h-6 rounded-full glass-pill text-dark-on-surface text-body-sm">-</button>
+          <span data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-on-surface tabular-nums">10</span>
+          <button type="button" onclick="stepVal(this,1)" class="w-6 h-6 rounded-full glass-pill text-dark-on-surface text-body-sm">+</button>
+        </div>
+        <div class="col-span-2 flex justify-center">
+          <button type="button" onclick="toggleSet(this)" aria-pressed="false" class="w-9 h-9 rounded-full glass-pill text-dark-on-surface-variant inline-flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-md">check</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Set 3 -->
+      <div class="grid grid-cols-12 items-center gap-gutter-xs py-gutter-xs">
+        <span data-design-text-token="mono-md" class="col-span-2 text-center font-mono text-mono-md text-dark-on-surface">3</span>
+        <div class="col-span-4 flex items-center justify-center gap-gutter-xs">
+          <button type="button" onclick="stepVal(this,-2.5)" class="w-6 h-6 rounded-full glass-pill text-dark-on-surface text-body-sm">-</button>
+          <span data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-on-surface tabular-nums">12.5</span>
+          <button type="button" onclick="stepVal(this,2.5)" class="w-6 h-6 rounded-full glass-pill text-dark-on-surface text-body-sm">+</button>
+        </div>
+        <div class="col-span-4 flex items-center justify-center gap-gutter-xs">
+          <button type="button" onclick="stepVal(this,-1)" class="w-6 h-6 rounded-full glass-pill text-dark-on-surface text-body-sm">-</button>
+          <span data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-on-surface tabular-nums">10</span>
+          <button type="button" onclick="stepVal(this,1)" class="w-6 h-6 rounded-full glass-pill text-dark-on-surface text-body-sm">+</button>
+        </div>
+        <div class="col-span-2 flex justify-center">
+          <button type="button" onclick="toggleSet(this)" aria-pressed="false" class="w-9 h-9 rounded-full glass-pill text-dark-on-surface-variant inline-flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-md">check</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    let restSec = 75;
+    function adjustRest(delta) {
+      restSec = Math.max(15, restSec + delta);
+      const m = String(Math.floor(restSec / 60)).padStart(2, '0');
+      const s = String(restSec % 60).padStart(2, '0');
+      document.getElementById('rest-readout').textContent = m + ':' + s + ' Rest';
+    }
+    function toggleTip() {
+      document.getElementById('mistake-tip').toggleAttribute('hidden');
+    }
+    function stepVal(btn, delta) {
+      const span = btn.parentElement.querySelector('span');
+      const next = Math.max(0, parseFloat(span.textContent) + delta);
+      span.textContent = Number.isInteger(next) ? String(next) : next.toFixed(1);
+    }
+    function toggleSet(btn) {
+      const on = btn.getAttribute('aria-pressed') === 'true';
+      btn.setAttribute('aria-pressed', !on ? 'true' : 'false');
+      btn.className = !on
+        ? 'w-9 h-9 rounded-full bg-dark-primary text-dark-on-primary inline-flex items-center justify-center'
+        : 'w-9 h-9 rounded-full glass-pill text-dark-on-surface-variant inline-flex items-center justify-center';
+    }
+    function swapExercise(btn) {
+      const h1 = document.querySelector('h1');
+      h1.textContent = h1.textContent.includes('Incline') ? 'Machine Chest Press' : 'Incline Dumbbell Press';
+    }
+    function toggleMusic(btn) {
+      const s = btn.querySelectorAll('span')[1];
+      s.textContent = s.textContent === 'Skip / Pause' ? 'Paused' : 'Skip / Pause';
+    }
+  </script>
+
+
+</body></html>

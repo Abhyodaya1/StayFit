@@ -1,0 +1,354 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gear &amp; Plans — Crew</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#062121',
+        'light-on-primary': '#EEEEEE',
+        'light-primary-container': '#0B3B3B',
+        'light-on-primary-container': '#E4DCAD',
+        'light-secondary': '#E4DCAD',
+        'light-on-secondary': '#062121',
+        'light-secondary-container': '#F2ECD0',
+        'light-on-secondary-container': '#062121',
+        'light-tertiary': '#181810',
+        'light-on-tertiary': '#EEEEEE',
+        'light-tertiary-container': '#2C2C20',
+        'light-on-tertiary-container': '#E4DCAD',
+        'light-error': '#E4DCAD',
+        'light-on-error': '#062121',
+        'light-error-container': '#181810',
+        'light-on-error-container': '#E4DCAD',
+        'light-background': '#EEEEEE',
+        'light-on-background': '#062121',
+        'light-surface': '#EEEEEE',
+        'light-surface-dim': '#E0E0E0',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F5F5F5',
+        'light-surface-container': '#EBEBEB',
+        'light-surface-container-high': '#E0E0E0',
+        'light-surface-container-highest': '#D6D6D6',
+        'light-on-surface': '#062121',
+        'light-surface-variant': '#E4DCAD',
+        'light-on-surface-variant': '#181810',
+        'light-outline': '#0B3B3B',
+        'light-outline-variant': '#C9C9C9',
+        'light-inverse-surface': '#062121',
+        'light-inverse-on-surface': '#EEEEEE',
+        'light-inverse-primary': '#E4DCAD',
+        'dark-primary': '#E4DCAD',
+        'dark-on-primary': '#062121',
+        'dark-primary-container': '#0B3B3B',
+        'dark-on-primary-container': '#E4DCAD',
+        'dark-secondary': '#E4DCAD',
+        'dark-on-secondary': '#062121',
+        'dark-secondary-container': '#181810',
+        'dark-on-secondary-container': '#E4DCAD',
+        'dark-tertiary': '#0B3B3B',
+        'dark-on-tertiary': '#EEEEEE',
+        'dark-tertiary-container': '#062121',
+        'dark-on-tertiary-container': '#E4DCAD',
+        'dark-error': '#E4DCAD',
+        'dark-on-error': '#062121',
+        'dark-error-container': '#181810',
+        'dark-on-error-container': '#E4DCAD',
+        'dark-background': '#062121',
+        'dark-on-background': '#EEEEEE',
+        'dark-surface': '#062121',
+        'dark-surface-dim': '#181810',
+        'dark-surface-bright': '#0B3B3B',
+        'dark-surface-container-lowest': '#0D2424',
+        'dark-surface-container-low': '#132926',
+        'dark-surface-container': '#1A2E2A',
+        'dark-surface-container-high': '#223630',
+        'dark-surface-container-highest': '#2A3E36',
+        'dark-on-surface': '#EEEEEE',
+        'dark-surface-variant': '#181810',
+        'dark-on-surface-variant': '#A8B0B0',
+        'dark-outline': '#485C58',
+        'dark-outline-variant': '#263D3B',
+        'dark-inverse-surface': '#EEEEEE',
+        'dark-inverse-on-surface': '#062121',
+        'dark-inverse-primary': '#062121',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '16px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '18px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.8px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['17px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-lg': ['24px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'mono-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .crew-canvas {
+      background-color: #062121;
+      background-image:
+        radial-gradient(circle at 20% 18%, rgba(228, 220, 173, 0.10) 0%, transparent 40%),
+        radial-gradient(circle at 80% 60%, rgba(11, 59, 59, 0.25) 0%, transparent 45%),
+        radial-gradient(rgba(238, 238, 238, 0.08) 1px, transparent 1px),
+        linear-gradient(135deg, #062121 0%, #181810 100%);
+      background-size: 100% 100%, 100% 100%, 24px 24px, 100% 100%;
+    }
+    .glass-card {
+      background: rgba(238, 238, 238, 0.06);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(228, 220, 173, 0.20);
+      box-shadow: inset 1px 1px 0 rgba(228, 220, 173, 0.16), inset -1px -1px 0 rgba(238, 238, 238, 0.04);
+    }
+    .glass-card-elevated {
+      background: rgba(238, 238, 238, 0.10);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(228, 220, 173, 0.28);
+      box-shadow: inset 1px 1px 0 rgba(228, 220, 173, 0.24), inset -1px -1px 0 rgba(238, 238, 238, 0.04);
+    }
+    .glass-pill {
+      background: rgba(238, 238, 238, 0.07);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(238, 238, 238, 0.14);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body class="bg-dark-background text-dark-on-surface font-body antialiased">
+
+  <div class="crew-canvas min-h-[884px] max-w-[430px] mx-auto flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <header class="px-page-margin pt-gutter-xl pb-gutter-md flex items-center justify-between">
+      <div class="flex flex-col">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-primary">GEAR &amp; PLANS</span>
+        <h1 data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-dark-on-surface">Build your session</h1>
+      </div>
+      <a href="../crew-timeline/CrewTimeline.html" class="glass-pill px-gutter-md py-gutter-xs rounded-full inline-flex items-center gap-gutter-xs">
+        <span class="material-symbols-outlined text-body-md text-dark-primary">lock_open</span>
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-primary tabular-nums">8/24</span>
+      </a>
+    </header>
+
+    <main class="flex-1 px-page-margin pb-32 flex flex-col gap-gutter-lg">
+      <!-- Top Toggle: Scan Gear vs My Places -->
+      <div class="glass-card rounded-full p-gutter-xs grid grid-cols-2 gap-gutter-xs">
+        <button type="button" class="py-gutter-sm px-gutter-md rounded-full bg-dark-primary text-dark-on-primary font-label text-label-md inline-flex items-center justify-center gap-gutter-xs">
+          <span class="material-symbols-outlined text-body-md">photo_camera</span>
+          <span data-design-text-token="label-md">Scan Gear</span>
+        </button>
+        <a href="../crew-places/CrewPlaces.html" class="py-gutter-sm px-gutter-md rounded-full text-dark-on-surface-variant font-label text-label-md inline-flex items-center justify-center gap-gutter-xs">
+          <span class="material-symbols-outlined text-body-md">location_on</span>
+          <span data-design-text-token="label-md">My Places</span>
+        </a>
+      </div>
+
+      <!-- Equipment Confirmation Chips -->
+      <section class="glass-card rounded-lg p-gutter-lg flex flex-col gap-gutter-sm" aria-label="Detected gear">
+        <div class="flex items-center justify-between">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface">Detected at Local Gym</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Tap to remove</span>
+        </div>
+        <div class="flex flex-wrap gap-gutter-sm">
+          <button type="button" onclick="this.remove()" class="glass-pill px-gutter-md py-gutter-xs rounded-full inline-flex items-center gap-gutter-xs text-dark-on-surface font-label text-label-md">
+            <span data-design-text-token="label-md">Dumbbells</span>
+            <span class="material-symbols-outlined text-body-sm text-dark-primary">close</span>
+          </button>
+          <button type="button" onclick="this.remove()" class="glass-pill px-gutter-md py-gutter-xs rounded-full inline-flex items-center gap-gutter-xs text-dark-on-surface font-label text-label-md">
+            <span data-design-text-token="label-md">Flat Bench</span>
+            <span class="material-symbols-outlined text-body-sm text-dark-primary">close</span>
+          </button>
+          <button type="button" onclick="this.remove()" class="glass-pill px-gutter-md py-gutter-xs rounded-full inline-flex items-center gap-gutter-xs text-dark-on-surface font-label text-label-md">
+            <span data-design-text-token="label-md">Cable Machine</span>
+            <span class="material-symbols-outlined text-body-sm text-dark-primary">close</span>
+          </button>
+          <a href="../crew-places/CrewPlaces.html" class="px-gutter-md py-gutter-xs rounded-full border border-dashed border-dark-primary text-dark-primary font-label text-label-md inline-flex items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-body-sm">add</span>
+            <span data-design-text-token="label-md">Add Gear</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Interactive Muscle Body Map (Front / Back in #EEEEEE line art + #E4DCAD highlights) -->
+      <section class="glass-card rounded-lg p-gutter-lg flex flex-col gap-gutter-md" aria-label="Target Muscle Map">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Target muscles</h2>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-primary">Chest &amp; Triceps</span>
+        </div>
+
+        <div class="rounded-md bg-dark-surface-container-lowest p-gutter-md flex items-center justify-center">
+          <svg width="280" height="176" viewBox="0 0 280 176" fill="none" aria-label="Front and back muscle body map">
+            <!-- Front Silhouette -->
+            <g stroke="#EEEEEE" stroke-opacity="0.45" stroke-width="1.3">
+              <circle cx="72" cy="22" r="10" fill="rgba(238,238,238,0.06)"></circle>
+              <path d="M52 40 C52 35 60 33 72 33 C84 33 92 35 92 40 L98 74 L90 78 L86 52 L84 96 L88 152 L77 152 L72 106 L67 152 L56 152 L60 96 L58 52 L54 78 L46 74 Z" fill="rgba(238,238,238,0.05)"></path>
+              <!-- Abs lines -->
+              <line x1="72" y1="58" x2="72" y2="92" stroke-opacity="0.25"></line>
+              <line x1="65" y1="68" x2="79" y2="68" stroke-opacity="0.25"></line>
+              <line x1="65" y1="79" x2="79" y2="79" stroke-opacity="0.25"></line>
+            </g>
+            <!-- Highlighted Chest (#E4DCAD) -->
+            <path d="M57 42 C62 40 68 41 71 45 L71 57 C65 58 58 55 56 49 Z" fill="#E4DCAD" fill-opacity="0.9"></path>
+            <path d="M87 42 C82 40 76 41 73 45 L73 57 C79 58 86 55 88 49 Z" fill="#E4DCAD" fill-opacity="0.9"></path>
+
+            <!-- Back Silhouette -->
+            <g stroke="#EEEEEE" stroke-opacity="0.45" stroke-width="1.3">
+              <circle cx="208" cy="22" r="10" fill="rgba(238,238,238,0.06)"></circle>
+              <path d="M188 40 C188 35 196 33 208 33 C220 33 228 35 228 40 L234 74 L226 78 L222 52 L220 96 L224 152 L213 152 L208 106 L203 152 L192 152 L196 96 L194 52 L190 78 L182 74 Z" fill="rgba(238,238,238,0.05)"></path>
+              <line x1="208" y1="40" x2="208" y2="95" stroke-opacity="0.25"></line>
+            </g>
+            <!-- Highlighted Triceps (#E4DCAD) -->
+            <path d="M188 48 L194 50 L191 69 L184 67 Z" fill="#E4DCAD" fill-opacity="0.9"></path>
+            <path d="M228 48 L222 50 L225 69 L232 67 Z" fill="#E4DCAD" fill-opacity="0.9"></path>
+
+            <text x="72" y="170" text-anchor="middle" fill="#A8B0B0" font-size="10" font-family="Plus Jakarta Sans">FRONT</text>
+            <text x="208" y="170" text-anchor="middle" fill="#A8B0B0" font-size="10" font-family="Plus Jakarta Sans">BACK</text>
+          </svg>
+        </div>
+
+        <!-- Quick Focus & Time Pills -->
+        <div class="flex flex-wrap gap-gutter-sm">
+          <button type="button" class="glass-pill px-gutter-md py-gutter-xs rounded-full font-label text-label-sm text-dark-on-surface">Full Body</button>
+          <button type="button" class="glass-pill px-gutter-md py-gutter-xs rounded-full font-label text-label-sm text-dark-on-surface/80">15m</button>
+          <button type="button" class="px-gutter-md py-gutter-xs rounded-full bg-dark-primary text-dark-on-primary font-label text-label-sm">30m</button>
+          <button type="button" class="glass-pill px-gutter-md py-gutter-xs rounded-full font-label text-label-sm text-dark-on-surface/80">45m</button>
+        </div>
+      </section>
+
+      <!-- Generated Vetted Routine Preview -->
+      <section class="flex flex-col gap-gutter-md" aria-label="Vetted Routine">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-dark-on-surface">Vetted Routine (3)</h2>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-primary">Gear Unlocked: 8/24</span>
+        </div>
+
+        <a href="../crew-exercise/CrewExercise.html" class="glass-card rounded-lg p-gutter-lg flex items-center justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <p data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Dumbbell Bench Press</p>
+            <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-primary tabular-nums">3 × 10 · 15 kg</p>
+            <div class="flex items-center gap-gutter-xs pt-1">
+              <span data-design-text-token="label-sm" class="glass-pill px-gutter-sm py-0.5 rounded-full font-label text-label-sm text-dark-on-surface/80">Easier Option</span>
+              <span data-design-text-token="label-sm" class="glass-pill px-gutter-sm py-0.5 rounded-full font-label text-label-sm text-dark-on-surface/80">Bodyweight Fallback</span>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-title-lg text-dark-on-surface-variant">chevron_right</span>
+        </a>
+
+        <a href="../crew-exercise/CrewExercise.html" class="glass-card rounded-lg p-gutter-lg flex items-center justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <p data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Incline Dumbbell Press</p>
+            <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-primary tabular-nums">3 × 10 · 12.5 kg</p>
+            <div class="flex items-center gap-gutter-xs pt-1">
+              <span data-design-text-token="label-sm" class="glass-pill px-gutter-sm py-0.5 rounded-full font-label text-label-sm text-dark-on-surface-variant">Easier Option</span>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-title-lg text-dark-on-surface-variant">chevron_right</span>
+        </a>
+
+        <a href="../crew-exercise/CrewExercise.html" class="glass-card rounded-lg p-gutter-lg flex items-center justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <p data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Cable Rope Pushdown</p>
+            <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-primary tabular-nums">3 × 12 · 20 kg</p>
+            <div class="flex items-center gap-gutter-xs pt-1">
+              <span data-design-text-token="label-sm" class="glass-pill px-gutter-sm py-0.5 rounded-full font-label text-label-sm text-dark-on-surface-variant">Bodyweight Fallback</span>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-title-lg text-dark-on-surface-variant">chevron_right</span>
+        </a>
+
+        <a href="../crew-workout/CrewWorkout.html" class="w-full min-h-12 py-gutter-md px-gutter-lg rounded-full bg-dark-primary text-dark-on-primary font-label text-label-lg inline-flex items-center justify-center gap-gutter-sm transition-transform duration-state-change active:scale-95">
+          <span data-design-text-token="label-lg">Start Vetted Session</span>
+        </a>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation Bar (4 Tabs): Home | Gear | Trends | Progress -->
+    <nav aria-label="Main tabs" class="fixed bottom-3 left-0 right-0 z-30 max-w-[430px] mx-auto px-page-margin">
+      <div class="glass-card-elevated rounded-full px-gutter-md py-gutter-xs grid grid-cols-4 gap-gutter-xs">
+        <a href="../crew-home/CrewHome.html" class="flex flex-col items-center justify-center gap-0.5 py-gutter-xs rounded-full text-dark-on-surface-variant">
+          <span class="material-symbols-outlined text-title-lg">home</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Home</span>
+        </a>
+        <a href="../crew-gear/CrewGear.html" aria-current="page" class="flex flex-col items-center justify-center gap-0.5 py-gutter-xs rounded-full text-dark-primary">
+          <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;">fitness_center</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Gear</span>
+        </a>
+        <a href="../crew-trends/CrewTrends.html" class="flex flex-col items-center justify-center gap-0.5 py-gutter-xs rounded-full text-dark-on-surface-variant">
+          <span class="material-symbols-outlined text-title-lg">celebration</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Trends</span>
+        </a>
+        <a href="../crew-progress/CrewProgress.html" class="flex flex-col items-center justify-center gap-0.5 py-gutter-xs rounded-full text-dark-on-surface-variant">
+          <span class="material-symbols-outlined text-title-lg">monitoring</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Progress</span>
+        </a>
+      </div>
+    </nav>
+  </div>
+
+
+</body></html>

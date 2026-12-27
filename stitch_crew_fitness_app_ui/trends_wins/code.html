@@ -1,0 +1,317 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trends &amp; Wins — Crew</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#062121',
+        'light-on-primary': '#EEEEEE',
+        'light-primary-container': '#0B3B3B',
+        'light-on-primary-container': '#E4DCAD',
+        'light-secondary': '#E4DCAD',
+        'light-on-secondary': '#062121',
+        'light-secondary-container': '#F2ECD0',
+        'light-on-secondary-container': '#062121',
+        'light-tertiary': '#181810',
+        'light-on-tertiary': '#EEEEEE',
+        'light-tertiary-container': '#2C2C20',
+        'light-on-tertiary-container': '#E4DCAD',
+        'light-error': '#E4DCAD',
+        'light-on-error': '#062121',
+        'light-error-container': '#181810',
+        'light-on-error-container': '#E4DCAD',
+        'light-background': '#EEEEEE',
+        'light-on-background': '#062121',
+        'light-surface': '#EEEEEE',
+        'light-surface-dim': '#E0E0E0',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F5F5F5',
+        'light-surface-container': '#EBEBEB',
+        'light-surface-container-high': '#E0E0E0',
+        'light-surface-container-highest': '#D6D6D6',
+        'light-on-surface': '#062121',
+        'light-surface-variant': '#E4DCAD',
+        'light-on-surface-variant': '#181810',
+        'light-outline': '#0B3B3B',
+        'light-outline-variant': '#C9C9C9',
+        'light-inverse-surface': '#062121',
+        'light-inverse-on-surface': '#EEEEEE',
+        'light-inverse-primary': '#E4DCAD',
+        'dark-primary': '#E4DCAD',
+        'dark-on-primary': '#062121',
+        'dark-primary-container': '#0B3B3B',
+        'dark-on-primary-container': '#E4DCAD',
+        'dark-secondary': '#E4DCAD',
+        'dark-on-secondary': '#062121',
+        'dark-secondary-container': '#181810',
+        'dark-on-secondary-container': '#E4DCAD',
+        'dark-tertiary': '#0B3B3B',
+        'dark-on-tertiary': '#EEEEEE',
+        'dark-tertiary-container': '#062121',
+        'dark-on-tertiary-container': '#E4DCAD',
+        'dark-error': '#E4DCAD',
+        'dark-on-error': '#062121',
+        'dark-error-container': '#181810',
+        'dark-on-error-container': '#E4DCAD',
+        'dark-background': '#062121',
+        'dark-on-background': '#EEEEEE',
+        'dark-surface': '#062121',
+        'dark-surface-dim': '#181810',
+        'dark-surface-bright': '#0B3B3B',
+        'dark-surface-container-lowest': '#0D2424',
+        'dark-surface-container-low': '#132926',
+        'dark-surface-container': '#1A2E2A',
+        'dark-surface-container-high': '#223630',
+        'dark-surface-container-highest': '#2A3E36',
+        'dark-on-surface': '#EEEEEE',
+        'dark-surface-variant': '#181810',
+        'dark-on-surface-variant': '#A8B0B0',
+        'dark-outline': '#485C58',
+        'dark-outline-variant': '#263D3B',
+        'dark-inverse-surface': '#EEEEEE',
+        'dark-inverse-on-surface': '#062121',
+        'dark-inverse-primary': '#062121',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '16px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '18px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.8px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['17px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-lg': ['24px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'mono-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .crew-canvas {
+      background-color: #062121;
+      background-image:
+        radial-gradient(circle at 82% 16%, rgba(228, 220, 173, 0.10) 0%, transparent 42%),
+        radial-gradient(circle at 18% 72%, rgba(11, 59, 59, 0.25) 0%, transparent 46%),
+        radial-gradient(rgba(238, 238, 238, 0.08) 1px, transparent 1px),
+        linear-gradient(135deg, #062121 0%, #181810 100%);
+      background-size: 100% 100%, 100% 100%, 24px 24px, 100% 100%;
+    }
+    .glass-card {
+      background: rgba(238, 238, 238, 0.06);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(228, 220, 173, 0.20);
+      box-shadow: inset 1px 1px 0 rgba(228, 220, 173, 0.16), inset -1px -1px 0 rgba(238, 238, 238, 0.04);
+    }
+    .glass-card-elevated {
+      background: rgba(238, 238, 238, 0.10);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(228, 220, 173, 0.28);
+    }
+    .glass-pill {
+      background: rgba(238, 238, 238, 0.08);
+      border: 1px solid rgba(238, 238, 238, 0.14);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body class="bg-dark-background text-dark-on-surface font-body antialiased">
+
+  <div class="crew-canvas min-h-[884px] max-w-[430px] mx-auto flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <header class="px-page-margin pt-gutter-xl pb-gutter-md flex items-center justify-between">
+      <div class="flex flex-col">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-primary">COMMUNITY WINS</span>
+        <h1 data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-dark-on-surface">Trends &amp; Wins</h1>
+      </div>
+      <a href="../crew-share-pr/CrewSharePR.html" class="px-gutter-md py-gutter-xs rounded-full bg-dark-primary text-dark-on-primary font-label text-label-sm inline-flex items-center gap-gutter-xs">
+        <span class="material-symbols-outlined text-body-md">ios_share</span>
+        <span data-design-text-token="label-sm">Share Win</span>
+      </a>
+    </header>
+
+    <main class="flex-1 px-page-margin pb-32 flex flex-col gap-gutter-lg">
+      <!-- Audience Filter Pills -->
+      <div role="tablist" aria-label="Audience filter" class="glass-card rounded-full p-gutter-xs grid grid-cols-3 gap-gutter-xs">
+        <button type="button" role="tab" aria-selected="true" onclick="filterFeed(this)" class="feed-tab py-gutter-sm px-gutter-sm rounded-full bg-dark-primary text-dark-on-primary font-label text-label-sm">
+          <span data-design-text-token="label-sm">My Crew</span>
+        </button>
+        <button type="button" role="tab" aria-selected="false" onclick="filterFeed(this)" class="feed-tab py-gutter-sm px-gutter-sm rounded-full text-dark-on-surface-variant font-label text-label-sm">
+          <span data-design-text-token="label-sm">My Gym</span>
+        </button>
+        <button type="button" role="tab" aria-selected="false" onclick="filterFeed(this)" class="feed-tab py-gutter-sm px-gutter-sm rounded-full text-dark-on-surface-variant font-label text-label-sm">
+          <span data-design-text-token="label-sm">Everyone</span>
+        </button>
+      </div>
+
+      <!-- Auto-Made Milestone Card (No face/body required) -->
+      <article class="glass-card-elevated rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-gutter-sm">
+            <div class="w-10 h-10 rounded-full border border-dark-primary bg-dark-surface-container-low flex items-center justify-center font-title text-title-md text-dark-primary">AR</div>
+            <div>
+              <p data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Aarav</p>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Today · Auto-made milestone</p>
+            </div>
+          </div>
+          <a href="../crew-share-pr/CrewSharePR.html" aria-label="Share to WhatsApp or Instagram" class="glass-pill w-9 h-9 rounded-full inline-flex items-center justify-center text-dark-primary">
+            <span class="material-symbols-outlined text-title-md">share</span>
+          </a>
+        </div>
+
+        <div class="rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-xs">
+          <span class="self-start px-gutter-md py-0.5 rounded-full bg-dark-primary/15 text-dark-primary border border-dark-primary/30 font-label text-label-sm inline-flex items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-body-sm" style="font-variation-settings: &#39;FILL&#39; 1;">emoji_events</span>
+            <span data-design-text-token="label-sm">NEW PR · Deadlift 170 kg</span>
+          </span>
+          <p data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface pt-1">4-Week Crew Flame</p>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">3 of 3 sessions hit every week this month</p>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <button type="button" onclick="react(this)" aria-pressed="true" class="px-gutter-md py-gutter-xs rounded-full bg-dark-primary text-dark-on-primary text-title-md">🔥</button>
+          <button type="button" onclick="react(this)" aria-pressed="false" class="glass-pill px-gutter-md py-gutter-xs rounded-full text-title-md">👏</button>
+          <button type="button" onclick="react(this)" aria-pressed="false" class="glass-pill px-gutter-md py-gutter-xs rounded-full text-title-md">💪</button>
+        </div>
+      </article>
+
+      <!-- Photo/Video Post Card with Bystander Face Blur -->
+      <article class="glass-card rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <div class="w-10 h-10 rounded-full border border-dark-outline bg-dark-surface-container-low flex items-center justify-center font-title text-title-md text-dark-on-surface">DK</div>
+            <div>
+              <p data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Diya</p>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Yesterday · Local Gym</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="glass-pill px-gutter-sm py-0.5 rounded-full font-label text-label-sm text-dark-primary">Locked In</span>
+            <span data-design-text-token="label-sm" class="glass-pill px-gutter-sm py-0.5 rounded-full font-label text-label-sm text-dark-on-surface">Happy to Help</span>
+          </div>
+        </div>
+
+        <div class="relative rounded-md overflow-hidden border border-dark-outline-variant">
+          <img src="images/image_1.png" alt="Dumbbell rack on gym floor" class="w-full h-44 object-cover">
+          <span class="absolute top-2.5 left-2.5 glass-card-elevated px-gutter-sm py-0.5 rounded-full inline-flex items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-body-sm text-dark-primary">blur_on</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface">Bystander Face Blur</span>
+          </span>
+        </div>
+
+        <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">First Workout Complete — tried goblet squats for the first time without rushing.</p>
+
+        <div class="flex items-center gap-gutter-sm">
+          <button type="button" onclick="react(this)" aria-pressed="false" class="glass-pill px-gutter-md py-gutter-xs rounded-full text-title-md">🔥</button>
+          <button type="button" onclick="react(this)" aria-pressed="true" class="px-gutter-md py-gutter-xs rounded-full bg-dark-primary text-dark-on-primary text-title-md">👏</button>
+          <button type="button" onclick="react(this)" aria-pressed="false" class="glass-pill px-gutter-md py-gutter-xs rounded-full text-title-md">💪</button>
+        </div>
+      </article>
+    </main>
+
+    <!-- Bottom Navigation Bar (4 Tabs): Home | Gear | Trends | Progress -->
+    <nav aria-label="Main tabs" class="fixed bottom-3 left-0 right-0 z-30 max-w-[430px] mx-auto px-page-margin">
+      <div class="glass-card-elevated rounded-full px-gutter-md py-gutter-xs grid grid-cols-4 gap-gutter-xs">
+        <a href="../crew-home/CrewHome.html" class="flex flex-col items-center justify-center gap-0.5 py-gutter-xs rounded-full text-dark-on-surface-variant">
+          <span class="material-symbols-outlined text-title-lg">home</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Home</span>
+        </a>
+        <a href="../crew-gear/CrewGear.html" class="flex flex-col items-center justify-center gap-0.5 py-gutter-xs rounded-full text-dark-on-surface-variant">
+          <span class="material-symbols-outlined text-title-lg">fitness_center</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Gear</span>
+        </a>
+        <a href="../crew-trends/CrewTrends.html" aria-current="page" class="flex flex-col items-center justify-center gap-0.5 py-gutter-xs rounded-full text-dark-primary">
+          <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;">celebration</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Trends</span>
+        </a>
+        <a href="../crew-progress/CrewProgress.html" class="flex flex-col items-center justify-center gap-0.5 py-gutter-xs rounded-full text-dark-on-surface-variant">
+          <span class="material-symbols-outlined text-title-lg">monitoring</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Progress</span>
+        </a>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    function filterFeed(btn) {
+      document.querySelectorAll('.feed-tab').forEach(t => {
+        const active = t === btn;
+        t.setAttribute('aria-selected', active ? 'true' : 'false');
+        t.className = active
+          ? 'feed-tab py-gutter-sm px-gutter-sm rounded-full bg-dark-primary text-dark-on-primary font-label text-label-sm'
+          : 'feed-tab py-gutter-sm px-gutter-sm rounded-full text-dark-on-surface-variant font-label text-label-sm';
+      });
+    }
+    function react(btn) {
+      const on = btn.getAttribute('aria-pressed') === 'true';
+      btn.setAttribute('aria-pressed', !on ? 'true' : 'false');
+      btn.className = !on
+        ? 'px-gutter-md py-gutter-xs rounded-full bg-dark-primary text-dark-on-primary text-title-md'
+        : 'glass-pill px-gutter-md py-gutter-xs rounded-full text-title-md';
+    }
+  </script>
+
+
+</body></html>
