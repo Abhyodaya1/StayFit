@@ -42,7 +42,11 @@ export default function PulseComposeModal() {
       caption: caption.trim(),
       mediaKey,
     });
-    router.back();
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace('/(tabs)/pulse');
+    }
   };
 
   return (

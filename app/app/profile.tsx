@@ -30,13 +30,13 @@ export default function ProfileScreen() {
   const [newTargetVal, setNewTargetVal] = useState('');
   const [newUnit, setNewUnit] = useState('kg');
   const [showAddTarget, setShowAddTarget] = useState(false);
-  const [benchPr, setBenchPr] = useState<number>(80);
+  const [benchPr, setBenchPr] = useState<number>(83);
 
   useEffect(() => {
     progressRepo.getPrCurve('Bench').then((pts) => {
       if (pts.length > 0) {
         const best = Math.max(...pts.map((p) => p.oneRm));
-        setBenchPr(Math.round(best));
+        if (best > 0) setBenchPr(Math.round(best));
       }
     });
   }, []);

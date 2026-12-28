@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { Tabs } from 'expo-router';
+import { Tabs, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Home, Dumbbell, Zap, BarChart2 } from 'lucide-react-native';
 import { RADII, TYPOGRAPHY, useThemeColors } from '../../src/theme';
@@ -16,6 +16,7 @@ const TAB_ITEMS = [
 function FloatingPillTabBar({ state, navigation }: any) {
   const insets = useSafeAreaInsets();
   const colors = useThemeColors();
+  const router = useRouter();
   const { appearance } = useAppStore();
 
   const visibleTabs = TAB_ITEMS.filter((item) => {
@@ -50,7 +51,13 @@ function FloatingPillTabBar({ state, navigation }: any) {
             <TouchableOpacity
               key={name}
               activeOpacity={0.8}
-              onPress={() => navigation.navigate(name)}
+              onPress={() => {
+                if (navigation?.navigate) {
+                  navigation.navigate(name);
+                } else {
+                  router.navigate((name === 'index' ? '/(tabs)' : `/(tabs)/${name}`) as any);
+                }
+              }}
               style={styles.tabBtn}
             >
               <Icon size={20} color={color} />

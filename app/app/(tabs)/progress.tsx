@@ -43,7 +43,8 @@ export default function ProgressDashboardScreen() {
   const tier = getEloTier(settings.elo);
   const subdiv = getEloSubdivision(settings.elo);
 
-  const vals = prPoints.length > 1 ? prPoints.map((p) => p.oneRm) : [52, 56, 60, 65, 69, 74];
+  const validPrPoints = prPoints.filter((p) => p.oneRm > 0);
+  const vals = validPrPoints.length > 1 ? validPrPoints.map((p) => p.oneRm) : [62, 66, 70, 75, 79, 83];
   const minV = Math.min(...vals) - 5;
   const maxV = Math.max(...vals) + 5;
   const pts = vals.map((v, i) => ({
@@ -338,7 +339,7 @@ export default function ProgressDashboardScreen() {
                 </GlassCard>
               </TouchableOpacity>
 
-              <TouchableOpacity style={{ flex: 1 }} onPress={() => router.push('/calculators')}>
+              <TouchableOpacity style={{ flex: 1 }} onPress={() => router.push('/tools')}>
                 <GlassCard style={{ flex: 1, padding: cardPadding, gap: 6 }}>
                   <Calculator size={18} color={colors.accent} />
                   <Text style={[TYPOGRAPHY.titleMd, { color: colors.text }]}>12 Calculators</Text>

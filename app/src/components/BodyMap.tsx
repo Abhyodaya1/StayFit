@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet, Text, View } from 'react-native';
 import Svg, { Defs, LinearGradient as SvgLinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import Animated, {
   Easing,
@@ -103,7 +103,8 @@ export function BodyMap({
 
   return (
     <View style={styles.container}>
-      <GestureDetector gesture={pan}>
+      {(() => {
+        const stageNode = (
         <View style={[styles.stage, { height }]}>
           {/* Ambient 3D Rim Glow Behind Figure */}
           <Svg style={StyleSheet.absoluteFill} width="100%" height="100%">
@@ -190,7 +191,9 @@ export function BodyMap({
             </View>
           )}
         </View>
-      </GestureDetector>
+        );
+        return Platform.OS === 'web' ? stageNode : <GestureDetector gesture={pan}>{stageNode}</GestureDetector>;
+      })()}
 
       {interactive && showChips && (
         <View style={styles.chipRow}>
