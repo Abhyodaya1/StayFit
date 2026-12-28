@@ -36,7 +36,12 @@ export default function TrainBodyMapScreen() {
         selectedMuscles.length > 1
           ? await exerciseRepo.search('', selectedMuscles[1], equip)
           : [];
-      const merged = [...results.slice(0, Math.ceil(limit / 2)), ...secondary].slice(0, limit);
+      const combined = [...results.slice(0, Math.ceil(limit / 2)), ...secondary];
+      const uniqueMap = new Map<string, Exercise>();
+      for (const item of combined) {
+        if (!uniqueMap.has(item.id)) uniqueMap.set(item.id, item);
+      }
+      const merged = Array.from(uniqueMap.values()).slice(0, limit);
       setSuggested(merged.length > 0 ? merged : results.slice(0, limit));
     })();
   }, [selectedMuscles, activePlace?.equipment, limit]);
@@ -90,7 +95,7 @@ export default function TrainBodyMapScreen() {
                 selected={selectedMuscles}
                 onToggleMuscle={toggleMuscle}
                 interactive
-                height={175}
+                height={275}
               />
 
               <View style={styles.durRow}>
