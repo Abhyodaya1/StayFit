@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -20,8 +20,12 @@ import {
   JetBrainsMono_700Bold,
 } from '@expo-google-fonts/jetbrains-mono';
 import { COLORS } from '../src/theme';
+import { useAppStore } from '../src/store/useAppStore';
 
 export default function RootLayout() {
+  const ready = useAppStore((s) => s.ready);
+  const initApp = useAppStore((s) => s.initApp);
+
   const [fontsLoaded] = useFonts({
     SpaceGrotesk_600SemiBold,
     SpaceGrotesk_700Bold,
@@ -33,7 +37,11 @@ export default function RootLayout() {
     JetBrainsMono_700Bold,
   });
 
-  if (!fontsLoaded) {
+  useEffect(() => {
+    initApp().catch(console.error);
+  }, [initApp]);
+
+  if (!fontsLoaded || !ready) {
     return (
       <View
         style={{

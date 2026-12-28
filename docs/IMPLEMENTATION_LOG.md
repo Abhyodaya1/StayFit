@@ -19,3 +19,12 @@
   - Built `app/src/theme/*` (`colors.ts`, `typography.ts`, `responsive.ts`, `index.ts`) implementing the exact 4-color Smoked Glassmorphism palette and typography scale.
   - Built `app/src/components/glass/*` (`GlassCanvas.tsx`, `GlassCard.tsx`, `GlassPill.tsx`, `GlassButton.tsx`).
 - **Next Step:** Step 3 — Local Backend (`expo-sqlite` schema, typed repositories, and `seed.ts` with 8 weeks of demo history).
+
+## Phase 1 — Step 3: Local Backend (`expo-sqlite`)
+- **Date:** 2026-12-28
+- **Status:** Completed (`npx tsc --noEmit` exit code 0)
+- **Summary:**
+  - Implemented `app/src/db/database.ts` with 8 relational SQLite tables.
+  - Implemented typed repositories in `app/src/db/repos/` (`exerciseRepo`, `placeRepo`, `routineRepo`, `workoutRepo`, `progressRepo`, `settingsRepo`).
+  - Implemented `app/src/db/seed.ts` seeding 488 exercises, 2 Places (*Local Gym* & *Home Dumbbells*), PPL + Upper/Lower routines, 8 weeks of progressive workout history, body measurements, and journal notes.
+  - Wired `useAppStore.ts` and `app/_layout.tsx` to hydrate from SQLite on launch.
