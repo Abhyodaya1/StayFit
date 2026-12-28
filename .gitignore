@@ -1,4 +1,21 @@
-node_modules
-dist
+# Dependencies & Expo
+node_modules/
+app/node_modules/
+app/.expo/
+app/dist/
+app/web-build/
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.orig.*
 .DS_Store
-*.local
+*.log
+.env*.local
+
+# Read-only reference & scratch
+GymMane/
+crew-rn/
+.claude/
+app/.claude/
