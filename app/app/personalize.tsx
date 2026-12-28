@@ -1,5 +1,13 @@
 import React, { useState } from 'react';
-import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import {
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
@@ -8,11 +16,13 @@ import {
   ArrowUp,
   Eye,
   EyeOff,
+  Palette,
   RotateCcw,
 } from 'lucide-react-native';
 import {
   getContrastText,
   RADII,
+  resolveFontFamily,
   THEME_PRESETS,
   TYPOGRAPHY,
   useResponsive,
@@ -22,12 +32,12 @@ import { GlassButton, GlassCanvas, GlassCard, GlassPill } from '../src/component
 import { useAppStore } from '../src/store/useAppStore';
 import { AppearancePrefs, FontChoice, TodayBlockId } from '../src/types/models';
 
-const FONTS: FontChoice[] = [
-  'Inter',
-  'Space Grotesk',
-  'Plus Jakarta Sans',
-  'JetBrains Mono',
-  'DM Sans',
+const FONTS: { id: FontChoice; sample: string; role: string }[] = [
+  { id: 'Space Grotesk', sample: 'Aa 123', role: 'Geometric Display' },
+  { id: 'Inter', sample: 'Aa 123', role: 'Clean UI Sans' },
+  { id: 'JetBrains Mono', sample: '01:15', role: 'Tabular Mono' },
+  { id: 'Plus Jakarta Sans', sample: 'Aa 123', role: 'Modern Rounded' },
+  { id: 'DM Sans', sample: 'Aa 123', role: 'Editorial Sans' },
 ];
 
 const BLOCK_LABELS: Record<TodayBlockId, string> = {
@@ -38,8 +48,86 @@ const BLOCK_LABELS: Record<TodayBlockId, string> = {
   music_strip: 'Crew Jams Mini-Player',
 };
 
-const ACCENT_SWATCHES = ['#FCE554', '#E4DCAD', '#EEEEEE', '#34D399', '#60A5FA', '#F472B6'];
-const BG_SWATCHES = ['#000000', '#062121', '#0B0C10', '#111315'];
+const ACCENT_SWATCHES = [
+  '#FCE554',
+  '#E4DCAD',
+  '#EEEEEE',
+  '#34D399',
+  '#60A5FA',
+  '#F472B6',
+  '#A78BFA',
+  '#FB923C',
+];
+const TEXT_SWATCHES = ['#F7F9FB', '#EEEEEE', '#E4DCAD', '#D1D5DB', '#A7F3D0', '#FDE68A'];
+const BG_SWATCHES = ['#000000', '#062121', '#0B0C10', '#111315', '#141118', '#0D1512'];
+
+function ColorPickerRow({
+  label,
+  value,
+  swatches,
+  onChange,
+  colors,
+}: {
+  label: string;
+  value: string;
+  swatches: string[];
+  onChange: (hex: string) => void;
+  colors: ReturnType<typeof useThemeColors>;
+}) {
+  return (
+    <View style={{ gap: 8 }}>
+      <View style={styles.colorHeaderRow}>
+        <Text style={[TYPOGRAPHY.labelSm, { color: colors.muted }]}>{label}</Text>
+        <View style={styles.pickerControls}>
+          {Platform.OS === 'web' && (
+            <input
+              type="color"
+              value={/^#[0-9A-Fa-f]{6}$/.test(value) ? value : '#FCE554'}
+              onChange={(e: any) => onChange(e.target.value.toUpperCase())}
+              style={{
+                width: 32,
+                height: 28,
+                border: 'none',
+                borderRadius: 8,
+                backgroundColor: 'transparent',
+                cursor: 'pointer',
+                padding: 0,
+              }}
+            />
+          )}
+          <TextInput
+            value={value}
+            onChangeText={onChange}
+            placeholder="#FCE554"
+            placeholderTextColor={colors.muted}
+            style={[
+              TYPOGRAPHY.monoSm,
+              styles.hexInputCompact,
+              { color: colors.text, borderColor: colors.softEdge },
+            ]}
+          />
+        </View>
+      </View>
+
+      <View style={styles.swatchRow}>
+        {swatches.map((hex) => (
+          <TouchableOpacity
+            key={hex}
+            onPress={() => onChange(hex)}
+            style={[
+              styles.swatch,
+              {
+                backgroundColor: hex,
+                borderColor:
+                  value.toUpperCase() === hex.toUpperCase() ? '#FFFFFF' : colors.softEdge,
+              },
+            ]}
+          />
+        ))}
+      </View>
+    </View>
+  );
+}
 
 export default function PersonalizeStudioScreen() {
   const router = useRouter();
@@ -80,15 +168,80 @@ export default function PersonalizeStudioScreen() {
 
   const handleSave = async () => {
     await saveAppearance(draft);
-    router.back();
+    if (router.canGoBack()) router.back();
+    else router.replace('/(tabs)');
   };
 
   const handleReset = async () => {
     await resetAppearance();
-    router.back();
+    if (router.canGoBack()) router.back();
+    else router.replace('/(tabs)');
   };
 
   const previewOnAccent = getContrastText(draft?.accentColor || colors.accent || '#FCE554');
+
+  const renderFontSelector = (
+    title: string,
+    selected: FontChoice,
+    onSelect: (f: FontChoice) => void,
+    boldSample = false
+  ) => (
+    <View style={{ gap: 8 }}>
+      <Text style={[TYPOGRAPHY.labelSm, { color: colors.muted }]}>{title}</Text>
+      <View style={styles.fontGrid}>
+        {FONTS.map((f) => {
+          const active = selected === f.id;
+          return (
+            <TouchableOpacity
+              key={f.id}
+              activeOpacity={0.85}
+              onPress={() => onSelect(f.id)}
+              style={[
+                styles.fontCard,
+                {
+                  backgroundColor: active ? draft.accentColor : colors.glassResting,
+                  borderColor: active ? draft.accentColor : colors.softEdge,
+                },
+              ]}
+            >
+              <Text
+                style={{
+                  fontFamily: resolveFontFamily(f.id, boldSample),
+                  fontSize: 16,
+                  color: active ? previewOnAccent : draft.textColor,
+                }}
+              >
+                {f.sample}
+              </Text>
+              <Text
+                style={[
+                  TYPOGRAPHY.labelSm,
+                  {
+                    fontFamily: resolveFontFamily(f.id, false),
+                    color: active ? previewOnAccent : colors.text,
+                  },
+                ]}
+              >
+                {f.id}
+              </Text>
+              <Text
+                style={[
+                  TYPOGRAPHY.bodySm,
+                  {
+                    fontSize: 10,
+                    color: active ? previewOnAccent : colors.muted,
+                    opacity: active ? 0.85 : 1,
+                  },
+                ]}
+              >
+                {f.role}
+              </Text>
+            </TouchableOpacity>
+          );
+        })}
+      </View>
+    </View>
+  );
 
   return (
     <GlassCanvas>
@@ -105,7 +258,7 @@ export default function PersonalizeStudioScreen() {
           {/* Header */}
           <View style={styles.header}>
             <TouchableOpacity
-              onPress={() => router.back()}
+              onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)'))}
               style={[styles.iconBtn, { backgroundColor: colors.glassElevated }]}
             >
               <ArrowLeft size={18} color={colors.text} />
@@ -131,27 +284,61 @@ export default function PersonalizeStudioScreen() {
               },
             ]}
           >
-            <Text style={[TYPOGRAPHY.labelSm, { color: draft.textColor, opacity: 0.65 }]}>
-              LIVE PREVIEW · {draft.headingFont.toUpperCase()} / {draft.numericFont.toUpperCase()}
-            </Text>
-            <Text style={[TYPOGRAPHY.headlineMd, { color: draft.textColor }]}>
-              1,240 ELO · Momentum II
-            </Text>
-            <View
-              style={[
-                styles.previewBtn,
-                { backgroundColor: draft.accentColor },
-              ]}
+            <Text
+              style={{
+                fontFamily: resolveFontFamily(draft.bodyFont, false),
+                fontSize: 11,
+                letterSpacing: 0.6,
+                color: draft.textColor,
+                opacity: 0.65,
+              }}
             >
+              LIVE PREVIEW · {draft.headingFont.toUpperCase()} / {draft.bodyFont.toUpperCase()}
+            </Text>
+            <Text
+              style={{
+                fontFamily: resolveFontFamily(draft.headingFont, true),
+                fontSize: 22,
+                color: draft.textColor,
+              }}
+            >
+              Push A · Upper Strength
+            </Text>
+            <Text
+              style={{
+                fontFamily: resolveFontFamily(draft.numericFont, true),
+                fontSize: 18,
+                color: draft.accentColor,
+              }}
+            >
+              1,240 ELO · 83.0 kg × 5
+            </Text>
+            <Text
+              style={{
+                fontFamily: resolveFontFamily(draft.bodyFont, false),
+                fontSize: 13,
+                color: draft.textColor,
+                opacity: 0.8,
+              }}
+            >
+              Body typography preview with your custom palette & contrast.
+            </Text>
+            <View style={[styles.previewBtn, { backgroundColor: draft.accentColor }]}>
               <Text style={[TYPOGRAPHY.labelMd, { color: previewOnAccent }]}>
                 Start Workout (Auto-Contrast)
               </Text>
             </View>
           </View>
 
-          {/* Color Presets & Custom Picker */}
-          <GlassCard style={{ padding: cardPadding, gap: 12 }}>
-            <Text style={[TYPOGRAPHY.titleMd, { color: colors.text }]}>Color Palette</Text>
+          {/* Full Color Palette & Interactive Color Picker */}
+          <GlassCard style={{ padding: cardPadding, gap: 14 }}>
+            <View style={styles.rowGap8}>
+              <Palette size={17} color={colors.accent} />
+              <Text style={[TYPOGRAPHY.titleMd, { color: colors.text }]}>
+                Full Color Palette & Picker
+              </Text>
+            </View>
+
             <View style={styles.chipRow}>
               {(Object.keys(THEME_PRESETS) as (keyof typeof THEME_PRESETS)[]).map((k) => (
                 <GlassPill
@@ -163,88 +350,64 @@ export default function PersonalizeStudioScreen() {
               ))}
             </View>
 
-            <Text style={[TYPOGRAPHY.labelSm, { color: colors.muted }]}>ACCENT COLOR</Text>
-            <View style={styles.swatchRow}>
-              {ACCENT_SWATCHES.map((hex) => (
-                <TouchableOpacity
-                  key={hex}
-                  onPress={() => setDraft((d) => ({ ...d, accentColor: hex, preset: 'Custom' }))}
-                  style={[
-                    styles.swatch,
-                    {
-                      backgroundColor: hex,
-                      borderColor: draft.accentColor === hex ? '#FFFFFF' : 'transparent',
-                    },
-                  ]}
-                />
-              ))}
-            </View>
+            <ColorPickerRow
+              label="ACCENT / CTA COLOR"
+              value={draft.accentColor}
+              swatches={ACCENT_SWATCHES}
+              onChange={(hex) => setDraft((d) => ({ ...d, accentColor: hex, preset: 'Custom' }))}
+              colors={colors}
+            />
 
-            <Text style={[TYPOGRAPHY.labelSm, { color: colors.muted }]}>CANVAS BACKGROUND</Text>
-            <View style={styles.swatchRow}>
-              {BG_SWATCHES.map((hex) => (
-                <TouchableOpacity
-                  key={hex}
-                  onPress={() => setDraft((d) => ({ ...d, bgColor: hex, preset: 'Custom' }))}
-                  style={[
-                    styles.swatch,
-                    {
-                      backgroundColor: hex,
-                      borderColor: draft.bgColor === hex ? draft.accentColor : colors.softEdge,
-                    },
-                  ]}
-                />
-              ))}
-            </View>
+            <ColorPickerRow
+              label="FONT / TEXT COLOR"
+              value={draft.textColor}
+              swatches={TEXT_SWATCHES}
+              onChange={(hex) => setDraft((d) => ({ ...d, textColor: hex, preset: 'Custom' }))}
+              colors={colors}
+            />
 
-            <View style={styles.rowGap8}>
-              <TextInput
-                value={draft.accentColor}
-                onChangeText={(v) => setDraft((d) => ({ ...d, accentColor: v, preset: 'Custom' }))}
-                placeholder="#FCE554"
-                placeholderTextColor={colors.muted}
-                style={[styles.hexInput, { color: colors.text, borderColor: colors.softEdge }]}
-              />
-              <TextInput
-                value={draft.bgColor}
-                onChangeText={(v) => setDraft((d) => ({ ...d, bgColor: v, preset: 'Custom' }))}
-                placeholder="#000000"
-                placeholderTextColor={colors.muted}
-                style={[styles.hexInput, { color: colors.text, borderColor: colors.softEdge }]}
-              />
-            </View>
+            <ColorPickerRow
+              label="CANVAS BACKGROUND COLOR"
+              value={draft.bgColor}
+              swatches={BG_SWATCHES}
+              onChange={(hex) => setDraft((d) => ({ ...d, bgColor: hex, preset: 'Custom' }))}
+              colors={colors}
+            />
           </GlassCard>
 
-          {/* Typography Selector */}
-          <GlassCard style={{ padding: cardPadding, gap: 10 }}>
-            <Text style={[TYPOGRAPHY.titleMd, { color: colors.text }]}>Typography</Text>
-            <Text style={[TYPOGRAPHY.labelSm, { color: colors.muted }]}>HEADING FONT</Text>
-            <View style={styles.chipRow}>
-              {FONTS.map((f) => (
-                <GlassPill
-                  key={f}
-                  label={f}
-                  active={draft.headingFont === f}
-                  onPress={() => setDraft((d) => ({ ...d, headingFont: f }))}
-                />
-              ))}
-            </View>
-            <Text style={[TYPOGRAPHY.labelSm, { color: colors.muted }]}>NUMERIC FONT</Text>
-            <View style={styles.chipRow}>
-              {FONTS.map((f) => (
-                <GlassPill
-                  key={f}
-                  label={f}
-                  active={draft.numericFont === f}
-                  onPress={() => setDraft((d) => ({ ...d, numericFont: f }))}
-                />
-              ))}
-            </View>
+          {/* All Font Types Selector */}
+          <GlassCard style={{ padding: cardPadding, gap: 16 }}>
+            <Text style={[TYPOGRAPHY.titleMd, { color: colors.text }]}>
+              Typography (All Available Fonts)
+            </Text>
+            {renderFontSelector(
+              'HEADING FONT',
+              draft.headingFont,
+              (f) => setDraft((d) => ({ ...d, headingFont: f })),
+              true
+            )}
+            {renderFontSelector(
+              'BODY / UI FONT',
+              draft.bodyFont,
+              (f) => setDraft((d) => ({ ...d, bodyFont: f })),
+              false
+            )}
+            {renderFontSelector(
+              'NUMERIC / STATS FONT',
+              draft.numericFont,
+              (f) => setDraft((d) => ({ ...d, numericFont: f })),
+              true
+            )}
           </GlassCard>
 
-          {/* Modular Today Layout Builder */}
+          {/* Modular Today Layout Builder (See / Hide) */}
           <GlassCard style={{ padding: cardPadding, gap: 10 }}>
-            <Text style={[TYPOGRAPHY.titleMd, { color: colors.text }]}>Today Layout Builder</Text>
+            <Text style={[TYPOGRAPHY.titleMd, { color: colors.text }]}>
+              Today Visibility & Order
+            </Text>
+            <Text style={[TYPOGRAPHY.bodySm, { color: colors.muted }]}>
+              Choose what you want to see or hide on your Home screen.
+            </Text>
             {draft.todayBlocks.map((block, idx) => {
               const hidden = !block.visible;
               return (
@@ -269,7 +432,10 @@ export default function PersonalizeStudioScreen() {
                   <TouchableOpacity onPress={() => moveBlock(idx, 1)} style={styles.miniAction}>
                     <ArrowDown size={15} color={colors.muted} />
                   </TouchableOpacity>
-                  <TouchableOpacity onPress={() => toggleBlockHidden(block.id)} style={styles.miniAction}>
+                  <TouchableOpacity
+                    onPress={() => toggleBlockHidden(block.id)}
+                    style={styles.miniAction}
+                  >
                     {hidden ? (
                       <EyeOff size={15} color={colors.muted} />
                     ) : (
@@ -284,7 +450,7 @@ export default function PersonalizeStudioScreen() {
           {/* Grind Zone & Optional Tabs */}
           <GlassCard style={{ padding: cardPadding, gap: 10 }}>
             <Text style={[TYPOGRAPHY.titleMd, { color: colors.text }]}>
-              Grind Zone & Navigation
+              Grind Zone & Navigation Tabs
             </Text>
             <View style={styles.chipRow}>
               <GlassPill
@@ -321,7 +487,10 @@ export default function PersonalizeStudioScreen() {
             </View>
           </GlassCard>
 
-          <GlassButton label="Apply Appearance" onPress={handleSave} />
+          <View style={{ gap: 10 }}>
+            <GlassButton label="Apply Appearance" onPress={handleSave} />
+            <GlassButton label="Reset to Default" variant="secondary" onPress={handleReset} />
+          </View>
         </ScrollView>
       </SafeAreaView>
     </GlassCanvas>
@@ -330,6 +499,7 @@ export default function PersonalizeStudioScreen() {
 
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  rowGap8: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   iconBtn: {
     width: 40,
     height: 40,
@@ -341,30 +511,47 @@ const styles = StyleSheet.create({
     borderRadius: RADII.xl,
     borderWidth: 1,
     padding: 18,
-    gap: 10,
+    gap: 8,
   },
   previewBtn: {
     height: 44,
     borderRadius: RADII.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: 4,
+    marginTop: 6,
   },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  swatchRow: { flexDirection: 'row', gap: 10 },
-  swatch: {
-    width: 32,
+  colorHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  pickerControls: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  hexInputCompact: {
+    width: 88,
     height: 32,
+    borderRadius: RADII.md,
+    borderWidth: 1,
+    paddingHorizontal: 10,
+  },
+  swatchRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  swatch: {
+    width: 30,
+    height: 30,
     borderRadius: RADII.pill,
     borderWidth: 2,
   },
-  rowGap8: { flexDirection: 'row', gap: 8 },
-  hexInput: {
-    flex: 1,
-    height: 38,
+  fontGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  fontCard: {
+    width: '48%',
+    padding: 10,
     borderRadius: RADII.md,
     borderWidth: 1,
-    paddingHorizontal: 12,
+    gap: 2,
   },
   blockRow: {
     flexDirection: 'row',

@@ -11,6 +11,22 @@ export const FONT_FAMILIES = {
   jetbrainsBold: 'JetBrainsMono_700Bold',
 } as const;
 
+export function resolveFontFamily(choice: string, bold = false): string {
+  switch (choice) {
+    case 'Space Grotesk':
+      return bold ? FONT_FAMILIES.spaceGroteskBold : FONT_FAMILIES.spaceGroteskSemiBold;
+    case 'JetBrains Mono':
+      return bold ? FONT_FAMILIES.jetbrainsBold : FONT_FAMILIES.jetbrainsMedium;
+    case 'Plus Jakarta Sans':
+      return bold ? FONT_FAMILIES.interSemiBold : FONT_FAMILIES.interMedium;
+    case 'DM Sans':
+      return bold ? FONT_FAMILIES.interMedium : FONT_FAMILIES.interRegular;
+    case 'Inter':
+    default:
+      return bold ? FONT_FAMILIES.interSemiBold : FONT_FAMILIES.interRegular;
+  }
+}
+
 export const TYPOGRAPHY: Record<string, TextStyle> = {
   displayLg: {
     fontFamily: FONT_FAMILIES.spaceGroteskBold,
