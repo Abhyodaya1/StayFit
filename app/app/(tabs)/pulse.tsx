@@ -144,7 +144,7 @@ export default function PulseScreen() {
 
           {/* Status Strip */}
           <Rise index={1}>
-            <CrewStatusStrip rightLabel="Yoke Crew" />
+            <CrewStatusStrip rightLabel="Push Crew" />
           </Rise>
 
           {/* Audience Filter */}

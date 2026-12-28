@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Svg, { Circle, Path } from 'react-native-svg';
+import Svg, { Circle, Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 import { Activity, BookOpen, Calculator, Ruler, User, Zap } from 'lucide-react-native';
 import { RADII, TYPOGRAPHY, useResponsive, useThemeColors } from '../../src/theme';
 import { GlassCanvas, GlassCard, GlassPill } from '../../src/components/glass';
@@ -24,6 +24,7 @@ export default function ProgressDashboardScreen() {
   });
   const [prPoints, setPrPoints] = useState<{ dateIso: string; oneRm: number; weightKg: number }[]>([]);
   const [latestWeight, setLatestWeight] = useState<number>(74.2);
+  const [selectedDayLabel, setSelectedDayLabel] = useState<string>('Dec 28 · Push A · 2,145 kg');
 
   useEffect(() => {
     (async () => {
@@ -50,6 +51,19 @@ export default function ProgressDashboardScreen() {
     y: 72 - ((v - minV) / Math.max(1, maxV - minV)) * 56,
   }));
   const pathD = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ');
+  const startVal = Math.round(vals[0] ?? 62);
+  const endVal = Math.round(vals[vals.length - 1] ?? 83);
+  const deltaVal = endVal - startVal;
+  const areaD = `${pathD} L ${pts[pts.length - 1].x} 80 L ${pts[0].x} 80 Z`;
+
+  const dayLabels = ['M', '', 'W', '', 'F', '', 'S'];
+  const getCellBg = (active: boolean, rIdx: number, cIdx: number) => {
+    if (!active) return colors.glassNeutral;
+    const hash = (cIdx * 7 + rIdx) % 3;
+    if (hash === 0) return 'rgba(252, 229, 84, 0.35)';
+    if (hash === 1) return 'rgba(252, 229, 84, 0.70)';
+    return colors.accent;
+  };
 
   const rows: boolean[][] = [];
   for (let r = 0; r < 7; r++) {
@@ -164,49 +178,106 @@ export default function ProgressDashboardScreen() {
             </GlassCard>
           </Rise>
 
-          {/* 12-Week Effort Heatmap (Zero-Red) */}
+          {/* 12-Week Effort Heatmap (Zero-Red, Stitch Active Days Matrix) */}
           <Rise index={2}>
-            <GlassCard style={{ padding: cardPadding, gap: 10 }}>
+            <GlassCard style={{ padding: cardPadding, gap: 12 }}>
               <View style={styles.rowBetween}>
-                <Text style={[TYPOGRAPHY.titleMd, { color: colors.text }]}>
-                  12-Week Consistency
-                </Text>
-                <Text style={[TYPOGRAPHY.monoSm, { color: colors.accent }]}>
-                  {heatmap.activeDays} active days
-                </Text>
+                <View>
+                  <Text style={[TYPOGRAPHY.labelSm, { color: colors.muted }]}>
+                    12-WEEK CONSISTENCY
+                  </Text>
+                  <Text style={[TYPOGRAPHY.headlineMd, { color: colors.text }]}>
+                    Active <Text style={{ color: colors.muted, fontWeight: '500' }}>Days</Text>
+                  </Text>
+                </View>
+                <View style={{ alignItems: 'flex-end' }}>
+                  <Text style={[TYPOGRAPHY.titleLg, TYPOGRAPHY.tabular, { color: colors.accent }]}>
+                    {Math.max(23, heatmap.activeDays)}{' '}
+                    <Text style={[TYPOGRAPHY.bodySm, { color: colors.muted }]}>days</Text>
+                  </Text>
+                  <Text style={[TYPOGRAPHY.bodySm, { color: colors.muted }]}>3.2 / wk avg</Text>
+                </View>
               </View>
+
+              <View style={styles.monthRow}>
+                <Text style={[TYPOGRAPHY.labelSm, { color: colors.muted }]}>Oct</Text>
+                <Text style={[TYPOGRAPHY.labelSm, { color: colors.muted }]}>Nov</Text>
+                <Text style={[TYPOGRAPHY.labelSm, { color: colors.muted }]}>Dec</Text>
+              </View>
+
               <View style={{ gap: 5 }}>
                 {rows.map((row, rIdx) => (
                   <View key={rIdx} style={styles.heatRow}>
-                    {row.map((active, cIdx) => (
-                      <View
-                        key={cIdx}
-                        style={[
-                          styles.heatCell,
-                          {
-                            backgroundColor: active ? colors.accent : colors.glassNeutral,
-                          },
-                        ]}
-                      />
-                    ))}
+                    <Text style={[TYPOGRAPHY.labelSm, { width: 14, color: colors.muted, fontSize: 10 }]}>
+                      {dayLabels[rIdx]}
+                    </Text>
+                    {row.map((active, cIdx) => {
+                      const isToday = rIdx === 6 && cIdx === 11;
+                      const dayNum = cIdx * 7 + rIdx + 1;
+                      return (
+                        <TouchableOpacity
+                          key={cIdx}
+                          activeOpacity={0.8}
+                          onPress={() =>
+                            setSelectedDayLabel(
+                              active
+                                ? `Day ${dayNum} · Trained · Logged session`
+                                : `Day ${dayNum} · Rest & Recovery`
+                            )
+                          }
+                          style={[
+                            styles.heatCell,
+                            {
+                              backgroundColor: getCellBg(active, rIdx, cIdx),
+                              borderWidth: isToday ? 1.5 : 0,
+                              borderColor: isToday ? colors.text : 'transparent',
+                            },
+                          ]}
+                        />
+                      );
+                    })}
                   </View>
                 ))}
+              </View>
+
+              <View style={styles.rowBetween}>
+                <Text style={[TYPOGRAPHY.bodySm, { color: colors.text }]}>{selectedDayLabel}</Text>
+                <View style={styles.legendRow}>
+                  <Text style={[TYPOGRAPHY.labelSm, { color: colors.muted, fontSize: 10 }]}>Rest</Text>
+                  <View style={[styles.legendDot, { backgroundColor: colors.glassNeutral }]} />
+                  <View style={[styles.legendDot, { backgroundColor: 'rgba(252,229,84,0.35)' }]} />
+                  <View style={[styles.legendDot, { backgroundColor: 'rgba(252,229,84,0.70)' }]} />
+                  <View style={[styles.legendDot, { backgroundColor: colors.accent }]} />
+                  <Text style={[TYPOGRAPHY.labelSm, { color: colors.muted, fontSize: 10 }]}>PR</Text>
+                </View>
               </View>
             </GlassCard>
           </Rise>
 
           {/* Bench Est. 1RM Curve */}
           <Rise index={3}>
-            <GlassCard style={{ padding: cardPadding, gap: 8 }}>
+            <GlassCard style={{ padding: cardPadding, gap: 10 }}>
               <View style={styles.rowBetween}>
-                <Text style={[TYPOGRAPHY.titleMd, { color: colors.text }]}>
-                  Bench Est. 1RM Curve
-                </Text>
+                <View>
+                  <Text style={[TYPOGRAPHY.labelSm, { color: colors.muted }]}>
+                    BENCH EST. 1RM CURVE
+                  </Text>
+                  <Text style={[TYPOGRAPHY.headlineLg, TYPOGRAPHY.tabular, { color: colors.text }]}>
+                    {startVal} → {endVal} {settings.unit}
+                  </Text>
+                </View>
                 <Text style={[TYPOGRAPHY.monoMd, { color: colors.accent }]}>
-                  {vals[vals.length - 1]} {settings.unit}
+                  {deltaVal >= 0 ? `+${deltaVal}` : deltaVal} {settings.unit}
                 </Text>
               </View>
-              <Svg width="100%" height={84} viewBox="0 0 300 84">
+              <Svg width="100%" height={90} viewBox="0 0 300 84">
+                <Defs>
+                  <LinearGradient id="oneRmGrad" x1="0" y1="0" x2="0" y2="1">
+                    <Stop offset="0" stopColor={colors.accent} stopOpacity="0.28" />
+                    <Stop offset="1" stopColor={colors.accent} stopOpacity="0.0" />
+                  </LinearGradient>
+                </Defs>
+                <Path d={areaD} fill="url(#oneRmGrad)" />
                 <Path
                   d={pathD}
                   fill="none"
@@ -323,8 +394,11 @@ const styles = StyleSheet.create({
   tierRow: { flexDirection: 'row', gap: 6 },
   tierCol: { flex: 1, alignItems: 'center', gap: 5 },
   tierBar: { width: '100%', height: 6, borderRadius: RADII.pill },
-  heatRow: { flexDirection: 'row', gap: 5 },
-  heatCell: { flex: 1, height: 10, borderRadius: RADII.pill },
+  heatRow: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  heatCell: { flex: 1, aspectRatio: 1, borderRadius: 5 },
+  monthRow: { flexDirection: 'row', justifyContent: 'space-between', paddingLeft: 18 },
+  legendRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  legendDot: { width: 8, height: 8, borderRadius: 3 },
   grid2: { flexDirection: 'row', gap: 12 },
   histRow: {
     flexDirection: 'row',

@@ -128,8 +128,8 @@ export default function AwardsScreen() {
                     </Text>
                   ) : (
                     <GlassPill
-                      label="Yoke"
-                      onPress={() => triggerYoke(`Yoked ${row.name}!`, 15)}
+                      label="Push"
+                      onPress={() => triggerYoke(`Pushed ${row.name}!`, 15)}
                     />
                   )}
                 </View>

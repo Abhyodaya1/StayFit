@@ -90,6 +90,13 @@ interface AppState {
 
   cheerMember: (id: string) => Promise<void>;
   cheerAllCrew: () => Promise<void>;
+  sendCrewNote: (memberId: string, noteText: string) => Promise<void>;
+  saveRoutine: (
+    name: string,
+    muscles: string[],
+    exerciseIds: string[],
+    dayOfWeek?: number | null
+  ) => Promise<void>;
   triggerYoke: (label: string, xpGain?: number) => Promise<void>;
   clearYokeToast: () => void;
   awardXp: (xpGain: number) => Promise<void>;
@@ -250,13 +257,22 @@ export const useAppStore = create<AppState>((set, get) => ({
   },
 
   cheerMember: async (id) => {
-    await crewRepo.cheerMember(id);
     const member = get().crew.find((m) => m.id === id);
+    if (member?.cheered) {
+      set({
+        yokeToast: {
+          message: `Already pushed ${member.name} today (1/day limit)`,
+          xp: 0,
+        },
+      });
+      return;
+    }
+    await crewRepo.cheerMember(id);
     const nextXp = get().settings.xp + 15;
     await settingsRepo.set('xp', nextXp);
     set({
       yokeToast: {
-        message: `Yoked ${member?.name || 'Crew'} back!`,
+        message: `Pushed ${member?.name || 'Crew'}!`,
         xp: 15,
       },
     });
@@ -264,14 +280,49 @@ export const useAppStore = create<AppState>((set, get) => ({
   },
 
   cheerAllCrew: async () => {
+    const unpushed = get().crew.filter((m) => !m.cheered);
+    if (unpushed.length === 0) {
+      set({
+        yokeToast: {
+          message: 'Already pushed everyone today (1/day limit)',
+          xp: 0,
+        },
+      });
+      return;
+    }
     await crewRepo.cheerAll();
     const nextXp = get().settings.xp + 25;
     await settingsRepo.set('xp', nextXp);
     set({
       yokeToast: {
-        message: 'Yoked entire Crew!',
+        message: `Pushed ${unpushed.length} Crew members!`,
         xp: 25,
       },
+    });
+    await get().refreshData();
+  },
+
+  sendCrewNote: async (memberId, noteText) => {
+    const member = get().crew.find((m) => m.id === memberId);
+    set((s) => ({
+      crew: s.crew.map((m) => (m.id === memberId ? { ...m, note: noteText } : m)),
+      yokeToast: {
+        message: `Note sent to ${member?.name || 'Crew'}: "${noteText}"`,
+        xp: 10,
+      },
+    }));
+    const nextXp = get().settings.xp + 10;
+    await settingsRepo.set('xp', nextXp);
+  },
+
+  saveRoutine: async (name, muscles, exerciseIds, dayOfWeek = null) => {
+    await routineRepo.save({
+      id: `rt-${Date.now()}`,
+      name,
+      muscles,
+      exerciseIds,
+      dayOfWeek,
+      isRotation: false,
     });
     await get().refreshData();
   },

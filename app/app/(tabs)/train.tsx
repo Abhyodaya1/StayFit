@@ -55,6 +55,7 @@ export default function TrainScreen() {
     routines,
     scannedGear,
     updateSetting,
+    saveRoutine,
     startLiveSession,
   } = useAppStore();
 
@@ -75,9 +76,13 @@ export default function TrainScreen() {
 
   // New Plan state
   const [newPlanHorizon, setNewPlanHorizon] = useState<'1 Day' | 'Weekly' | 'Monthly'>('Weekly');
+  const [newPlanName, setNewPlanName] = useState('');
+  const [savedNotice, setSavedNotice] = useState<string | null>(null);
 
   // Add Exercise Picker Modal
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [pickerExpandAll, setPickerExpandAll] = useState(false);
+  const [pickerMuscleFilter, setPickerMuscleFilter] = useState<string>('All');
   const [pickerQuery, setPickerQuery] = useState('');
   const [pickerResults, setPickerResults] = useState<Exercise[]>([]);
 
@@ -116,8 +121,24 @@ export default function TrainScreen() {
 
   useEffect(() => {
     if (!pickerOpen) return;
-    exerciseRepo.search(pickerQuery, 'All').then((res) => setPickerResults(res.slice(0, 25)));
-  }, [pickerOpen, pickerQuery]);
+    (async () => {
+      if (pickerExpandAll) {
+        const res = await exerciseRepo.search(pickerQuery, pickerMuscleFilter);
+        setPickerResults(res);
+      } else {
+        const groups = await Promise.all(
+          selectedMuscles.map((m) => exerciseRepo.search(pickerQuery, m === 'legs' ? 'quads' : m))
+        );
+        const map = new Map<string, Exercise>();
+        for (const list of groups) {
+          for (const ex of list) {
+            if (!map.has(ex.id)) map.set(ex.id, ex);
+          }
+        }
+        setPickerResults(Array.from(map.values()));
+      }
+    })();
+  }, [pickerOpen, pickerExpandAll, pickerMuscleFilter, pickerQuery, selectedMuscles]);
 
   const loadLibrary = async () => {
     const res = await exerciseRepo.search(query, libMuscle);
@@ -335,6 +356,7 @@ export default function TrainScreen() {
                       <BodyMap
                         selected={selectedMuscles}
                         onToggleMuscle={toggleMuscle}
+                        showChips={false}
                         viewFilter={viewFilter}
                         interactive
                         height={265}
@@ -452,6 +474,27 @@ export default function TrainScreen() {
                       />
                     ))}
                   </View>
+                  <GlassButton
+                    label={`Save ${EXISTING_SPLITS[splitIdx].name} (${DAY_LABELS[activeDayIdx]}) to Routines`}
+                    variant="secondary"
+                    onPress={async () => {
+                      const focus = customDays[activeDayIdx];
+                      const rtName = `${EXISTING_SPLITS[splitIdx].name} · ${DAY_LABELS[activeDayIdx]} (${focus})`;
+                      await saveRoutine(
+                        rtName,
+                        selectedMuscles,
+                        suggested.map((e) => e.id),
+                        activeDayIdx
+                      );
+                      setSavedNotice(`Saved "${rtName}" to Routines!`);
+                      setTimeout(() => setSavedNotice(null), 2500);
+                    }}
+                  />
+                  {savedNotice && (
+                    <Text style={[TYPOGRAPHY.labelSm, { color: colors.accent, textAlign: 'center' }]}>
+                      {savedNotice}
+                    </Text>
+                  )}
                 </GlassCard>
               )}
 
@@ -460,6 +503,24 @@ export default function TrainScreen() {
                   <Text style={[TYPOGRAPHY.titleMd, { color: colors.text }]}>
                     Create Custom Plan
                   </Text>
+                  <TextInput
+                    value={newPlanName}
+                    onChangeText={setNewPlanName}
+                    placeholder="Plan name (e.g. Upper Hypertrophy)"
+                    placeholderTextColor={colors.muted}
+                    style={[
+                      TYPOGRAPHY.bodyMd,
+                      {
+                        color: colors.text,
+                        backgroundColor: colors.glassResting,
+                        borderColor: colors.softEdge,
+                        borderWidth: 1,
+                        borderRadius: RADII.md,
+                        paddingHorizontal: 12,
+                        height: 40,
+                      },
+                    ]}
+                  />
                   <View style={styles.chipRow}>
                     {(['1 Day', 'Weekly', 'Monthly'] as const).map((h) => (
                       <GlassPill
@@ -473,6 +534,26 @@ export default function TrainScreen() {
                   <Text style={[TYPOGRAPHY.bodySm, { color: colors.muted }]}>
                     Selected muscles: {titleLabel} · {newPlanHorizon} cadence
                   </Text>
+                  <GlassButton
+                    label="Save Plan to Routines"
+                    variant="secondary"
+                    onPress={async () => {
+                      const rtName = newPlanName.trim() || `${titleLabel} (${newPlanHorizon})`;
+                      await saveRoutine(
+                        rtName,
+                        selectedMuscles,
+                        suggested.map((e) => e.id)
+                      );
+                      setNewPlanName('');
+                      setSavedNotice(`Saved "${rtName}" to Routines!`);
+                      setTimeout(() => setSavedNotice(null), 2500);
+                    }}
+                  />
+                  {savedNotice && (
+                    <Text style={[TYPOGRAPHY.labelSm, { color: colors.accent, textAlign: 'center' }]}>
+                      {savedNotice}
+                    </Text>
+                  )}
                 </GlassCard>
               )}
 
@@ -526,7 +607,10 @@ export default function TrainScreen() {
                   <GlassButton
                     label="+ Add Exercise"
                     variant="secondary"
-                    onPress={() => setPickerOpen(true)}
+                    onPress={() => {
+                      setPickerExpandAll(false);
+                      setPickerOpen(true);
+                    }}
                   />
                 </GlassCard>
               </Rise>
@@ -642,10 +726,26 @@ export default function TrainScreen() {
           <View style={styles.modalBackdrop}>
             <GlassCard
               variant="elevated"
-              style={[styles.modalSheet, { backgroundColor: '#0D0E11', borderColor: colors.softEdge }]}
+              style={[
+                styles.modalSheet,
+                {
+                  backgroundColor: '#0D0E11',
+                  borderColor: colors.softEdge,
+                  maxHeight: pickerExpandAll ? '90%' : '72%',
+                },
+              ]}
             >
               <View style={styles.rowBetween}>
-                <Text style={[TYPOGRAPHY.headlineMd, { color: colors.text }]}>Add Exercise</Text>
+                <View>
+                  <Text style={[TYPOGRAPHY.headlineMd, { color: colors.text }]}>
+                    {pickerExpandAll ? 'All Exercises (488)' : `Add ${titleLabel} Move`}
+                  </Text>
+                  <Text style={[TYPOGRAPHY.bodySm, { color: colors.muted }]}>
+                    {pickerExpandAll
+                      ? 'Filter by body part or browse full library'
+                      : `Filtered to selected: ${titleLabel}`}
+                  </Text>
+                </View>
                 <TouchableOpacity onPress={() => setPickerOpen(false)}>
                   <X size={20} color={colors.text} />
                 </TouchableOpacity>
@@ -668,8 +768,29 @@ export default function TrainScreen() {
                 ]}
               />
 
-              <ScrollView style={{ maxHeight: 320 }} contentContainerStyle={{ gap: 8 }}>
-                {pickerResults.map((ex) => (
+              {pickerExpandAll && (
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  style={{ flexGrow: 0 }}
+                  contentContainerStyle={{ gap: 6 }}
+                >
+                  {LIB_MUSCLES.map((m) => (
+                    <GlassPill
+                      key={m}
+                      label={m.charAt(0).toUpperCase() + m.slice(1)}
+                      active={pickerMuscleFilter === m}
+                      onPress={() => setPickerMuscleFilter(m)}
+                    />
+                  ))}
+                </ScrollView>
+              )}
+
+              <ScrollView
+                style={{ maxHeight: pickerExpandAll ? 380 : 250 }}
+                contentContainerStyle={{ gap: 8 }}
+              >
+                {pickerResults.slice(0, pickerExpandAll ? 120 : 30).map((ex) => (
                   <TouchableOpacity
                     key={ex.id}
                     onPress={() => {
@@ -693,6 +814,25 @@ export default function TrainScreen() {
                   </TouchableOpacity>
                 ))}
               </ScrollView>
+
+              <View style={{ gap: 8 }}>
+                {!pickerExpandAll ? (
+                  <GlassButton
+                    label="Expand All (488 Exercises)"
+                    variant="secondary"
+                    onPress={() => setPickerExpandAll(true)}
+                  />
+                ) : (
+                  <GlassButton
+                    label="Open Full Library View"
+                    variant="secondary"
+                    onPress={() => {
+                      setPickerOpen(false);
+                      setSection('library');
+                    }}
+                  />
+                )}
+              </View>
             </GlassCard>
           </View>
         </Modal>

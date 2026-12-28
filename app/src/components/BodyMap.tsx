@@ -46,12 +46,14 @@ export function BodyMap({
   selected,
   onToggleMuscle,
   interactive = false,
+  showChips = true,
   height = 280,
   viewFilter = 'both',
 }: {
   selected: MuscleGroup[];
   onToggleMuscle?: (m: MuscleGroup) => void;
   interactive?: boolean;
+  showChips?: boolean;
   height?: number;
   viewFilter?: 'both' | 'front' | 'back';
 }) {
@@ -190,7 +192,7 @@ export function BodyMap({
         </View>
       </GestureDetector>
 
-      {interactive && (
+      {interactive && showChips && (
         <View style={styles.chipRow}>
           {(['chest', 'back', 'legs', 'shoulders', 'biceps', 'triceps', 'core'] as MuscleGroup[]).map((m) => (
             <GlassPill

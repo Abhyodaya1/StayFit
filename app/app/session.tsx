@@ -156,7 +156,7 @@ export default function LiveSessionScreen() {
             </GlassCard>
 
             <GlassButton
-              label="Yoke Crew · Share Streak"
+              label="Push Crew · Share Streak"
               variant="secondary"
               onPress={() => {
                 triggerYoke('Shared Day Complete streak with Crew!', 25);
@@ -444,7 +444,7 @@ export default function LiveSessionScreen() {
             />
           </View>
 
-          <CrewStatusStrip rightLabel="Maya yoked you" />
+          <CrewStatusStrip rightLabel="Maya pushed you" />
 
           {/* 1-Line Crew Jams Strip */}
           <GlassCard

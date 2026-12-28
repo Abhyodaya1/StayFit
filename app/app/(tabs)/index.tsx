@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Image, Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
@@ -13,6 +13,7 @@ import {
   Dumbbell,
   Accessibility,
   MessageSquare,
+  X,
 } from 'lucide-react-native';
 import { RADII, TYPOGRAPHY, useResponsive, useThemeColors } from '../../src/theme';
 import { GlassButton, GlassCanvas, GlassCard, GlassPill } from '../../src/components/glass';
@@ -45,9 +46,11 @@ export default function TodayScreen() {
     crew,
     jamIdx,
     jamPlaying,
+    liveSession,
     setReadiness,
     cheerMember,
     cheerAllCrew,
+    sendCrewNote,
     triggerYoke,
     toggleJamPlay,
     nextJam,
@@ -56,7 +59,13 @@ export default function TodayScreen() {
   const [todayExercises, setTodayExercises] = useState<Exercise[]>([]);
   const [selectedCrewIds, setSelectedCrewIds] = useState<string[]>([]);
   const [shareJam, setShareJam] = useState(true);
+  const [noteModalOpen, setNoteModalOpen] = useState(false);
+  const [noteText, setNoteText] = useState('');
+  const [gateHint, setGateHint] = useState<string | null>(null);
   const nextRoutine = routines[0];
+
+  const isAtGym = activePlace?.id !== 'place-home';
+  const canCrewPush = isAtGym || Boolean(liveSession);
 
   useEffect(() => {
     if (!nextRoutine) return;
@@ -81,18 +90,29 @@ export default function TodayScreen() {
     }
   };
 
-  const handleCrewAction = async (action: 'cheer' | 'gym' | 'note') => {
+  const handleCrewAction = async (action: 'push' | 'gym' | 'note') => {
     const targets = selectedCrewIds.length > 0 ? selectedCrewIds : crew.slice(0, 1).map((c) => c.id);
-    if (action === 'cheer') {
+    if (action === 'push') {
+      if (!canCrewPush) {
+        setGateHint('Switch Place to Local Gym or start a workout to push Crew.');
+        setTimeout(() => setGateHint(null), 3000);
+        return;
+      }
       if (targets.length > 1) {
         await cheerAllCrew();
       } else if (targets[0]) {
         await cheerMember(targets[0]);
       }
     } else if (action === 'gym') {
-      await triggerYoke('Invited Crew: Come to Gym!', 15);
+      if (!isAtGym) {
+        setGateHint('Check into Local Gym (top bar) to send a Come to Gym invite.');
+        setTimeout(() => setGateHint(null), 3000);
+        return;
+      }
+      await triggerYoke(`Invited Crew to ${activePlace?.name || 'Local Gym'}!`, 15);
     } else {
-      await triggerYoke('Sent quick workout note to Crew', 10);
+      setNoteText('');
+      setNoteModalOpen(true);
     }
   };
 
@@ -160,7 +180,7 @@ export default function TodayScreen() {
               <CrewStatusStrip
                 showLeftFlame={false}
                 leftPrimaryText={`#3 Crew · ${settings.xp.toLocaleString()} XP`}
-                rightLabel="Alex yoked you"
+                rightLabel="Alex pushed you"
               />
             </Rise>
           )}
@@ -290,7 +310,7 @@ export default function TodayScreen() {
                             { color: onTrack ? colors.accent : colors.muted },
                           ]}
                         >
-                          {member.sessionsDone}/{member.weeklyGoal}
+                          {member.cheered ? 'Pushed ✓' : `${member.sessionsDone}/${member.weeklyGoal}`}
                         </Text>
                       </TouchableOpacity>
                     );
@@ -299,22 +319,30 @@ export default function TodayScreen() {
 
                 <View style={styles.crewActionRow}>
                   <TouchableOpacity
-                    onPress={() => handleCrewAction('cheer')}
+                    onPress={() => handleCrewAction('push')}
                     activeOpacity={0.85}
                     style={[
                       styles.crewActionBtn,
-                      { backgroundColor: colors.glassElevated, borderColor: colors.softEdge },
+                      {
+                        backgroundColor: canCrewPush ? colors.glassElevated : colors.glassResting,
+                        borderColor: colors.softEdge,
+                        opacity: canCrewPush ? 1 : 0.6,
+                      },
                     ]}
                   >
                     <Flame size={13} color={colors.accent} />
-                    <Text style={[TYPOGRAPHY.labelSm, { color: colors.text }]}>Cheer</Text>
+                    <Text style={[TYPOGRAPHY.labelSm, { color: colors.text }]}>Push (1/d)</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
                     onPress={() => handleCrewAction('gym')}
                     activeOpacity={0.85}
                     style={[
                       styles.crewActionBtn,
-                      { backgroundColor: colors.glassElevated, borderColor: colors.softEdge },
+                      {
+                        backgroundColor: isAtGym ? colors.glassElevated : colors.glassResting,
+                        borderColor: colors.softEdge,
+                        opacity: isAtGym ? 1 : 0.6,
+                      },
                     ]}
                   >
                     <Dumbbell size={13} color={colors.accent} />
@@ -328,10 +356,16 @@ export default function TodayScreen() {
                       { backgroundColor: colors.glassElevated, borderColor: colors.softEdge },
                     ]}
                   >
-                    <MessageSquare size={13} color={colors.muted} />
-                    <Text style={[TYPOGRAPHY.labelSm, { color: colors.muted }]}>Note</Text>
+                    <MessageSquare size={13} color={colors.accent} />
+                    <Text style={[TYPOGRAPHY.labelSm, { color: colors.text }]}>Note</Text>
                   </TouchableOpacity>
                 </View>
+
+                {gateHint && (
+                  <Text style={[TYPOGRAPHY.bodySm, { color: colors.accent, textAlign: 'center' }]}>
+                    {gateHint}
+                  </Text>
+                )}
 
                 <View style={[styles.weekRow, { borderTopColor: colors.softEdge }]}>
                   {WEEK_DAYS.map((day, idx) => {
@@ -447,6 +481,64 @@ export default function TodayScreen() {
             </GlassCard>
           </Rise>
         </ScrollView>
+
+        {/* Send Note Modal */}
+        <Modal visible={noteModalOpen} transparent animationType="fade">
+          <View style={styles.modalBackdrop}>
+            <GlassCard
+              variant="elevated"
+              style={[styles.modalSheet, { backgroundColor: '#0D0E11', borderColor: colors.softEdge }]}
+            >
+              <View style={styles.rowBetween}>
+                <Text style={[TYPOGRAPHY.headlineMd, { color: colors.text }]}>
+                  Send Crew Note
+                </Text>
+                <TouchableOpacity onPress={() => setNoteModalOpen(false)}>
+                  <X size={20} color={colors.text} />
+                </TouchableOpacity>
+              </View>
+              <Text style={[TYPOGRAPHY.bodySm, { color: colors.muted }]}>
+                To:{' '}
+                {selectedCrewIds.length > 0
+                  ? crew
+                      .filter((c) => selectedCrewIds.includes(c.id))
+                      .map((c) => c.name)
+                      .join(', ')
+                  : crew[0]?.name || 'Alex'}
+              </Text>
+              <TextInput
+                value={noteText}
+                onChangeText={setNoteText}
+                placeholder="e.g. Hitting chest at 6 PM, join in!"
+                placeholderTextColor={colors.muted}
+                multiline
+                style={[
+                  TYPOGRAPHY.bodyMd,
+                  {
+                    color: colors.text,
+                    backgroundColor: colors.glassResting,
+                    borderColor: colors.softEdge,
+                    borderWidth: 1,
+                    borderRadius: RADII.md,
+                    padding: 12,
+                    minHeight: 84,
+                    textAlignVertical: 'top',
+                  },
+                ]}
+              />
+              <GlassButton
+                label="Send Note (+10 XP)"
+                onPress={async () => {
+                  const targetId = selectedCrewIds[0] || crew[0]?.id;
+                  if (targetId && noteText.trim()) {
+                    await sendCrewNote(targetId, noteText.trim());
+                  }
+                  setNoteModalOpen(false);
+                }}
+              />
+            </GlassCard>
+          </View>
+        </Modal>
       </SafeAreaView>
     </GlassCanvas>
   );
@@ -545,5 +637,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+  },
+  modalBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.75)',
+    justifyContent: 'center',
+    padding: 20,
+  },
+  modalSheet: {
+    padding: 18,
+    gap: 12,
+    borderRadius: RADII.xl,
   },
 });

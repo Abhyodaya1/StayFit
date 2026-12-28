@@ -13,7 +13,7 @@ interface CrewStatusStripProps {
 }
 
 export function CrewStatusStrip({
-  rightLabel = 'Alex yoked you',
+  rightLabel = 'Alex pushed you',
   onRightPress,
   showLeftFlame = true,
   leftPrimaryText,
@@ -64,7 +64,7 @@ export function CrewStatusStrip({
               if (onRightPress) {
                 onRightPress();
               } else {
-                triggerYoke(`Yoked back · ${rightLabel}`, 15);
+                triggerYoke(`Pushed back · ${rightLabel}`, 15);
               }
             }}
             style={[
