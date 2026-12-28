@@ -1,5 +1,5 @@
 import { getDb } from '../database';
-import { AppSettings, WeightUnit } from '../../types/models';
+import { AppSettings, GoalMode, ReadinessMode, WeightUnit } from '../../types/models';
 
 const DEFAULTS: AppSettings = {
   unit: 'kg',
@@ -8,6 +8,16 @@ const DEFAULTS: AppSettings = {
   activePlaceId: 'place-local-gym',
   restDefaultSec: 75,
   screenFlash: true,
+  readiness: 'maintain',
+  goalMode: 'maintain',
+  elo: 1240,
+  eloDelta: 30,
+  streakDays: 14,
+  xp: 1420,
+  shareJamWithCrew: true,
+  userAlias: 'Jordan Vance',
+  userHandle: '@jvance',
+  userTag: 'Locked In',
 };
 
 export const settingsRepo = {
@@ -16,12 +26,22 @@ export const settingsRepo = {
     const rows = await db.getAllAsync('SELECT key, value FROM settings');
     const map = new Map((rows as any[]).map((r) => [r.key, r.value]));
     return {
-      unit: ((map.get('unit') as WeightUnit) || DEFAULTS.unit),
+      unit: (map.get('unit') as WeightUnit) || DEFAULTS.unit,
       weeklyGoal: Number(map.get('weeklyGoal') ?? DEFAULTS.weeklyGoal),
       lightSession: map.get('lightSession') === '1',
       activePlaceId: map.get('activePlaceId') || DEFAULTS.activePlaceId,
       restDefaultSec: Number(map.get('restDefaultSec') ?? DEFAULTS.restDefaultSec),
       screenFlash: map.get('screenFlash') !== '0',
+      readiness: (map.get('readiness') as ReadinessMode) || DEFAULTS.readiness,
+      goalMode: (map.get('goalMode') as GoalMode) || DEFAULTS.goalMode,
+      elo: Number(map.get('elo') ?? DEFAULTS.elo),
+      eloDelta: Number(map.get('eloDelta') ?? DEFAULTS.eloDelta),
+      streakDays: Number(map.get('streakDays') ?? DEFAULTS.streakDays),
+      xp: Number(map.get('xp') ?? DEFAULTS.xp),
+      shareJamWithCrew: map.get('shareJamWithCrew') !== '0',
+      userAlias: map.get('userAlias') || DEFAULTS.userAlias,
+      userHandle: map.get('userHandle') || DEFAULTS.userHandle,
+      userTag: map.get('userTag') || DEFAULTS.userTag,
     };
   },
 

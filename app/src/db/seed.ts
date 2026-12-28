@@ -27,7 +27,7 @@ export async function ensureSeeded(forceReset = false): Promise<void> {
   const db = await getDb();
 
   if (!forceReset) {
-    const row: any = await db.getFirstAsync("SELECT value FROM settings WHERE key = 'seeded_v1'");
+    const row: any = await db.getFirstAsync("SELECT value FROM settings WHERE key = 'seeded_v2'");
     if (row?.value === '1') return;
   }
 
@@ -42,6 +42,11 @@ export async function ensureSeeded(forceReset = false): Promise<void> {
         DELETE FROM body_measures;
         DELETE FROM journal_notes;
         DELETE FROM settings;
+        DELETE FROM crew_members;
+        DELETE FROM pulse_posts;
+        DELETE FROM pulse_comments;
+        DELETE FROM targets;
+        DELETE FROM gym_pool;
       `);
     }
 
@@ -256,13 +261,92 @@ export async function ensureSeeded(forceReset = false): Promise<void> {
       ]
     );
 
-    // 7. Seed Default Settings
+    // 7. Seed Crew Members (C1)
+    const crewSeed = [
+      ['crew-alex', 'Alex', 'alex', 3, 3, 0, 'Hit 85 kg bench today'],
+      ['crew-maya', 'Maya', 'maya', 2, 3, 0, 'Evening Pull session'],
+      ['crew-kai', 'Kai', 'kai', 2, 3, 0, 'Legs & core locked in'],
+      ['crew-sam', 'Sam', 'sam', 1, 3, 0, 'Protect mode week'],
+    ];
+    for (const c of crewSeed) {
+      await db.runAsync(
+        `INSERT OR REPLACE INTO crew_members (id, name, avatar_key, sessions_done, weekly_goal, cheered, note)
+         VALUES (?, ?, ?, ?, ?, ?, ?)`,
+        c
+      );
+    }
+
+    // 8. Seed Pulse Feed & Reels (C3)
+    const pulseSeed = [
+      ['pulse-1', 'Maya K.', 'maya', 'Everyone', 'feed', 'New PR', 'Paused 82.5 kg for a clean triple on bench after six weeks of steady tempo work.', 'pulse_bench', 'Local Gym', '24m ago', null, 0, 0],
+      ['pulse-2', 'Anonymous', 'anon', 'Everyone', 'feed', 'What kept me going', 'Switched to Protect mode today instead of skipping. Twenty minutes of clean cable rows still counts.', null, 'Local Gym', '1h ago', 'Respect', 0, 0],
+      ['pulse-3', 'Jordan Vance', 'maya', 'Crew', 'feed', 'New PR', 'Hit 75 kg × 8 on Barbell Bench Press at Local Gym.', null, 'Local Gym', '3d ago', null, 1, 1],
+      ['pulse-4', 'Kai R.', 'kai', 'Everyone', 'reel', 'Form Check', 'Controlled 3-second eccentric on Romanian Deadlifts — zero lower back drift.', 'pulse_reel', 'Local Gym', '4h ago', null, 0, 0],
+      ['pulse-5', 'Alex T.', 'alex', 'Crew', 'reel', 'Tempo Set', 'Full-depth goblet squats with a 2-second pause at the bottom.', 'pulse_bench', 'Home Dumbbells', '1d ago', 'Inspired', 0, 0],
+    ];
+    for (const p of pulseSeed) {
+      await db.runAsync(
+        `INSERT OR REPLACE INTO pulse_posts (id, author_alias, avatar_key, audience, kind, tag, caption, media_key, place_name, time_ago, user_reaction, is_saved, is_mine)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        p
+      );
+    }
+
+    await db.runAsync(
+      `INSERT OR REPLACE INTO pulse_comments (id, post_id, author_alias, text, time_ago)
+       VALUES (?, ?, ?, ?, ?)`,
+      ['cmt-1', 'pulse-1', 'Jordan Vance', 'Clean pause! Control off the chest paid off.', '12m ago']
+    );
+    await db.runAsync(
+      `INSERT OR REPLACE INTO pulse_comments (id, post_id, author_alias, text, time_ago)
+       VALUES (?, ?, ?, ?, ?)`,
+      ['cmt-2', 'pulse-2', 'Alex T.', 'Showing up on low-energy days is the real cheat code.', '42m ago']
+    );
+
+    // 9. Seed Targets (C4)
+    await db.runAsync(
+      `INSERT OR REPLACE INTO targets (id, title, current_val, target_val, unit, achieved) VALUES (?, ?, ?, ?, ?, ?)`,
+      ['tgt-1', 'Bench 90 kg', 83, 90, 'kg', 0]
+    );
+    await db.runAsync(
+      `INSERT OR REPLACE INTO targets (id, title, current_val, target_val, unit, achieved) VALUES (?, ?, ?, ?, ?, ?)`,
+      ['tgt-2', 'Squat 140 kg', 125, 140, 'kg', 0]
+    );
+    await db.runAsync(
+      `INSERT OR REPLACE INTO targets (id, title, current_val, target_val, unit, achieved) VALUES (?, ?, ?, ?, ?, ?)`,
+      ['tgt-3', '12-Week Consistency', 12, 12, 'wks', 1]
+    );
+
+    // 10. Seed Local Gym Pool (A2)
+    const poolSeed = [
+      ['pool-1', 'Dev K.', 'Gym OG', 'Evening', 'place-local-gym', 0],
+      ['pool-2', 'Riya M.', 'Locked In', 'Morning', 'place-local-gym', 1],
+      ['pool-3', 'Kabir S.', 'Beginner', 'Evening', 'place-local-gym', 0],
+    ];
+    for (const gp of poolSeed) {
+      await db.runAsync(
+        `INSERT OR REPLACE INTO gym_pool (id, alias, experience_tag, window_label, place_id, connected) VALUES (?, ?, ?, ?, ?, ?)`,
+        gp
+      );
+    }
+
+    // 11. Seed Default Settings
     await db.runAsync("INSERT OR REPLACE INTO settings (key, value) VALUES ('unit', 'kg')");
     await db.runAsync("INSERT OR REPLACE INTO settings (key, value) VALUES ('weeklyGoal', '3')");
     await db.runAsync("INSERT OR REPLACE INTO settings (key, value) VALUES ('lightSession', '0')");
     await db.runAsync("INSERT OR REPLACE INTO settings (key, value) VALUES ('activePlaceId', 'place-local-gym')");
     await db.runAsync("INSERT OR REPLACE INTO settings (key, value) VALUES ('restDefaultSec', '75')");
     await db.runAsync("INSERT OR REPLACE INTO settings (key, value) VALUES ('screenFlash', '1')");
-    await db.runAsync("INSERT OR REPLACE INTO settings (key, value) VALUES ('seeded_v1', '1')");
+    await db.runAsync("INSERT OR REPLACE INTO settings (key, value) VALUES ('readiness', 'maintain')");
+    await db.runAsync("INSERT OR REPLACE INTO settings (key, value) VALUES ('goalMode', 'maintain')");
+    await db.runAsync("INSERT OR REPLACE INTO settings (key, value) VALUES ('elo', '1240')");
+    await db.runAsync("INSERT OR REPLACE INTO settings (key, value) VALUES ('eloDelta', '30')");
+    await db.runAsync("INSERT OR REPLACE INTO settings (key, value) VALUES ('streakDays', '14')");
+    await db.runAsync("INSERT OR REPLACE INTO settings (key, value) VALUES ('xp', '1420')");
+    await db.runAsync("INSERT OR REPLACE INTO settings (key, value) VALUES ('shareJamWithCrew', '1')");
+    await db.runAsync("INSERT OR REPLACE INTO settings (key, value) VALUES ('userAlias', 'Jordan Vance')");
+    await db.runAsync("INSERT OR REPLACE INTO settings (key, value) VALUES ('userHandle', '@jvance')");
+    await db.runAsync("INSERT OR REPLACE INTO settings (key, value) VALUES ('userTag', 'Locked In')");
+    await db.runAsync("INSERT OR REPLACE INTO settings (key, value) VALUES ('seeded_v2', '1')");
   });
 }

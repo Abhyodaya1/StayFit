@@ -3,15 +3,17 @@ import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-nati
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Circle, Path } from 'react-native-svg';
-import { Activity, Award, Ruler } from 'lucide-react-native';
-import { COLORS, RADII, TYPOGRAPHY, useResponsive } from '../../src/theme';
+import { Activity, BookOpen, Calculator, Ruler, User, Zap } from 'lucide-react-native';
+import { RADII, TYPOGRAPHY, useResponsive, useThemeColors } from '../../src/theme';
 import { GlassCanvas, GlassCard, GlassPill } from '../../src/components/glass';
 import { Rise } from '../../src/components/Rise';
 import { progressRepo } from '../../src/db/repos';
 import { useAppStore } from '../../src/store/useAppStore';
+import { ELO_TIERS, getEloSubdivision, getEloTier } from '../../src/utils/elo';
 
 export default function ProgressDashboardScreen() {
   const router = useRouter();
+  const colors = useThemeColors();
   const { pagePadding, cardPadding, cardGap } = useResponsive();
   const { recentSessions, settings } = useAppStore();
 
@@ -36,8 +38,9 @@ export default function ProgressDashboardScreen() {
   }, [recentSessions.length]);
 
   const totalVolume = recentSessions.reduce((acc, s) => acc + s.totalVolumeKg, 0);
+  const tier = getEloTier(settings.elo);
+  const subdiv = getEloSubdivision(settings.elo);
 
-  // Build SVG path for 1RM curve
   const vals = prPoints.length > 1 ? prPoints.map((p) => p.oneRm) : [52, 56, 60, 65, 69, 74];
   const minV = Math.min(...vals) - 5;
   const maxV = Math.max(...vals) + 5;
@@ -47,7 +50,6 @@ export default function ProgressDashboardScreen() {
   }));
   const pathD = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ');
 
-  // Chunk 84 days into 7 rows x 12 cols
   const rows: boolean[][] = [];
   for (let r = 0; r < 7; r++) {
     const row: boolean[] = [];
@@ -69,110 +71,157 @@ export default function ProgressDashboardScreen() {
           }}
           showsVerticalScrollIndicator={false}
         >
+          {/* Header */}
           <Rise index={0}>
             <View style={styles.header}>
               <View>
-                <Text style={[TYPOGRAPHY.labelSm, { color: COLORS.mutedText }]}>
+                <Text style={[TYPOGRAPHY.labelSm, { color: colors.muted }]}>
                   ANALYTICS · POSITIVE-ONLY
                 </Text>
-                <Text style={[TYPOGRAPHY.headlineLg, { color: COLORS.softWhite }]}>
-                  Progress
-                </Text>
+                <Text style={[TYPOGRAPHY.headlineLg, { color: colors.text }]}>Progress</Text>
               </View>
-              <GlassPill
-                label="Muscle Map"
-                icon={<Activity size={13} color={COLORS.champagneGold} />}
-                onPress={() => router.push('/timeline')}
-              />
+              <View style={styles.rowGap8}>
+                <GlassPill
+                  label="Muscle Map"
+                  icon={<Activity size={13} color={colors.accent} />}
+                  onPress={() => router.push('/timeline')}
+                />
+                <TouchableOpacity
+                  onPress={() => router.push('/profile')}
+                  style={[styles.avatarCircle, { backgroundColor: colors.accent }]}
+                >
+                  <User size={16} color={colors.onAccent} />
+                </TouchableOpacity>
+              </View>
             </View>
           </Rise>
 
-          {/* 12-Week Effort Heatmap (Zero-Red) */}
+          {/* C1: Consistency ELO 5-Stage Bar */}
           <Rise index={1}>
-            <GlassCard style={{ padding: cardPadding, gap: 10 }}>
+            <GlassCard variant="elevated" style={{ padding: cardPadding, gap: 12 }}>
               <View style={styles.rowBetween}>
-                <Text style={[TYPOGRAPHY.titleMd, { color: COLORS.softWhite }]}>
-                  12-Week Effort
-                </Text>
-                <Text style={[TYPOGRAPHY.monoSm, { color: COLORS.champagneGold }]}>
-                  {heatmap.activeDays} active days
+                <View style={styles.rowGap8}>
+                  <Zap size={16} color={colors.accent} />
+                  <Text style={[TYPOGRAPHY.titleMd, { color: colors.text }]}>
+                    Consistency ELO
+                  </Text>
+                </View>
+                <Text style={[TYPOGRAPHY.monoLg, TYPOGRAPHY.tabular, { color: colors.accent }]}>
+                  {settings.elo.toLocaleString()}
                 </Text>
               </View>
 
+              <Text style={[TYPOGRAPHY.bodySm, { color: colors.muted }]}>
+                {tier.name} {subdiv} · +{settings.eloWeeklyDelta} this week · Floor protected on planned breaks
+              </Text>
+
+              <View style={styles.tierRow}>
+                {ELO_TIERS.map((t) => {
+                  const unlocked = settings.elo >= t.minElo;
+                  const current = tier.name === t.name;
+                  return (
+                    <View key={t.name} style={styles.tierCol}>
+                      <View
+                        style={[
+                          styles.tierBar,
+                          {
+                            backgroundColor: current
+                              ? colors.accent
+                              : unlocked
+                              ? 'rgba(252, 229, 84, 0.35)'
+                              : colors.glassNeutral,
+                          },
+                        ]}
+                      />
+                      <Text
+                        style={[
+                          TYPOGRAPHY.labelSm,
+                          {
+                            fontSize: 10,
+                            color: current ? colors.accent : colors.muted,
+                          },
+                        ]}
+                      >
+                        {t.name}
+                      </Text>
+                    </View>
+                  );
+                })}
+              </View>
+            </GlassCard>
+          </Rise>
+
+          {/* 12-Week Effort Heatmap (Zero-Red) */}
+          <Rise index={2}>
+            <GlassCard style={{ padding: cardPadding, gap: 10 }}>
+              <View style={styles.rowBetween}>
+                <Text style={[TYPOGRAPHY.titleMd, { color: colors.text }]}>
+                  12-Week Consistency
+                </Text>
+                <Text style={[TYPOGRAPHY.monoSm, { color: colors.accent }]}>
+                  {heatmap.activeDays} active days
+                </Text>
+              </View>
               <View style={{ gap: 5 }}>
-                {rows.map((r, rIdx) => (
+                {rows.map((row, rIdx) => (
                   <View key={rIdx} style={styles.heatRow}>
-                    {r.map((active, cIdx) => (
+                    {row.map((active, cIdx) => (
                       <View
                         key={cIdx}
                         style={[
                           styles.heatCell,
-                          active ? styles.heatActive : styles.heatIdle,
+                          {
+                            backgroundColor: active ? colors.accent : colors.glassNeutral,
+                          },
                         ]}
                       />
                     ))}
                   </View>
                 ))}
               </View>
-
-              <Text style={[TYPOGRAPHY.bodySm, { color: COLORS.mutedText }]}>
-                Completed days glow gold. Rest days stay calm and neutral.
-              </Text>
             </GlassCard>
           </Rise>
 
-          {/* 1RM PR Curve */}
-          <Rise index={2}>
+          {/* Bench Est. 1RM Curve */}
+          <Rise index={3}>
             <GlassCard style={{ padding: cardPadding, gap: 8 }}>
               <View style={styles.rowBetween}>
-                <View>
-                  <Text style={[TYPOGRAPHY.labelSm, { color: COLORS.mutedText }]}>
-                    BENCH EST. 1RM CURVE
-                  </Text>
-                  <Text style={[TYPOGRAPHY.monoLg, { color: COLORS.softWhite }]}>
-                    {Math.round(vals[0])} → {Math.round(vals[vals.length - 1])} {settings.unit}
-                  </Text>
-                </View>
-                <GlassPill
-                  label="Medals"
-                  icon={<Award size={13} color={COLORS.champagneGold} />}
-                  onPress={() => router.push('/awards')}
-                />
+                <Text style={[TYPOGRAPHY.titleMd, { color: colors.text }]}>
+                  Bench Est. 1RM Curve
+                </Text>
+                <Text style={[TYPOGRAPHY.monoMd, { color: colors.accent }]}>
+                  {vals[vals.length - 1]} {settings.unit}
+                </Text>
               </View>
-
               <Svg width="100%" height={84} viewBox="0 0 300 84">
                 <Path
                   d={pathD}
                   fill="none"
-                  stroke={COLORS.champagneGold}
+                  stroke={colors.accent}
                   strokeWidth={2.5}
                   strokeLinecap="round"
-                  strokeLinejoin="round"
                 />
                 {pts.length > 0 && (
-                  <>
-                    <Circle cx={pts[0].x} cy={pts[0].y} r={3.5} fill={COLORS.champagneGold} />
-                    <Circle
-                      cx={pts[pts.length - 1].x}
-                      cy={pts[pts.length - 1].y}
-                      r={4.5}
-                      fill={COLORS.champagneGold}
-                    />
-                  </>
+                  <Circle
+                    cx={pts[pts.length - 1].x}
+                    cy={pts[pts.length - 1].y}
+                    r={4.5}
+                    fill={colors.accent}
+                  />
                 )}
               </Svg>
             </GlassCard>
           </Rise>
 
           {/* Volume & Body Weight 2-col */}
-          <Rise index={3}>
+          <Rise index={4}>
             <View style={styles.grid2}>
               <GlassCard style={{ flex: 1, padding: cardPadding, gap: 4 }}>
-                <Text style={[TYPOGRAPHY.labelSm, { color: COLORS.mutedText }]}>TOTAL VOLUME</Text>
-                <Text style={[TYPOGRAPHY.monoLg, { color: COLORS.softWhite }]}>
+                <Text style={[TYPOGRAPHY.labelSm, { color: colors.muted }]}>TOTAL VOLUME</Text>
+                <Text style={[TYPOGRAPHY.monoLg, { color: colors.text }]}>
                   {totalVolume.toLocaleString()} {settings.unit}
                 </Text>
-                <Text style={[TYPOGRAPHY.bodySm, { color: COLORS.mutedText }]}>
+                <Text style={[TYPOGRAPHY.bodySm, { color: colors.muted }]}>
                   {recentSessions.length} sessions
                 </Text>
               </GlassCard>
@@ -180,33 +229,61 @@ export default function ProgressDashboardScreen() {
               <TouchableOpacity style={{ flex: 1 }} onPress={() => router.push('/measures')}>
                 <GlassCard style={{ flex: 1, padding: cardPadding, gap: 4 }}>
                   <View style={styles.rowBetween}>
-                    <Text style={[TYPOGRAPHY.labelSm, { color: COLORS.mutedText }]}>BODY WEIGHT</Text>
-                    <Ruler size={14} color={COLORS.champagneGold} />
+                    <Text style={[TYPOGRAPHY.labelSm, { color: colors.muted }]}>BODY WEIGHT</Text>
+                    <Ruler size={14} color={colors.accent} />
                   </View>
-                  <Text style={[TYPOGRAPHY.monoLg, { color: COLORS.champagneGold }]}>
+                  <Text style={[TYPOGRAPHY.monoLg, { color: colors.accent }]}>
                     {latestWeight} {settings.unit}
                   </Text>
-                  <Text style={[TYPOGRAPHY.bodySm, { color: COLORS.mutedText }]}>Tap to log</Text>
+                  <Text style={[TYPOGRAPHY.bodySm, { color: colors.muted }]}>Tap to log</Text>
+                </GlassCard>
+              </TouchableOpacity>
+            </View>
+          </Rise>
+
+          {/* Journal & 12 Calculators Quick Cards */}
+          <Rise index={5}>
+            <View style={styles.grid2}>
+              <TouchableOpacity style={{ flex: 1 }} onPress={() => router.push('/journal')}>
+                <GlassCard style={{ flex: 1, padding: cardPadding, gap: 6 }}>
+                  <BookOpen size={18} color={colors.accent} />
+                  <Text style={[TYPOGRAPHY.titleMd, { color: colors.text }]}>Journal</Text>
+                  <Text style={[TYPOGRAPHY.bodySm, { color: colors.muted }]}>
+                    Notes & form cues
+                  </Text>
+                </GlassCard>
+              </TouchableOpacity>
+
+              <TouchableOpacity style={{ flex: 1 }} onPress={() => router.push('/calculators')}>
+                <GlassCard style={{ flex: 1, padding: cardPadding, gap: 6 }}>
+                  <Calculator size={18} color={colors.accent} />
+                  <Text style={[TYPOGRAPHY.titleMd, { color: colors.text }]}>12 Calculators</Text>
+                  <Text style={[TYPOGRAPHY.bodySm, { color: colors.muted }]}>
+                    1RM, Plates, RPE
+                  </Text>
                 </GlassCard>
               </TouchableOpacity>
             </View>
           </Rise>
 
           {/* Session History */}
-          <Rise index={4}>
+          <Rise index={6}>
             <GlassCard style={{ padding: cardPadding, gap: 10 }}>
-              <Text style={[TYPOGRAPHY.titleMd, { color: COLORS.softWhite }]}>Workout History</Text>
+              <Text style={[TYPOGRAPHY.titleMd, { color: colors.text }]}>Workout History</Text>
               {recentSessions.slice(0, 8).map((s) => (
-                <View key={s.id} style={styles.histRow}>
+                <View
+                  key={s.id}
+                  style={[styles.histRow, { borderTopColor: colors.softEdge }]}
+                >
                   <View style={{ flex: 1 }}>
-                    <Text style={[TYPOGRAPHY.bodyMd, { color: COLORS.softWhite, fontWeight: '600' }]}>
+                    <Text style={[TYPOGRAPHY.bodyMd, { color: colors.text, fontWeight: '600' }]}>
                       {s.title}
                     </Text>
-                    <Text style={[TYPOGRAPHY.bodySm, { color: COLORS.mutedText }]}>
+                    <Text style={[TYPOGRAPHY.bodySm, { color: colors.muted }]}>
                       {new Date(s.dateIso).toLocaleDateString()} · {s.setsCompleted} sets
                     </Text>
                   </View>
-                  <Text style={[TYPOGRAPHY.monoMd, { color: COLORS.champagneGold }]}>
+                  <Text style={[TYPOGRAPHY.monoMd, { color: colors.accent }]}>
                     {s.totalVolumeKg.toLocaleString()} {settings.unit}
                   </Text>
                 </View>
@@ -220,12 +297,21 @@ export default function ProgressDashboardScreen() {
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  rowGap8: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  avatarCircle: {
+    width: 36,
+    height: 36,
+    borderRadius: RADII.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  tierRow: { flexDirection: 'row', gap: 6 },
+  tierCol: { flex: 1, alignItems: 'center', gap: 5 },
+  tierBar: { width: '100%', height: 6, borderRadius: RADII.pill },
   heatRow: { flexDirection: 'row', gap: 5 },
   heatCell: { flex: 1, height: 10, borderRadius: RADII.pill },
-  heatActive: { backgroundColor: COLORS.champagneGold },
-  heatIdle: { backgroundColor: COLORS.glassBlankNeutral },
   grid2: { flexDirection: 'row', gap: 12 },
   histRow: {
     flexDirection: 'row',
@@ -233,6 +319,5 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingTop: 10,
     borderTopWidth: 1,
-    borderTopColor: COLORS.neutralBorder,
   },
 });

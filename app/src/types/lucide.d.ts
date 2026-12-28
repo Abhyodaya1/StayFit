@@ -44,4 +44,23 @@ declare module 'lucide-react-native' {
   export const Lock: LucideIcon;
   export const Trophy: LucideIcon;
   export const Pin: LucideIcon;
+  export const Camera: LucideIcon;
+  export const Pause: LucideIcon;
+  export const SkipForward: LucideIcon;
+  export const MessageCircle: LucideIcon;
+  export const Bookmark: LucideIcon;
+  export const Palette: LucideIcon;
+  export const User: LucideIcon;
+  export const Users: LucideIcon;
+  export const Target: LucideIcon;
+  export const ArrowUp: LucideIcon;
+  export const ArrowDown: LucideIcon;
+  export const Eye: LucideIcon;
+  export const EyeOff: LucideIcon;
+  export const RotateCcw: LucideIcon;
+  export const Utensils: LucideIcon;
+  export const CheckCircle2: LucideIcon;
+  export const Sparkles: LucideIcon;
+  export const Heart: LucideIcon;
+  export const Shield: LucideIcon;
 }

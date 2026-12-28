@@ -1,20 +1,33 @@
 import { create } from 'zustand';
 import {
+  AppearancePrefs,
   AppSettings,
+  CrewMemberRow,
   Exercise,
   GymPlace,
+  GymPoolMemberRow,
+  PulseAudience,
+  PulseCommentRow,
+  PulsePostRow,
+  PulseReaction,
+  ReadinessMode,
   Routine,
   SetKind,
+  TargetRow,
   WorkoutSessionRow,
 } from '../types/models';
 import { ensureSeeded } from '../db/seed';
 import {
   computeOneRm,
+  crewRepo,
+  DEFAULT_APPEARANCE,
   placeRepo,
   routineRepo,
   settingsRepo,
   workoutRepo,
 } from '../db/repos';
+import { calculateNextElo } from '../utils/elo';
+import { CREW_JAMS_PLAYLIST } from '../services/music';
 
 export interface LiveSetState {
   setNum: number;
@@ -26,7 +39,7 @@ export interface LiveSetState {
   isUnilateral: boolean;
   rpe: number | null;
   done: boolean;
-  half: boolean; // left done, right pending for unilateral
+  half: boolean;
 }
 
 export interface LiveExerciseState {
@@ -47,19 +60,55 @@ export interface LiveSessionState {
 interface AppState {
   ready: boolean;
   settings: AppSettings;
+  appearance: AppearancePrefs;
   places: GymPlace[];
   activePlace: GymPlace | null;
   routines: Routine[];
   recentSessions: WorkoutSessionRow[];
   weeklyDoneCount: number;
+  crew: CrewMemberRow[];
+  pulsePosts: PulsePostRow[];
+  pulseComments: PulseCommentRow[];
+  targets: TargetRow[];
+  gymPool: GymPoolMemberRow[];
+  jamIdx: number;
+  jamPlaying: boolean;
+  scannedGear: string[];
   liveSession: LiveSessionState | null;
 
   initApp: () => Promise<void>;
   refreshData: () => Promise<void>;
   resetDemoData: () => Promise<void>;
   updateSetting: <K extends keyof AppSettings>(key: K, val: AppSettings[K]) => Promise<void>;
+  setReadiness: (mode: ReadinessMode) => Promise<void>;
+  saveAppearance: (prefs: AppearancePrefs) => Promise<void>;
+  resetAppearance: () => Promise<void>;
+
   setActivePlace: (id: string) => Promise<void>;
   togglePlaceEquipment: (placeId: string, eq: string) => Promise<void>;
+
+  cheerMember: (id: string) => Promise<void>;
+  cheerAllCrew: () => Promise<void>;
+
+  toggleJamPlay: () => void;
+  nextJam: () => void;
+
+  setScannedGear: (gear: string[]) => void;
+
+  addPulsePost: (post: {
+    audience: PulseAudience;
+    kind: 'feed' | 'reel';
+    tag: string;
+    caption: string;
+    mediaKey: string | null;
+  }) => Promise<void>;
+  togglePulseReaction: (postId: string, reaction: PulseReaction) => Promise<void>;
+  toggleSavePulsePost: (postId: string) => Promise<void>;
+  addPulseComment: (postId: string, text: string) => Promise<void>;
+
+  addTarget: (title: string, currentVal: number, targetVal: number, unit: string) => Promise<void>;
+  toggleTargetAchieved: (id: string) => Promise<void>;
+  togglePoolConnect: (id: string) => Promise<void>;
 
   startLiveSession: (title: string, exercises: Exercise[], routineId?: string | null) => void;
   updateLiveSet: (exIdx: number, setIdx: number, patch: Partial<LiveSetState>) => void;
@@ -77,16 +126,35 @@ const DEFAULT_SETTINGS: AppSettings = {
   activePlaceId: 'place-local-gym',
   restDefaultSec: 75,
   screenFlash: true,
+  readiness: 'maintain',
+  goalMode: 'maintain',
+  elo: 1240,
+  eloDelta: 30,
+  streakDays: 14,
+  xp: 1420,
+  shareJamWithCrew: true,
+  userAlias: 'Jordan Vance',
+  userHandle: '@jvance',
+  userTag: 'Locked In',
 };
 
 export const useAppStore = create<AppState>((set, get) => ({
   ready: false,
   settings: DEFAULT_SETTINGS,
+  appearance: DEFAULT_APPEARANCE,
   places: [],
   activePlace: null,
   routines: [],
   recentSessions: [],
   weeklyDoneCount: 0,
+  crew: [],
+  pulsePosts: [],
+  pulseComments: [],
+  targets: [],
+  gymPool: [],
+  jamIdx: 0,
+  jamPlaying: true,
+  scannedGear: [],
   liveSession: null,
 
   initApp: async () => {
@@ -96,15 +164,46 @@ export const useAppStore = create<AppState>((set, get) => ({
   },
 
   refreshData: async () => {
-    const [settings, places, routines, recentSessions, weeklyDoneCount] = await Promise.all([
+    const [
+      settings,
+      appearance,
+      places,
+      routines,
+      recentSessions,
+      weeklyDoneCount,
+      crew,
+      pulsePosts,
+      pulseComments,
+      targets,
+      gymPool,
+    ] = await Promise.all([
       settingsRepo.getAll(),
+      crewRepo.getAppearance(),
       placeRepo.getAll(),
       routineRepo.getAll(),
       workoutRepo.getSessions(30),
       workoutRepo.getWeeklyCount(),
+      crewRepo.getCrew(),
+      crewRepo.getPulsePosts(),
+      crewRepo.getComments(),
+      crewRepo.getTargets(),
+      crewRepo.getGymPool(),
     ]);
     const activePlace = places.find((p) => p.isActive) || places[0] || null;
-    set({ settings, places, activePlace, routines, recentSessions, weeklyDoneCount });
+    set({
+      settings,
+      appearance,
+      places,
+      activePlace,
+      routines,
+      recentSessions,
+      weeklyDoneCount,
+      crew,
+      pulsePosts,
+      pulseComments,
+      targets,
+      gymPool,
+    });
   },
 
   resetDemoData: async () => {
@@ -117,6 +216,23 @@ export const useAppStore = create<AppState>((set, get) => ({
     set((s) => ({ settings: { ...s.settings, [key]: val } }));
   },
 
+  setReadiness: async (mode) => {
+    const isLight = mode === 'protect';
+    await settingsRepo.set('readiness', mode);
+    await settingsRepo.set('lightSession', isLight);
+    set((s) => ({ settings: { ...s.settings, readiness: mode, lightSession: isLight } }));
+  },
+
+  saveAppearance: async (prefs) => {
+    await crewRepo.saveAppearance(prefs);
+    set({ appearance: prefs });
+  },
+
+  resetAppearance: async () => {
+    await crewRepo.saveAppearance(DEFAULT_APPEARANCE);
+    set({ appearance: DEFAULT_APPEARANCE });
+  },
+
   setActivePlace: async (id) => {
     await placeRepo.setActive(id);
     await settingsRepo.set('activePlaceId', id);
@@ -125,6 +241,77 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   togglePlaceEquipment: async (placeId, eq) => {
     await placeRepo.toggleEquipment(placeId, eq);
+    await get().refreshData();
+  },
+
+  cheerMember: async (id) => {
+    await crewRepo.cheerMember(id);
+    const nextXp = get().settings.xp + 10;
+    await settingsRepo.set('xp', nextXp);
+    await get().refreshData();
+  },
+
+  cheerAllCrew: async () => {
+    await crewRepo.cheerAll();
+    const nextXp = get().settings.xp + 25;
+    await settingsRepo.set('xp', nextXp);
+    await get().refreshData();
+  },
+
+  toggleJamPlay: () => set((s) => ({ jamPlaying: !s.jamPlaying })),
+  nextJam: () => set((s) => ({ jamIdx: (s.jamIdx + 1) % CREW_JAMS_PLAYLIST.length })),
+
+  setScannedGear: (scannedGear) => set({ scannedGear }),
+
+  addPulsePost: async (post) => {
+    const { settings, activePlace } = get();
+    await crewRepo.addPulsePost({
+      authorAlias: post.audience === 'Anonymous' ? 'Anonymous' : settings.userAlias,
+      avatarKey: post.audience === 'Anonymous' ? 'anon' : 'maya',
+      audience: post.audience,
+      kind: post.kind,
+      tag: post.tag,
+      caption: post.caption,
+      mediaKey: post.mediaKey,
+      placeName: activePlace?.name || 'Local Gym',
+      timeAgo: 'Just now',
+    });
+    await get().refreshData();
+  },
+
+  togglePulseReaction: async (postId, reaction) => {
+    const existing = get().pulsePosts.find((p) => p.id === postId);
+    const next = existing?.userReaction === reaction ? null : reaction;
+    await crewRepo.setReaction(postId, next);
+    set((s) => ({
+      pulsePosts: s.pulsePosts.map((p) => (p.id === postId ? { ...p, userReaction: next } : p)),
+    }));
+  },
+
+  toggleSavePulsePost: async (postId) => {
+    await crewRepo.toggleSavePost(postId);
+    set((s) => ({
+      pulsePosts: s.pulsePosts.map((p) => (p.id === postId ? { ...p, isSaved: !p.isSaved } : p)),
+    }));
+  },
+
+  addPulseComment: async (postId, text) => {
+    await crewRepo.addComment(postId, get().settings.userAlias, text);
+    await get().refreshData();
+  },
+
+  addTarget: async (title, currentVal, targetVal, unit) => {
+    await crewRepo.addTarget(title, currentVal, targetVal, unit);
+    await get().refreshData();
+  },
+
+  toggleTargetAchieved: async (id) => {
+    await crewRepo.toggleTargetAchieved(id);
+    await get().refreshData();
+  },
+
+  togglePoolConnect: async (id) => {
+    await crewRepo.togglePoolConnect(id);
     await get().refreshData();
   },
 
@@ -220,7 +407,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   },
 
   finishLiveSession: async (durationSec) => {
-    const { liveSession, settings, refreshData } = get();
+    const { liveSession, settings, weeklyDoneCount, refreshData } = get();
     if (!liveSession) return null;
 
     let totalVolumeKg = 0;
@@ -265,6 +452,16 @@ export const useAppStore = create<AppState>((set, get) => ({
       },
       setRows
     );
+
+    const { nextElo, delta } = calculateNextElo(settings.elo, {
+      sessionsThisWeek: weeklyDoneCount + 1,
+      weeklyGoal: settings.weeklyGoal,
+      plannedBreak: settings.readiness === 'protect',
+      prHit: setsCompleted >= 3,
+    });
+    await settingsRepo.set('elo', nextElo);
+    await settingsRepo.set('eloDelta', settings.eloDelta + delta);
+    await settingsRepo.set('xp', settings.xp + 60);
 
     set({ liveSession: null });
     await refreshData();

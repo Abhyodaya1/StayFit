@@ -2,6 +2,7 @@ import React from 'react';
 import { StyleProp, StyleSheet, Text, TextStyle, TouchableOpacity, View, ViewStyle } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { COLORS, RADII, TYPOGRAPHY } from '../../theme';
+import { useThemeColors } from '../../theme/colors';
 
 interface GlassPillProps {
   label?: string;
@@ -22,6 +23,8 @@ export function GlassPill({
   textStyle,
   icon,
 }: GlassPillProps) {
+  const { accent, onAccent, text } = useThemeColors();
+
   const content = children ?? (
     <View style={styles.row}>
       {icon}
@@ -29,7 +32,7 @@ export function GlassPill({
         <Text
           style={[
             TYPOGRAPHY.labelSm,
-            { color: active ? COLORS.abyssalTeal : COLORS.softWhite },
+            { color: active ? onAccent : text },
             textStyle,
           ]}
         >
@@ -41,7 +44,9 @@ export function GlassPill({
 
   const containerStyle = [
     styles.base,
-    active ? styles.active : styles.idle,
+    active
+      ? { backgroundColor: accent, borderColor: accent }
+      : styles.idle,
     style,
   ];
 
@@ -75,10 +80,6 @@ const styles = StyleSheet.create({
   idle: {
     backgroundColor: COLORS.glassPill,
     borderColor: COLORS.pillBorder,
-  },
-  active: {
-    backgroundColor: COLORS.champagneGold,
-    borderColor: COLORS.champagneGold,
   },
   row: {
     flexDirection: 'row',

@@ -2,6 +2,7 @@ import React from 'react';
 import { StyleProp, StyleSheet, Text, TouchableOpacity, ViewStyle } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { COLORS, RADII, TYPOGRAPHY } from '../../theme';
+import { useThemeColors } from '../../theme/colors';
 
 interface GlassButtonProps {
   label: string;
@@ -20,6 +21,7 @@ export function GlassButton({
   style,
   disabled = false,
 }: GlassButtonProps) {
+  const { accent, onAccent, text } = useThemeColors();
   const isPrimary = variant === 'primary';
 
   return (
@@ -34,7 +36,9 @@ export function GlassButton({
       activeOpacity={0.86}
       style={[
         styles.base,
-        isPrimary ? styles.primary : styles.secondary,
+        isPrimary
+          ? { backgroundColor: accent }
+          : styles.secondary,
         disabled && styles.disabled,
         style,
       ]}
@@ -43,7 +47,7 @@ export function GlassButton({
       <Text
         style={[
           TYPOGRAPHY.labelLg,
-          { color: isPrimary ? COLORS.abyssalTeal : COLORS.softWhite },
+          { color: isPrimary ? onAccent : text },
         ]}
       >
         {label}
@@ -61,9 +65,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-  },
-  primary: {
-    backgroundColor: COLORS.champagneGold,
   },
   secondary: {
     backgroundColor: COLORS.glassPill,

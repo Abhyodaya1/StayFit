@@ -12,14 +12,20 @@ import {
   Plus,
   Zap,
   Calculator,
+  Play,
+  Pause,
+  SkipForward,
+  Eye,
+  EyeOff,
 } from 'lucide-react-native';
-import { COLORS, RADII, TYPOGRAPHY, useResponsive } from '../src/theme';
+import { COLORS, RADII, TYPOGRAPHY, useResponsive, useThemeColors } from '../src/theme';
 import { GlassButton, GlassCanvas, GlassCard, GlassPill } from '../src/components/glass';
 import { ExerciseArt } from '../src/components/ExerciseArt';
 import { RestGlow } from '../src/components/RestGlow';
 import { exerciseRepo } from '../src/db/repos';
 import { useAppStore } from '../src/store/useAppStore';
 import { SetKind, WorkoutSessionRow } from '../src/types/models';
+import { CREW_JAMS_PLAYLIST } from '../src/services/music';
 
 const SET_KINDS: SetKind[] = ['normal', 'warmup', 'drop', 'failure', 'restPause', 'cluster'];
 const KIND_SHORT: Record<SetKind, string> = {
@@ -51,7 +57,12 @@ export default function LiveSessionScreen() {
   const {
     liveSession,
     settings,
+    appearance,
     activePlace,
+    jamIdx,
+    jamPlaying,
+    toggleJamPlay,
+    nextJam,
     updateLiveSet,
     addLiveSet,
     swapLiveExercise,
@@ -59,7 +70,9 @@ export default function LiveSessionScreen() {
     finishLiveSession,
     discardLiveSession,
   } = useAppStore();
+  const colors = useThemeColors();
 
+  const [grindZone, setGrindZone] = useState(false);
   const [elapsedSec, setElapsedSec] = useState(0);
   const [restSec, setRestSec] = useState(settings.restDefaultSec || 75);
   const [restRunning, setRestRunning] = useState(false);
@@ -201,6 +214,176 @@ export default function LiveSessionScreen() {
 
   const totalTicks = 12;
   const activeTicks = Math.round((restSec / 90) * totalTicks);
+  const currentJam = CREW_JAMS_PLAYLIST[jamIdx % CREW_JAMS_PLAYLIST.length];
+
+  if (grindZone) {
+    const activeSetIdx = Math.max(
+      0,
+      current.sets.findIndex((s) => !s.done)
+    );
+    const activeSet = current.sets[activeSetIdx] || current.sets[0];
+    const restRatio = Math.min(1, Math.max(0, restSec / 90));
+
+    return (
+      <View style={{ flex: 1, backgroundColor: '#000000' }}>
+        <SafeAreaView style={{ flex: 1, justifyContent: 'space-between', paddingHorizontal: pagePadding, paddingVertical: 14 }}>
+          {/* Minimal Grind Zone Top Bar */}
+          <View style={styles.topBar}>
+            <GlassPill
+              label={formatClock(elapsedSec)}
+              textStyle={TYPOGRAPHY.monoSm}
+            />
+            <GlassPill
+              label="Exit Grind"
+              icon={<Eye size={13} color={colors.accent} />}
+              onPress={() => setGrindZone(false)}
+            />
+            <GlassPill label="Finish" active onPress={handleFinish} />
+          </View>
+
+          {/* Center Exercise + Muted Art + Active Set */}
+          <View style={{ gap: 18 }}>
+            <View style={styles.rowBetween}>
+              <Text style={[TYPOGRAPHY.headlineLg, { color: colors.text, flex: 1 }]}>
+                {current.exercise.name}
+              </Text>
+              <GlassPill
+                label="Swap"
+                icon={<ArrowLeftRight size={13} color={colors.accent} />}
+                onPress={handleSwap}
+              />
+            </View>
+
+            <ExerciseArt
+              slug={current.exercise.art}
+              height={190}
+              live
+              muted={appearance.grindZoneMutedArt}
+            />
+
+            {/* 1px Hairline Rest Timer Bar */}
+            <TouchableOpacity
+              onPress={() => setRestRunning((r) => !r)}
+              activeOpacity={0.8}
+              style={{ gap: 6 }}
+            >
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                <Text style={[TYPOGRAPHY.labelSm, { color: colors.muted }]}>REST</Text>
+                <Text style={[TYPOGRAPHY.monoSm, { color: colors.accent }]}>
+                  {formatClock(restSec)}
+                </Text>
+              </View>
+              <View style={{ height: 1, width: '100%', backgroundColor: 'rgba(247,249,251,0.12)' }}>
+                <View
+                  style={{
+                    height: 1,
+                    width: `${Math.round(restRatio * 100)}%`,
+                    backgroundColor: colors.accent,
+                  }}
+                />
+              </View>
+            </TouchableOpacity>
+
+            {/* Active Set Row */}
+            {activeSet && (
+              <GlassCard style={{ padding: 14 }}>
+                <View style={styles.setRow}>
+                  <Text style={[TYPOGRAPHY.monoMd, { color: colors.accent, width: 32 }]}>
+                    S{activeSet.setNum}
+                  </Text>
+                  <View style={styles.stepper}>
+                    <TouchableOpacity
+                      onPress={() =>
+                        updateLiveSet(exIdx, activeSetIdx, {
+                          weightKg: Math.max(0, activeSet.weightKg - 2.5),
+                        })
+                      }
+                      style={styles.stepBtn}
+                    >
+                      <Text style={styles.stepSym}>-</Text>
+                    </TouchableOpacity>
+                    <Text style={[TYPOGRAPHY.monoMd, { color: colors.text, minWidth: 44, textAlign: 'center' }]}>
+                      {activeSet.weightKg}
+                    </Text>
+                    <TouchableOpacity
+                      onPress={() =>
+                        updateLiveSet(exIdx, activeSetIdx, { weightKg: activeSet.weightKg + 2.5 })
+                      }
+                      style={styles.stepBtn}
+                    >
+                      <Text style={styles.stepSym}>+</Text>
+                    </TouchableOpacity>
+                  </View>
+
+                  <View style={styles.stepper}>
+                    <TouchableOpacity
+                      onPress={() =>
+                        updateLiveSet(exIdx, activeSetIdx, { reps: Math.max(1, activeSet.reps - 1) })
+                      }
+                      style={styles.stepBtn}
+                    >
+                      <Text style={styles.stepSym}>-</Text>
+                    </TouchableOpacity>
+                    <Text style={[TYPOGRAPHY.monoMd, { color: colors.text, minWidth: 28, textAlign: 'center' }]}>
+                      {activeSet.reps}
+                    </Text>
+                    <TouchableOpacity
+                      onPress={() =>
+                        updateLiveSet(exIdx, activeSetIdx, { reps: activeSet.reps + 1 })
+                      }
+                      style={styles.stepBtn}
+                    >
+                      <Text style={styles.stepSym}>+</Text>
+                    </TouchableOpacity>
+                  </View>
+
+                  <TouchableOpacity
+                    onPress={() => handleDoneTap(activeSetIdx)}
+                    style={[
+                      styles.doneBtn,
+                      activeSet.done && { backgroundColor: colors.accent, borderColor: colors.accent },
+                    ]}
+                  >
+                    <Check size={16} color={activeSet.done ? colors.onAccent : colors.text} />
+                  </TouchableOpacity>
+                </View>
+              </GlassCard>
+            )}
+          </View>
+
+          {/* 1-Line Crew Jams Music Pill */}
+          {appearance.grindZoneShowMusic ? (
+            <GlassCard
+              style={{
+                paddingHorizontal: 14,
+                paddingVertical: 10,
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 8,
+              }}
+            >
+              <Text style={[TYPOGRAPHY.bodySm, { color: colors.muted, flex: 1 }]} numberOfLines={1}>
+                {currentJam.title} · {currentJam.artist}
+              </Text>
+              <TouchableOpacity onPress={toggleJamPlay}>
+                {jamPlaying ? (
+                  <Pause size={15} color={colors.text} />
+                ) : (
+                  <Play size={15} color={colors.text} />
+                )}
+              </TouchableOpacity>
+              <TouchableOpacity onPress={nextJam}>
+                <SkipForward size={15} color={colors.text} />
+              </TouchableOpacity>
+            </GlassCard>
+          ) : (
+            <View />
+          )}
+        </SafeAreaView>
+      </View>
+    );
+  }
 
   return (
     <GlassCanvas>
@@ -219,8 +402,13 @@ export default function LiveSessionScreen() {
           <View style={styles.topBar}>
             <GlassPill
               label={formatClock(elapsedSec)}
-              icon={<View style={styles.liveDot} />}
+              icon={<View style={[styles.liveDot, { backgroundColor: colors.accent }]} />}
               textStyle={TYPOGRAPHY.monoSm}
+            />
+            <GlassPill
+              label="Grind"
+              icon={<EyeOff size={13} color={colors.accent} />}
+              onPress={() => setGrindZone(true)}
             />
             <GlassPill
               label="Discard"
@@ -231,6 +419,32 @@ export default function LiveSessionScreen() {
             />
             <GlassPill label="Finish" active onPress={handleFinish} />
           </View>
+
+          {/* 1-Line Crew Jams Strip */}
+          <GlassCard
+            style={{
+              paddingHorizontal: 14,
+              paddingVertical: 9,
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 10,
+            }}
+          >
+            <Text style={[TYPOGRAPHY.bodySm, { color: colors.muted, flex: 1 }]} numberOfLines={1}>
+              Crew Jams: {currentJam.title} · {currentJam.artist}
+            </Text>
+            <TouchableOpacity onPress={toggleJamPlay}>
+              {jamPlaying ? (
+                <Pause size={15} color={colors.text} />
+              ) : (
+                <Play size={15} color={colors.text} />
+              )}
+            </TouchableOpacity>
+            <TouchableOpacity onPress={nextJam}>
+              <SkipForward size={15} color={colors.text} />
+            </TouchableOpacity>
+          </GlassCard>
 
           {/* Exercise Card */}
           <GlassCard style={{ padding: cardPadding, gap: 12 }}>

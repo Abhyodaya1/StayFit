@@ -10,6 +10,10 @@ interface GlassCardProps {
   style?: StyleProp<ViewStyle>;
 }
 
+/**
+ * A4. Soft Borderless Glass Pass:
+ * Resting rgba(247,249,251,0.045), Elevated 0.08, soft 1px rgba(238,238,238,0.09) edge.
+ */
 export function GlassCard({ children, variant = 'resting', style }: GlassCardProps) {
   const variantStyle =
     variant === 'elevated'

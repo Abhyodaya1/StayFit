@@ -1,43 +1,63 @@
 import React, { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   Play,
-  MapPin,
+  Pause,
+  SkipForward,
+  Palette,
   SlidersHorizontal,
-  Dumbbell,
+  User,
   Flame,
   Check,
-  Calculator,
-  BookOpen,
-  Feather,
-  Calendar,
-  Ruler,
+  MapPin,
+  Dumbbell,
+  Zap,
+  Sparkles,
+  Share2,
 } from 'lucide-react-native';
-import { COLORS, RADII, TYPOGRAPHY, useResponsive } from '../../src/theme';
+import { RADII, TYPOGRAPHY, useResponsive, useThemeColors } from '../../src/theme';
 import { GlassButton, GlassCanvas, GlassCard, GlassPill } from '../../src/components/glass';
 import { Rise } from '../../src/components/Rise';
 import { useAppStore } from '../../src/store/useAppStore';
 import { exerciseRepo } from '../../src/db/repos';
-import { Exercise } from '../../src/types/models';
+import { Exercise, ReadinessMode, TodayBlockId } from '../../src/types/models';
+import { getEloSubdivision, getEloTier } from '../../src/utils/elo';
+import { CREW_JAMS_PLAYLIST } from '../../src/services/music';
+import { CREW_IMAGES } from '../../src/utils/media';
 
 const WEEK_DAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+const READINESS_OPTIONS: { id: ReadinessMode; label: string; hint: string }[] = [
+  { id: 'protect', label: 'Protect', hint: 'Light load · 0 ELO loss on planned recovery' },
+  { id: 'maintain', label: 'Maintain', hint: 'Steady volume · keep weekly consistency' },
+  { id: 'progress', label: 'Progress', hint: 'Push top sets · chase +25 ELO bonus' },
+];
 
 export default function TodayScreen() {
   const router = useRouter();
+  const colors = useThemeColors();
   const { pagePadding, cardPadding, cardGap, isCompact } = useResponsive();
   const {
     settings,
+    appearance,
     activePlace,
     routines,
     recentSessions,
     weeklyDoneCount,
-    updateSetting,
+    crew,
+    jamIdx,
+    jamPlaying,
+    setReadiness,
+    cheerMember,
+    cheerAllCrew,
+    toggleJamPlay,
+    nextJam,
     startLiveSession,
   } = useAppStore();
 
   const [todayExercises, setTodayExercises] = useState<Exercise[]>([]);
+  const [shareJam, setShareJam] = useState(true);
   const nextRoutine = routines[0];
 
   useEffect(() => {
@@ -52,6 +72,283 @@ export default function TodayScreen() {
   };
 
   const doneDays = Math.min(settings.weeklyGoal, weeklyDoneCount);
+  const tier = getEloTier(settings.elo);
+  const subdiv = getEloSubdivision(settings.elo);
+  const currentJam = CREW_JAMS_PLAYLIST[jamIdx % CREW_JAMS_PLAYLIST.length];
+  const visibleBlocks = appearance.todayBlocks.filter(
+    (b) => !appearance.hiddenTodayBlocks.includes(b)
+  );
+
+  const renderBlock = (blockId: TodayBlockId, idx: number) => {
+    switch (blockId) {
+      case 'elo_pill':
+        return (
+          <Rise key={blockId} index={idx + 1}>
+            <TouchableOpacity activeOpacity={0.85} onPress={() => router.push('/profile')}>
+              <GlassCard variant="elevated" style={{ paddingHorizontal: 16, paddingVertical: 14 }}>
+                <View style={styles.rowBetween}>
+                  <View style={styles.rowGap10}>
+                    <View
+                      style={[
+                        styles.eloBadge,
+                        { backgroundColor: colors.accent },
+                      ]}
+                    >
+                      <Zap size={14} color={colors.onAccent} />
+                    </View>
+                    <View>
+                      <Text
+                        style={[
+                          TYPOGRAPHY.titleMd,
+                          TYPOGRAPHY.tabular,
+                          { color: colors.text },
+                        ]}
+                      >
+                        {settings.elo.toLocaleString()} ELO{' '}
+                        <Text style={{ color: colors.muted, fontWeight: '400' }}>
+                          · {tier.name} {subdiv}
+                        </Text>
+                      </Text>
+                      <Text style={[TYPOGRAPHY.bodySm, { color: colors.muted }]}>
+                        +{settings.eloWeeklyDelta} this week · {settings.streakDays}d streak
+                      </Text>
+                    </View>
+                  </View>
+                  <GlassPill label={settings.goalMode.toUpperCase()} active />
+                </View>
+              </GlassCard>
+            </TouchableOpacity>
+          </Rise>
+        );
+
+      case 'readiness_pill': {
+        const activeOpt =
+          READINESS_OPTIONS.find((o) => o.id === settings.readiness) || READINESS_OPTIONS[1];
+        return (
+          <Rise key={blockId} index={idx + 1}>
+            <GlassCard style={{ padding: 12, gap: 8 }}>
+              <View style={styles.segmentRow}>
+                {READINESS_OPTIONS.map((opt) => {
+                  const active = settings.readiness === opt.id;
+                  return (
+                    <TouchableOpacity
+                      key={opt.id}
+                      activeOpacity={0.85}
+                      onPress={() => setReadiness(opt.id)}
+                      style={[
+                        styles.segmentBtn,
+                        {
+                          backgroundColor: active ? colors.accent : 'transparent',
+                        },
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          TYPOGRAPHY.labelMd,
+                          { color: active ? colors.onAccent : colors.muted },
+                        ]}
+                      >
+                        {opt.label}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+              <Text style={[TYPOGRAPHY.bodySm, { color: colors.muted, paddingHorizontal: 4 }]}>
+                {activeOpt.hint}
+              </Text>
+            </GlassCard>
+          </Rise>
+        );
+      }
+
+      case 'session_hero':
+        return (
+          <Rise key={blockId} index={idx + 1}>
+            <GlassCard variant="elevated" style={{ padding: cardPadding, gap: 14 }}>
+              <View style={styles.rowBetween}>
+                <Text style={[TYPOGRAPHY.labelSm, { color: colors.muted }]}>
+                  NEXT SESSION · {settings.readiness.toUpperCase()}
+                </Text>
+                <GlassPill
+                  label={activePlace?.name || 'Local Gym'}
+                  icon={<MapPin size={12} color={colors.accent} />}
+                  onPress={() => router.push('/places')}
+                />
+              </View>
+
+              <View style={{ gap: 4 }}>
+                <Text style={[TYPOGRAPHY.headlineLg, { color: colors.text }]}>
+                  {nextRoutine?.name || 'Upper Body Focus'}
+                </Text>
+                <Text style={[TYPOGRAPHY.bodyMd, { color: colors.muted }]}>
+                  {todayExercises.length} exercises · ~45 min
+                  {settings.lightSession ? ' · Light intensity' : ''}
+                </Text>
+              </View>
+
+              <View style={styles.chipWrap}>
+                {todayExercises.slice(0, 4).map((ex) => (
+                  <View
+                    key={ex.id}
+                    style={[
+                      styles.moveChip,
+                      { backgroundColor: colors.glassResting, borderColor: colors.softEdge },
+                    ]}
+                  >
+                    <Text style={[TYPOGRAPHY.bodySm, { color: colors.text }]}>{ex.name}</Text>
+                  </View>
+                ))}
+              </View>
+
+              <GlassButton
+                label="Start Workout"
+                icon={<Play size={16} color={colors.onAccent} fill={colors.onAccent} />}
+                onPress={handleStartToday}
+              />
+            </GlassCard>
+          </Rise>
+        );
+
+      case 'crew_strip':
+        return (
+          <Rise key={blockId} index={idx + 1}>
+            <GlassCard style={{ padding: cardPadding, gap: 12 }}>
+              <View style={styles.rowBetween}>
+                <View>
+                  <Text style={[TYPOGRAPHY.titleMd, { color: colors.text }]}>Your Crew</Text>
+                  <Text style={[TYPOGRAPHY.bodySm, { color: colors.muted }]}>
+                    {crew.filter((m) => m.weeklyDone >= m.weeklyGoal).length} of {crew.length} hit weekly goal
+                  </Text>
+                </View>
+                <GlassPill
+                  label="Cheer All"
+                  icon={<Sparkles size={12} color={colors.accent} />}
+                  onPress={() => cheerAllCrew()}
+                />
+              </View>
+
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={{ gap: 14, paddingVertical: 2 }}
+              >
+                {crew.map((member) => {
+                  const avatarSrc =
+                    CREW_IMAGES[member.avatarKey as keyof typeof CREW_IMAGES] || CREW_IMAGES.alex;
+                  const onTrack = member.weeklyDone >= member.weeklyGoal;
+                  return (
+                    <View key={member.id} style={styles.crewMember}>
+                      <View
+                        style={[
+                          styles.avatarRing,
+                          {
+                            borderColor: onTrack ? colors.accent : colors.softEdge,
+                          },
+                        ]}
+                      >
+                        <Image source={avatarSrc} style={styles.crewAvatar} />
+                      </View>
+                      <Text style={[TYPOGRAPHY.labelMd, { color: colors.text }]}>
+                        {member.name}
+                      </Text>
+                      <Text
+                        style={[
+                          TYPOGRAPHY.labelSm,
+                          TYPOGRAPHY.tabular,
+                          { color: colors.muted },
+                        ]}
+                      >
+                        {member.weeklyDone}/{member.weeklyGoal} days
+                      </Text>
+                      <TouchableOpacity
+                        activeOpacity={0.85}
+                        onPress={() => cheerMember(member.id)}
+                        style={[
+                          styles.cheerBtn,
+                          {
+                            backgroundColor: member.cheeredToday
+                              ? colors.accent
+                              : colors.glassElevated,
+                          },
+                        ]}
+                      >
+                        <Text
+                          style={[
+                            TYPOGRAPHY.labelSm,
+                            {
+                              color: member.cheeredToday ? colors.onAccent : colors.text,
+                            },
+                          ]}
+                        >
+                          {member.cheeredToday ? 'Cheered' : 'Cheer'}
+                        </Text>
+                      </TouchableOpacity>
+                    </View>
+                  );
+                })}
+              </ScrollView>
+            </GlassCard>
+          </Rise>
+        );
+
+      case 'music_strip':
+        return (
+          <Rise key={blockId} index={idx + 1}>
+            <GlassCard
+              style={{
+                minHeight: 56,
+                paddingHorizontal: 14,
+                paddingVertical: 10,
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 10,
+              }}
+            >
+              <View style={{ flex: 1 }}>
+                <Text style={[TYPOGRAPHY.labelMd, { color: colors.text }]} numberOfLines={1}>
+                  {currentJam.title}
+                </Text>
+                <Text style={[TYPOGRAPHY.bodySm, { color: colors.muted }]} numberOfLines={1}>
+                  {currentJam.artist} · {currentJam.bpm} BPM
+                </Text>
+              </View>
+
+              <View style={styles.rowGap8}>
+                <TouchableOpacity
+                  onPress={() => setShareJam((v) => !v)}
+                  style={[
+                    styles.miniIconBtn,
+                    {
+                      backgroundColor: shareJam ? colors.accent : colors.glassElevated,
+                    },
+                  ]}
+                >
+                  <Share2 size={14} color={shareJam ? colors.onAccent : colors.muted} />
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={toggleJamPlay}
+                  style={[styles.miniIconBtn, { backgroundColor: colors.glassElevated }]}
+                >
+                  {jamPlaying ? (
+                    <Pause size={15} color={colors.text} />
+                  ) : (
+                    <Play size={15} color={colors.text} />
+                  )}
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={nextJam}
+                  style={[styles.miniIconBtn, { backgroundColor: colors.glassElevated }]}
+                >
+                  <SkipForward size={15} color={colors.text} />
+                </TouchableOpacity>
+              </View>
+            </GlassCard>
+          </Rise>
+        );
+    }
+  };
 
   return (
     <GlassCanvas>
@@ -68,113 +365,76 @@ export default function TodayScreen() {
           {/* Header */}
           <Rise index={0}>
             <View style={styles.header}>
-              <View style={styles.rowGap10}>
+              <View>
+                <Text style={[TYPOGRAPHY.labelSm, { color: colors.muted }]}>
+                  CREW · {settings.alias.toUpperCase()}
+                </Text>
                 <Text
                   style={[
                     isCompact ? TYPOGRAPHY.displayLgMobile : TYPOGRAPHY.headlineLg,
-                    { color: COLORS.softWhite },
+                    { color: colors.text },
                   ]}
                 >
                   Today
                 </Text>
-                <GlassPill
-                  label={settings.lightSession ? 'Light Mode' : 'Standard'}
-                  active={settings.lightSession}
-                  icon={
-                    <Feather
-                      size={13}
-                      color={settings.lightSession ? COLORS.abyssalTeal : COLORS.champagneGold}
-                    />
-                  }
-                  onPress={() => updateSetting('lightSession', !settings.lightSession)}
-                />
               </View>
 
               <View style={styles.rowGap8}>
-                <TouchableOpacity onPress={() => router.push('/places')} style={styles.iconCircle}>
-                  <MapPin size={18} color={COLORS.softWhite} />
+                <TouchableOpacity
+                  onPress={() => router.push('/personalize')}
+                  style={[styles.iconCircle, { backgroundColor: colors.glassElevated, borderColor: colors.softEdge }]}
+                >
+                  <Palette size={17} color={colors.text} />
                 </TouchableOpacity>
-                <TouchableOpacity onPress={() => router.push('/settings')} style={styles.iconCircle}>
-                  <SlidersHorizontal size={18} color={COLORS.softWhite} />
+                <TouchableOpacity
+                  onPress={() => router.push('/settings')}
+                  style={[styles.iconCircle, { backgroundColor: colors.glassElevated, borderColor: colors.softEdge }]}
+                >
+                  <SlidersHorizontal size={17} color={colors.text} />
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() => router.push('/profile')}
+                  style={[styles.iconCircle, { backgroundColor: colors.accent, borderColor: colors.accent }]}
+                >
+                  <User size={17} color={colors.onAccent} />
                 </TouchableOpacity>
               </View>
             </View>
           </Rise>
 
-          {/* Next Workout Card */}
-          <Rise index={1}>
-            <GlassCard variant="elevated" style={{ padding: cardPadding, gap: 16 }}>
-              <View style={styles.rowBetween}>
-                <View style={{ flex: 1, gap: 4 }}>
-                  <Text style={[TYPOGRAPHY.labelSm, { color: COLORS.mutedText }]}>
-                    {settings.lightSession ? 'LIGHT SESSION · 2 SETS' : 'NEXT UP · ROTATION A'}
-                  </Text>
-                  <Text style={[TYPOGRAPHY.headlineMd, { color: COLORS.softWhite }]}>
-                    {nextRoutine?.name || 'Push · Chest & Triceps'}
-                  </Text>
-                  <Text style={[TYPOGRAPHY.bodySm, { color: COLORS.mutedText }]}>
-                    {todayExercises.length} moves · {activePlace?.name || 'Local Gym'}
-                  </Text>
-                </View>
+          {/* Modular Today Blocks */}
+          {visibleBlocks.map((blockId, idx) => renderBlock(blockId, idx))}
 
-                <TouchableOpacity
-                  onPress={() => router.push('/(tabs)/train')}
-                  style={styles.bodyMapBtn}
-                >
-                  <Dumbbell size={22} color={COLORS.champagneGold} />
-                </TouchableOpacity>
-              </View>
-
-              <View style={{ gap: 10 }}>
-                <GlassButton
-                  label="Start Today's Session"
-                  icon={<Play size={16} color={COLORS.abyssalTeal} fill={COLORS.abyssalTeal} />}
-                  onPress={handleStartToday}
-                />
-                <GlassButton
-                  label="Pick Muscles on Body Map"
-                  variant="secondary"
-                  onPress={() => router.push('/(tabs)/train')}
-                />
-              </View>
-            </GlassCard>
-          </Rise>
-
-          {/* Weekly Consistency (Zero-Red Rule) */}
-          <Rise index={2}>
+          {/* This week consistency (Zero-Red Rule) */}
+          <Rise index={visibleBlocks.length + 1}>
             <GlassCard style={{ padding: cardPadding, gap: 12 }}>
               <View style={styles.rowBetween}>
-                <View style={styles.rowGap6}>
-                  <Flame size={16} color={COLORS.champagneGold} />
-                  <Text style={[TYPOGRAPHY.titleMd, { color: COLORS.softWhite }]}>This week</Text>
+                <View style={styles.rowGap8}>
+                  <Flame size={16} color={colors.accent} />
+                  <Text style={[TYPOGRAPHY.titleMd, { color: colors.text }]}>This week</Text>
                 </View>
-                <Text style={[TYPOGRAPHY.monoSm, { color: COLORS.champagneGold }]}>
+                <Text style={[TYPOGRAPHY.labelMd, TYPOGRAPHY.tabular, { color: colors.accent }]}>
                   {doneDays} / {settings.weeklyGoal} days
                 </Text>
               </View>
 
               <View style={styles.weekRow}>
-                {WEEK_DAYS.map((label, idx) => {
-                  const isDone = idx < doneDays;
-                  const isToday = idx === doneDays;
+                {WEEK_DAYS.map((day, idx) => {
+                  const done = idx < weeklyDoneCount;
                   return (
                     <View key={idx} style={styles.dayCol}>
-                      <Text style={[TYPOGRAPHY.labelSm, { color: COLORS.mutedText }]}>{label}</Text>
                       <View
                         style={[
-                          styles.dayCircle,
-                          isDone && styles.dayDone,
-                          isToday && !isDone && styles.dayToday,
+                          styles.dayDot,
+                          {
+                            backgroundColor: done ? colors.accent : colors.glassNeutral,
+                            borderColor: done ? colors.accent : colors.softEdge,
+                          },
                         ]}
                       >
-                        {isDone ? (
-                          <Check size={14} color={COLORS.abyssalTeal} strokeWidth={3} />
-                        ) : isToday ? (
-                          <Text style={[TYPOGRAPHY.monoSm, { color: COLORS.champagneGold }]}>
-                            {idx + 1}
-                          </Text>
-                        ) : null}
+                        {done && <Check size={14} color={colors.onAccent} strokeWidth={3} />}
                       </View>
+                      <Text style={[TYPOGRAPHY.labelSm, { color: colors.muted }]}>{day}</Text>
                     </View>
                   );
                 })}
@@ -182,77 +442,31 @@ export default function TodayScreen() {
             </GlassCard>
           </Rise>
 
-          {/* Quick Shortcuts Grid */}
-          <Rise index={3}>
-            <View style={styles.grid2}>
-              <TouchableOpacity style={{ flex: 1 }} onPress={() => router.push('/routines')}>
-                <GlassCard style={{ padding: cardPadding, gap: 6 }}>
-                  <Calendar size={18} color={COLORS.champagneGold} />
-                  <Text style={[TYPOGRAPHY.titleMd, { color: COLORS.softWhite }]}>Routines</Text>
-                  <Text style={[TYPOGRAPHY.bodySm, { color: COLORS.mutedText }]}>
-                    {routines.length} plans
-                  </Text>
-                </GlassCard>
-              </TouchableOpacity>
-
-              <TouchableOpacity style={{ flex: 1 }} onPress={() => router.push('/tools')}>
-                <GlassCard style={{ padding: cardPadding, gap: 6 }}>
-                  <Calculator size={18} color={COLORS.champagneGold} />
-                  <Text style={[TYPOGRAPHY.titleMd, { color: COLORS.softWhite }]}>Calculators</Text>
-                  <Text style={[TYPOGRAPHY.bodySm, { color: COLORS.mutedText }]}>12 tools</Text>
-                </GlassCard>
-              </TouchableOpacity>
-            </View>
-          </Rise>
-
-          <Rise index={4}>
-            <View style={styles.grid2}>
-              <TouchableOpacity style={{ flex: 1 }} onPress={() => router.push('/journal')}>
-                <GlassCard style={{ padding: cardPadding, gap: 6 }}>
-                  <BookOpen size={18} color={COLORS.champagneGold} />
-                  <Text style={[TYPOGRAPHY.titleMd, { color: COLORS.softWhite }]}>Journal</Text>
-                  <Text style={[TYPOGRAPHY.bodySm, { color: COLORS.mutedText }]}>Form &amp; cues</Text>
-                </GlassCard>
-              </TouchableOpacity>
-
-              <TouchableOpacity style={{ flex: 1 }} onPress={() => router.push('/measures')}>
-                <GlassCard style={{ padding: cardPadding, gap: 6 }}>
-                  <Ruler size={18} color={COLORS.champagneGold} />
-                  <Text style={[TYPOGRAPHY.titleMd, { color: COLORS.softWhite }]}>Measures</Text>
-                  <Text style={[TYPOGRAPHY.bodySm, { color: COLORS.mutedText }]}>Body &amp; weight</Text>
-                </GlassCard>
-              </TouchableOpacity>
-            </View>
-          </Rise>
-
           {/* Recent Sessions */}
-          <Rise index={5}>
-            <GlassCard style={{ padding: cardPadding, gap: 10 }}>
-              <View style={styles.rowBetween}>
-                <Text style={[TYPOGRAPHY.titleMd, { color: COLORS.softWhite }]}>
-                  Recent Sessions
-                </Text>
-                <Text style={[TYPOGRAPHY.bodySm, { color: COLORS.mutedText }]}>
-                  {recentSessions.length} logged
-                </Text>
-              </View>
-
+          <Rise index={visibleBlocks.length + 2}>
+            <View style={{ gap: 10 }}>
+              <Text style={[TYPOGRAPHY.titleMd, { color: colors.text }]}>Recent sessions</Text>
               {recentSessions.slice(0, 3).map((sess) => (
-                <View key={sess.id} style={styles.sessRow}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={[TYPOGRAPHY.bodyMd, { color: COLORS.softWhite, fontWeight: '600' }]}>
-                      {sess.title}
-                    </Text>
-                    <Text style={[TYPOGRAPHY.bodySm, { color: COLORS.mutedText }]}>
-                      {new Date(sess.dateIso).toLocaleDateString()} · {sess.setsCompleted} sets
+                <GlassCard key={sess.id} style={{ padding: 14 }}>
+                  <View style={styles.rowBetween}>
+                    <View style={styles.rowGap10}>
+                      <View style={[styles.sessionIcon, { backgroundColor: colors.glassElevated }]}>
+                        <Dumbbell size={16} color={colors.accent} />
+                      </View>
+                      <View>
+                        <Text style={[TYPOGRAPHY.titleMd, { color: colors.text }]}>{sess.title}</Text>
+                        <Text style={[TYPOGRAPHY.bodySm, TYPOGRAPHY.tabular, { color: colors.muted }]}>
+                          {new Date(sess.dateIso).toLocaleDateString()} · {Math.round(sess.durationSec / 60)} min
+                        </Text>
+                      </View>
+                    </View>
+                    <Text style={[TYPOGRAPHY.labelMd, TYPOGRAPHY.tabular, { color: colors.accent }]}>
+                      {Math.round(sess.totalVolumeKg).toLocaleString()} {settings.unit}
                     </Text>
                   </View>
-                  <Text style={[TYPOGRAPHY.monoMd, { color: COLORS.champagneGold }]}>
-                    {sess.totalVolumeKg.toLocaleString()} {settings.unit}
-                  </Text>
-                </View>
+                </GlassCard>
               ))}
-            </GlassCard>
+            </View>
           </Rise>
         </ScrollView>
       </SafeAreaView>
@@ -262,55 +476,80 @@ export default function TodayScreen() {
 
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  rowGap10: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   rowGap8: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  rowGap6: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  rowGap10: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   iconCircle: {
     width: 40,
     height: 40,
-    borderRadius: 20,
-    backgroundColor: COLORS.glassPill,
+    borderRadius: RADII.pill,
     borderWidth: 1,
-    borderColor: COLORS.pillBorder,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  bodyMapBtn: {
-    width: 50,
-    height: 50,
-    borderRadius: RADII.md,
-    backgroundColor: COLORS.glassBlankNeutral,
+  eloBadge: {
+    width: 34,
+    height: 34,
+    borderRadius: RADII.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  segmentRow: {
+    flexDirection: 'row',
+    gap: 6,
+  },
+  segmentBtn: {
+    flex: 1,
+    height: 38,
+    borderRadius: RADII.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  moveChip: {
+    borderRadius: RADII.pill,
     borderWidth: 1,
-    borderColor: COLORS.neutralBorder,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+  },
+  crewMember: { alignItems: 'center', gap: 6, width: 78 },
+  avatarRing: {
+    width: 56,
+    height: 56,
+    borderRadius: RADII.pill,
+    borderWidth: 2,
+    padding: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  crewAvatar: { width: 48, height: 48, borderRadius: RADII.pill },
+  cheerBtn: {
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: RADII.pill,
+  },
+  miniIconBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: RADII.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },
   weekRow: { flexDirection: 'row', justifyContent: 'space-between' },
   dayCol: { alignItems: 'center', gap: 6 },
-  dayCircle: {
+  dayDot: {
     width: 34,
     height: 34,
-    borderRadius: 17,
-    backgroundColor: COLORS.glassBlankNeutral,
+    borderRadius: RADII.pill,
     borderWidth: 1,
-    borderColor: COLORS.neutralBorder,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  dayDone: { backgroundColor: COLORS.champagneGold, borderColor: COLORS.champagneGold },
-  dayToday: {
-    borderColor: COLORS.champagneGold,
-    borderWidth: 2,
-    backgroundColor: 'rgba(11, 59, 59, 0.5)',
-  },
-  grid2: { flexDirection: 'row', gap: 12 },
-  sessRow: {
-    flexDirection: 'row',
+  sessionIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: RADII.pill,
     alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingTop: 10,
-    borderTopWidth: 1,
-    borderTopColor: COLORS.neutralBorder,
+    justifyContent: 'center',
   },
 });

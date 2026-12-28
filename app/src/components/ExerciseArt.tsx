@@ -18,7 +18,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { Dumbbell } from 'lucide-react-native';
-import { COLORS, RADII } from '../theme';
+import { COLORS, RADII, useThemeColors } from '../theme';
 
 interface ArtEntry {
   viewBox: string;
@@ -37,11 +37,15 @@ export function ExerciseArt({
   slug,
   height = 210,
   live = true,
+  muted = false,
 }: {
   slug?: string;
   height?: number;
   live?: boolean;
+  muted?: boolean;
 }) {
+  const { accent } = useThemeColors();
+  const activeColor = muted ? COLORS.softWhite : accent;
   const entry = slug ? ART_MAP[slug] : undefined;
   const frames = entry?.frames;
   const viewBox = entry?.viewBox || '0 0 1024 1024';
@@ -93,9 +97,9 @@ export function ExerciseArt({
       <Svg style={StyleSheet.absoluteFill} width="100%" height="100%">
         <Defs>
           <RadialGradient id="artSpot" cx="50%" cy="48%" rx="48%" ry="46%">
-            <Stop offset="0%" stopColor={COLORS.champagneGold} stopOpacity="0.14" />
-            <Stop offset="55%" stopColor="#0B3B3B" stopOpacity="0.22" />
-            <Stop offset="100%" stopColor={COLORS.abyssalTeal} stopOpacity="0" />
+            <Stop offset="0%" stopColor={activeColor} stopOpacity={muted ? '0.04' : '0.12'} />
+            <Stop offset="55%" stopColor="#141414" stopOpacity="0.22" />
+            <Stop offset="100%" stopColor="#000000" stopOpacity="0" />
           </RadialGradient>
         </Defs>
         <Rect width="100%" height="100%" fill="url(#artSpot)" />
@@ -107,27 +111,24 @@ export function ExerciseArt({
         <Svg width="100%" height="100%" viewBox={viewBox} preserveAspectRatio="xMidYMid meet">
           <Defs>
             <SvgLinearGradient id="artGoldGrad" x1="0" y1="0" x2="0.6" y2="1">
-              <Stop offset="0%" stopColor="#FAF3D7" />
-              <Stop offset="55%" stopColor="#E4DCAD" />
-              <Stop offset="100%" stopColor="#BEB37D" />
+              <Stop offset="0%" stopColor={activeColor} />
+              <Stop offset="100%" stopColor={activeColor} stopOpacity="0.78" />
             </SvgLinearGradient>
           </Defs>
 
-          {/* Subtle motion-trail previous frame */}
           {live && frames.length > 1 && (
             <Path
               d={frames[prevIdx]}
-              fill={COLORS.champagneGold}
-              fillOpacity={0.16}
+              fill={activeColor}
+              fillOpacity={0.14}
               fillRule="evenodd"
             />
           )}
 
-          {/* Crisp active frame */}
           <Path
             d={frames[frameIdx] || frames[0]}
             fill="url(#artGoldGrad)"
-            stroke="rgba(255, 248, 220, 0.35)"
+            stroke={muted ? 'rgba(247,249,251,0.2)' : 'rgba(255, 248, 220, 0.35)'}
             strokeWidth={0.8}
             fillRule="evenodd"
           />

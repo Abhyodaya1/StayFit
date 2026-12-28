@@ -100,5 +100,57 @@ async function initSchema(db: SQLite.SQLiteDatabase): Promise<void> {
       key TEXT PRIMARY KEY NOT NULL,
       value TEXT NOT NULL
     );
+
+    CREATE TABLE IF NOT EXISTS crew_members (
+      id TEXT PRIMARY KEY NOT NULL,
+      name TEXT NOT NULL,
+      avatar_key TEXT NOT NULL,
+      sessions_done INTEGER NOT NULL DEFAULT 0,
+      weekly_goal INTEGER NOT NULL DEFAULT 3,
+      cheered INTEGER NOT NULL DEFAULT 0,
+      note TEXT NOT NULL DEFAULT ''
+    );
+
+    CREATE TABLE IF NOT EXISTS pulse_posts (
+      id TEXT PRIMARY KEY NOT NULL,
+      author_alias TEXT NOT NULL,
+      avatar_key TEXT NOT NULL,
+      audience TEXT NOT NULL DEFAULT 'Everyone',
+      kind TEXT NOT NULL DEFAULT 'feed',
+      tag TEXT NOT NULL DEFAULT '',
+      caption TEXT NOT NULL,
+      media_key TEXT,
+      place_name TEXT NOT NULL DEFAULT 'Local Gym',
+      time_ago TEXT NOT NULL DEFAULT 'Just now',
+      user_reaction TEXT,
+      is_saved INTEGER NOT NULL DEFAULT 0,
+      is_mine INTEGER NOT NULL DEFAULT 0
+    );
+
+    CREATE TABLE IF NOT EXISTS pulse_comments (
+      id TEXT PRIMARY KEY NOT NULL,
+      post_id TEXT NOT NULL,
+      author_alias TEXT NOT NULL,
+      text TEXT NOT NULL,
+      time_ago TEXT NOT NULL DEFAULT 'Just now'
+    );
+
+    CREATE TABLE IF NOT EXISTS targets (
+      id TEXT PRIMARY KEY NOT NULL,
+      title TEXT NOT NULL,
+      current_val REAL NOT NULL DEFAULT 0,
+      target_val REAL NOT NULL DEFAULT 1,
+      unit TEXT NOT NULL DEFAULT '',
+      achieved INTEGER NOT NULL DEFAULT 0
+    );
+
+    CREATE TABLE IF NOT EXISTS gym_pool (
+      id TEXT PRIMARY KEY NOT NULL,
+      alias TEXT NOT NULL,
+      experience_tag TEXT NOT NULL,
+      window_label TEXT NOT NULL,
+      place_id TEXT NOT NULL,
+      connected INTEGER NOT NULL DEFAULT 0
+    );
   `);
 }

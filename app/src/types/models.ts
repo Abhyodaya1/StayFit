@@ -2,6 +2,12 @@ export type SetKind = 'normal' | 'warmup' | 'drop' | 'failure' | 'restPause' | '
 export type NoteKind = 'note' | 'plan' | 'done' | 'pain';
 export type ProgressKind = 'manual' | 'linear' | 'double' | 'volume';
 export type WeightUnit = 'kg' | 'lb';
+export type ReadinessMode = 'protect' | 'maintain' | 'progress';
+export type GoalMode = 'cut' | 'bulk' | 'maintain' | 'protect';
+export type PulseAudience = 'Anonymous' | 'Crew' | 'My Gym' | 'Everyone';
+export type PulseReaction = 'Respect' | 'Inspired' | 'Felt that';
+export type TodayBlockId = 'elo_pill' | 'session_hero' | 'readiness_pill' | 'crew_strip' | 'music_strip';
+export type FontChoice = 'Inter' | 'Space Grotesk' | 'Plus Jakarta Sans' | 'JetBrains Mono' | 'DM Sans';
 
 export interface Exercise {
   id: string;
@@ -31,7 +37,7 @@ export interface Routine {
   name: string;
   muscles: string[];
   exerciseIds: string[];
-  dayOfWeek: number | null; // 0=Mon..6=Sun
+  dayOfWeek: number | null;
   isRotation: boolean;
 }
 
@@ -65,7 +71,7 @@ export interface WorkoutSetRow {
 export interface BodyMeasureRow {
   id: string;
   dateIso: string;
-  key: string; // 'weight' | 'waist' | 'chest' | 'arm' | 'thigh' | etc.
+  key: string;
   value: number;
   leftValue: number | null;
   rightValue: number | null;
@@ -82,6 +88,74 @@ export interface JournalNoteRow {
   pinned: boolean;
 }
 
+export interface CrewMemberRow {
+  id: string;
+  name: string;
+  avatarKey: string;
+  sessionsDone: number;
+  weeklyGoal: number;
+  cheered: boolean;
+  note: string;
+}
+
+export interface PulsePostRow {
+  id: string;
+  authorAlias: string;
+  avatarKey: string;
+  audience: PulseAudience;
+  kind: 'feed' | 'reel';
+  tag: string;
+  caption: string;
+  mediaKey: string | null;
+  placeName: string;
+  timeAgo: string;
+  userReaction: PulseReaction | null;
+  isSaved: boolean;
+  isMine: boolean;
+}
+
+export interface PulseCommentRow {
+  id: string;
+  postId: string;
+  authorAlias: string;
+  text: string;
+  timeAgo: string;
+}
+
+export interface TargetRow {
+  id: string;
+  title: string;
+  currentVal: number;
+  targetVal: number;
+  unit: string;
+  achieved: boolean;
+}
+
+export interface GymPoolMemberRow {
+  id: string;
+  alias: string;
+  experienceTag: string;
+  windowLabel: 'Morning' | 'Evening';
+  placeId: string;
+  connected: boolean;
+}
+
+export interface AppearancePrefs {
+  preset: 'Volt' | 'Champagne' | 'Monochrome' | 'Signal Mint' | 'Custom';
+  bgColor: string;
+  textColor: string;
+  accentColor: string;
+  headingFont: FontChoice;
+  bodyFont: FontChoice;
+  numericFont: FontChoice;
+  todayBlocks: { id: TodayBlockId; label: string; visible: boolean }[];
+  grindShowAnimation: boolean;
+  grindShowTimerBar: boolean;
+  grindShowMusicPill: boolean;
+  hidePulseTab: boolean;
+  hideProgressTab: boolean;
+}
+
 export interface AppSettings {
   unit: WeightUnit;
   weeklyGoal: number;
@@ -89,4 +163,14 @@ export interface AppSettings {
   activePlaceId: string;
   restDefaultSec: number;
   screenFlash: boolean;
+  readiness: ReadinessMode;
+  goalMode: GoalMode;
+  elo: number;
+  eloDelta: number;
+  streakDays: number;
+  xp: number;
+  shareJamWithCrew: boolean;
+  userAlias: string;
+  userHandle: string;
+  userTag: string;
 }

@@ -12,7 +12,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import * as Haptics from 'expo-haptics';
-import { COLORS, RADII, TYPOGRAPHY } from '../theme';
+import { COLORS, RADII, TYPOGRAPHY, useThemeColors } from '../theme';
 import { GlassPill } from './glass';
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const BODY_PATHS = require('../data/bodySvgPaths.json') as {
@@ -47,12 +47,15 @@ export function BodyMap({
   onToggleMuscle,
   interactive = false,
   height = 280,
+  viewFilter = 'both',
 }: {
   selected: MuscleGroup[];
   onToggleMuscle?: (m: MuscleGroup) => void;
   interactive?: boolean;
   height?: number;
+  viewFilter?: 'both' | 'front' | 'back';
 }) {
+  const { accent } = useThemeColors();
   const has = (m: MuscleGroup) => selected.includes(m);
 
   // 3D breathing + interactive tilt
@@ -104,43 +107,49 @@ export function BodyMap({
           <Svg style={StyleSheet.absoluteFill} width="100%" height="100%">
             <Defs>
               <RadialGradient id="rimGlow" cx="50%" cy="46%" rx="48%" ry="46%">
-                <Stop offset="0%" stopColor={COLORS.champagneGold} stopOpacity="0.14" />
-                <Stop offset="55%" stopColor="#0B3B3B" stopOpacity="0.22" />
-                <Stop offset="100%" stopColor={COLORS.abyssalTeal} stopOpacity="0" />
+                <Stop offset="0%" stopColor={accent} stopOpacity="0.12" />
+                <Stop offset="55%" stopColor="#141414" stopOpacity="0.25" />
+                <Stop offset="100%" stopColor="#000000" stopOpacity="0" />
               </RadialGradient>
             </Defs>
             <Rect width="100%" height="100%" fill="url(#rimGlow)" />
           </Svg>
 
           <Animated.View style={[{ width: '100%', height: '100%' }, body3DStyle]}>
-            <Svg width="100%" height="100%" viewBox={BODY_PATHS.viewBox} preserveAspectRatio="xMidYMid meet">
+            <Svg
+              width="100%"
+              height="100%"
+              viewBox={
+                viewFilter === 'front'
+                  ? '0 0 268 462'
+                  : viewFilter === 'back'
+                  ? '268 0 267 462'
+                  : BODY_PATHS.viewBox
+              }
+              preserveAspectRatio="xMidYMid meet"
+            >
               <Defs>
-                {/* 3D Sculpted Teal Base Gradient */}
                 <SvgLinearGradient id="sculptBase" x1="0" y1="0" x2="1" y2="1">
-                  <Stop offset="0%" stopColor="#1B4845" />
-                  <Stop offset="55%" stopColor="#0F2D2B" />
-                  <Stop offset="100%" stopColor="#071B1A" />
+                  <Stop offset="0%" stopColor="#1F1F22" />
+                  <Stop offset="55%" stopColor="#121214" />
+                  <Stop offset="100%" stopColor="#070708" />
                 </SvgLinearGradient>
-                {/* 3D Emissive Champagne Gold Muscle Gradient */}
                 <SvgLinearGradient id="goldMuscle" x1="0" y1="0" x2="0.8" y2="1">
-                  <Stop offset="0%" stopColor="#F5EED0" />
-                  <Stop offset="50%" stopColor="#E4DCAD" />
-                  <Stop offset="100%" stopColor="#B8AE78" />
+                  <Stop offset="0%" stopColor={accent} />
+                  <Stop offset="100%" stopColor={accent} stopOpacity="0.78" />
                 </SvgLinearGradient>
-                {/* Unselected Muscle Satin Dark */}
                 <SvgLinearGradient id="satinIdle" x1="0" y1="0" x2="1" y2="1">
-                  <Stop offset="0%" stopColor="#1D4441" stopOpacity="0.85" />
-                  <Stop offset="100%" stopColor="#0C2422" stopOpacity="0.95" />
+                  <Stop offset="0%" stopColor="#1B1C1F" stopOpacity="0.92" />
+                  <Stop offset="100%" stopColor="#0E0E10" stopOpacity="0.98" />
                 </SvgLinearGradient>
               </Defs>
 
-              {/* Base Silhouette & Rim Outline */}
               {BODY_PATHS.baseLite.map((d, i) => (
                 <Path
                   key={`lite-${i}`}
                   d={d}
                   fill="url(#sculptBase)"
-                  stroke="rgba(228, 220, 173, 0.28)"
+                  stroke="rgba(247, 249, 251, 0.16)"
                   strokeWidth={1.1}
                 />
               ))}
@@ -148,13 +157,12 @@ export function BodyMap({
                 <Path
                   key={`main-${i}`}
                   d={d}
-                  fill="#133432"
-                  stroke="rgba(238, 238, 238, 0.22)"
+                  fill="#141416"
+                  stroke="rgba(247, 249, 251, 0.14)"
                   strokeWidth={0.9}
                 />
               ))}
 
-              {/* Interactive Anatomical Muscle Groups */}
               {ANATOMY_MAP.map(({ svgKey, group }) => {
                 const paths = BODY_PATHS.muscleFills[svgKey] || [];
                 const active = has(group);
@@ -163,7 +171,7 @@ export function BodyMap({
                     key={`${svgKey}-${idx}`}
                     d={d}
                     fill={active ? 'url(#goldMuscle)' : 'url(#satinIdle)'}
-                    stroke={active ? '#FFF7D6' : 'rgba(228, 220, 173, 0.16)'}
+                    stroke={active ? accent : 'rgba(247, 249, 251, 0.10)'}
                     strokeWidth={active ? 1.0 : 0.6}
                     onPress={() => handlePress(group)}
                   />

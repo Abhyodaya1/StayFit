@@ -15,6 +15,11 @@ interface WebTables {
   body_measures: Record<string, any>[];
   journal_notes: Record<string, any>[];
   settings: Record<string, any>[];
+  crew_members: Record<string, any>[];
+  pulse_posts: Record<string, any>[];
+  pulse_comments: Record<string, any>[];
+  targets: Record<string, any>[];
+  gym_pool: Record<string, any>[];
 }
 
 function emptyTables(): WebTables {
@@ -27,6 +32,11 @@ function emptyTables(): WebTables {
     body_measures: [],
     journal_notes: [],
     settings: [],
+    crew_members: [],
+    pulse_posts: [],
+    pulse_comments: [],
+    targets: [],
+    gym_pool: [],
   };
 }
 
@@ -67,6 +77,11 @@ class WebDatabase {
     if (clean.includes('DELETE FROM body_measures')) this.tables.body_measures = [];
     if (clean.includes('DELETE FROM journal_notes')) this.tables.journal_notes = [];
     if (clean.includes('DELETE FROM settings')) this.tables.settings = [];
+    if (clean.includes('DELETE FROM crew_members')) this.tables.crew_members = [];
+    if (clean.includes('DELETE FROM pulse_posts')) this.tables.pulse_posts = [];
+    if (clean.includes('DELETE FROM pulse_comments')) this.tables.pulse_comments = [];
+    if (clean.includes('DELETE FROM targets')) this.tables.targets = [];
+    if (clean.includes('DELETE FROM gym_pool')) this.tables.gym_pool = [];
     this.save();
   }
 
@@ -231,6 +246,76 @@ class WebDatabase {
         const m = s.match(/VALUES \('([^']+)', '([^']+)'\)/);
         if (m) this.upsert('settings', 'key', { key: m[1], value: m[2] });
       }
+    } else if (s.startsWith('INSERT OR REPLACE INTO crew_members') || s.startsWith('INSERT INTO crew_members')) {
+      this.upsert('crew_members', 'id', {
+        id: params[0],
+        name: params[1],
+        avatar_key: params[2],
+        sessions_done: params[3],
+        weekly_goal: params[4],
+        cheered: params[5],
+        note: params[6],
+      });
+    } else if (s.startsWith('UPDATE crew_members SET cheered = 1 WHERE id = ?')) {
+      const m = this.tables.crew_members.find((r) => r.id === params[0]);
+      if (m) m.cheered = 1;
+    } else if (s === 'UPDATE crew_members SET cheered = 1') {
+      this.tables.crew_members.forEach((m) => (m.cheered = 1));
+    } else if (s.startsWith('INSERT OR REPLACE INTO pulse_posts') || s.startsWith('INSERT INTO pulse_posts')) {
+      const isMine = s.includes(', NULL, 0, 1)') ? 1 : (params[12] ?? 0);
+      this.upsert('pulse_posts', 'id', {
+        id: params[0],
+        author_alias: params[1],
+        avatar_key: params[2],
+        audience: params[3],
+        kind: params[4],
+        tag: params[5],
+        caption: params[6],
+        media_key: params[7],
+        place_name: params[8],
+        time_ago: params[9],
+        user_reaction: params[10] ?? null,
+        is_saved: params[11] ?? 0,
+        is_mine: isMine,
+      });
+    } else if (s.startsWith('UPDATE pulse_posts SET user_reaction = ? WHERE id = ?')) {
+      const p = this.tables.pulse_posts.find((r) => r.id === params[1]);
+      if (p) p.user_reaction = params[0];
+    } else if (s.startsWith('UPDATE pulse_posts SET is_saved = ? WHERE id = ?')) {
+      const p = this.tables.pulse_posts.find((r) => r.id === params[1]);
+      if (p) p.is_saved = params[0];
+    } else if (s.startsWith('INSERT OR REPLACE INTO pulse_comments') || s.startsWith('INSERT INTO pulse_comments')) {
+      this.upsert('pulse_comments', 'id', {
+        id: params[0],
+        post_id: params[1],
+        author_alias: params[2],
+        text: params[3],
+        time_ago: params[4] ?? 'Just now',
+      });
+    } else if (s.startsWith('INSERT OR REPLACE INTO targets') || s.startsWith('INSERT INTO targets')) {
+      this.upsert('targets', 'id', {
+        id: params[0],
+        title: params[1],
+        current_val: params[2],
+        target_val: params[3],
+        unit: params[4],
+        achieved: params[5],
+      });
+    } else if (s.startsWith('UPDATE targets SET achieved = ? WHERE id = ?')) {
+      const t = this.tables.targets.find((r) => r.id === params[1]);
+      if (t) t.achieved = params[0];
+    } else if (s.startsWith('INSERT OR REPLACE INTO gym_pool') || s.startsWith('INSERT INTO gym_pool')) {
+      this.upsert('gym_pool', 'id', {
+        id: params[0],
+        alias: params[1],
+        experience_tag: params[2],
+        window_label: params[3],
+        place_id: params[4],
+        connected: params[5],
+      });
+    } else if (s.startsWith('UPDATE gym_pool SET connected = ? WHERE id = ?')) {
+      const g = this.tables.gym_pool.find((r) => r.id === params[1]);
+      if (g) g.connected = params[0];
     }
 
     this.save();
@@ -251,11 +336,40 @@ class WebDatabase {
   async getAllAsync(sql: string, params: any[] = []): Promise<any[]> {
     const s = sql.replace(/\s+/g, ' ').trim();
 
-    if (s.includes("FROM settings WHERE key = 'seeded_v1'")) {
-      return this.tables.settings.filter((r) => r.key === 'seeded_v1');
+    if (s.includes("FROM settings WHERE key = 'seeded_v2'")) {
+      return this.tables.settings.filter((r) => r.key === 'seeded_v2');
+    }
+    if (s.includes("FROM settings WHERE key = 'appearance_json'")) {
+      return this.tables.settings.filter((r) => r.key === 'appearance_json');
     }
     if (s === 'SELECT key, value FROM settings') {
       return [...this.tables.settings];
+    }
+    if (s.startsWith('SELECT * FROM crew_members')) {
+      return [...this.tables.crew_members].sort((a, b) => b.sessions_done - a.sessions_done);
+    }
+    if (s.startsWith('SELECT * FROM pulse_posts')) {
+      return [...this.tables.pulse_posts];
+    }
+    if (s.startsWith('SELECT is_saved FROM pulse_posts WHERE id = ?')) {
+      return this.tables.pulse_posts.filter((r) => r.id === params[0]);
+    }
+    if (s.startsWith('SELECT * FROM pulse_comments')) {
+      return s.includes('WHERE post_id = ?')
+        ? this.tables.pulse_comments.filter((r) => r.post_id === params[0])
+        : [...this.tables.pulse_comments];
+    }
+    if (s.startsWith('SELECT * FROM targets')) {
+      return [...this.tables.targets];
+    }
+    if (s.startsWith('SELECT achieved FROM targets WHERE id = ?')) {
+      return this.tables.targets.filter((r) => r.id === params[0]);
+    }
+    if (s.startsWith('SELECT * FROM gym_pool')) {
+      return [...this.tables.gym_pool];
+    }
+    if (s.startsWith('SELECT connected FROM gym_pool WHERE id = ?')) {
+      return this.tables.gym_pool.filter((r) => r.id === params[0]);
     }
 
     if (s.startsWith('SELECT * FROM exercises')) {
