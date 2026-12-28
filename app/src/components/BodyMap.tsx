@@ -170,14 +170,16 @@ export function BodyMap({
                 const paths = BODY_PATHS.muscleFills[svgKey] || [];
                 const active = has(group);
                 return paths.map((d, idx) => (
-                  <Path
-                    key={`${svgKey}-${idx}`}
-                    d={d}
-                    fill={active ? 'url(#goldMuscle)' : 'url(#satinIdle)'}
-                    stroke={active ? accent : 'rgba(247, 249, 251, 0.10)'}
-                    strokeWidth={active ? 1.0 : 0.6}
-                    onPress={() => handlePress(group)}
-                  />
+                    <Path
+                      key={`${svgKey}-${idx}`}
+                      d={d}
+                      fill={active ? 'url(#goldMuscle)' : 'url(#satinIdle)'}
+                      stroke={active ? accent : 'rgba(247, 249, 251, 0.10)'}
+                      strokeWidth={active ? 1.0 : 0.6}
+                      {...(Platform.OS === 'web'
+                        ? ({ onClick: () => handlePress(group), style: { cursor: 'pointer' } } as any)
+                        : { onPress: () => handlePress(group) })}
+                    />
                 ));
               })}
             </Svg>
