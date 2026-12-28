@@ -1,0 +1,573 @@
+import React, { useEffect, useState } from 'react';
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useKeepAwake } from 'expo-keep-awake';
+import * as Haptics from 'expo-haptics';
+import {
+  ArrowLeftRight,
+  Check,
+  ChevronDown,
+  ChevronUp,
+  Plus,
+  Zap,
+  Calculator,
+} from 'lucide-react-native';
+import { COLORS, RADII, TYPOGRAPHY, useResponsive } from '../src/theme';
+import { GlassButton, GlassCanvas, GlassCard, GlassPill } from '../src/components/glass';
+import { ExerciseArt } from '../src/components/ExerciseArt';
+import { RestGlow } from '../src/components/RestGlow';
+import { exerciseRepo } from '../src/db/repos';
+import { useAppStore } from '../src/store/useAppStore';
+import { SetKind, WorkoutSessionRow } from '../src/types/models';
+
+const SET_KINDS: SetKind[] = ['normal', 'warmup', 'drop', 'failure', 'restPause', 'cluster'];
+const KIND_SHORT: Record<SetKind, string> = {
+  normal: 'N',
+  warmup: 'W',
+  drop: 'D',
+  failure: 'F',
+  restPause: 'RP',
+  cluster: 'CL',
+};
+
+function computePlatesPerSide(totalKg: number, barKg = 20): number[] {
+  let rem = Math.max(0, (totalKg - barKg) / 2);
+  const std = [25, 20, 15, 10, 5, 2.5, 1.25];
+  const out: number[] = [];
+  for (const p of std) {
+    while (rem >= p - 0.01) {
+      out.push(p);
+      rem -= p;
+    }
+  }
+  return out;
+}
+
+export default function LiveSessionScreen() {
+  useKeepAwake();
+  const router = useRouter();
+  const { pagePadding, cardPadding, cardGap } = useResponsive();
+  const {
+    liveSession,
+    settings,
+    activePlace,
+    updateLiveSet,
+    addLiveSet,
+    swapLiveExercise,
+    setLiveIndex,
+    finishLiveSession,
+    discardLiveSession,
+  } = useAppStore();
+
+  const [elapsedSec, setElapsedSec] = useState(0);
+  const [restSec, setRestSec] = useState(settings.restDefaultSec || 75);
+  const [restRunning, setRestRunning] = useState(false);
+  const [glowTick, setGlowTick] = useState(0);
+  const [flashOn, setFlashOn] = useState(settings.screenFlash);
+  const [stepsOpen, setStepsOpen] = useState(false);
+  const [platesOpen, setPlatesOpen] = useState(false);
+  const [recap, setRecap] = useState<WorkoutSessionRow | null>(null);
+
+  useEffect(() => {
+    if (!liveSession) return;
+    const t = setInterval(() => {
+      setElapsedSec(Math.floor((Date.now() - liveSession.startedAt) / 1000));
+    }, 1000);
+    return () => clearInterval(t);
+  }, [liveSession?.startedAt]);
+
+  useEffect(() => {
+    if (!restRunning || !liveSession) return;
+    if (restSec <= 0) {
+      setRestRunning(false);
+      if (flashOn) setGlowTick((c) => c + 1);
+      return;
+    }
+    const t = setInterval(() => setRestSec((s) => Math.max(0, s - 1)), 1000);
+    return () => clearInterval(t);
+  }, [restRunning, restSec, liveSession, flashOn]);
+
+  const formatClock = (sec: number) => {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  };
+
+  if (recap) {
+    return (
+      <GlassCanvas>
+        <SafeAreaView style={{ flex: 1, justifyContent: 'center', padding: pagePadding }}>
+          <GlassCard variant="elevated" style={{ padding: 24, gap: 16 }}>
+            <Text style={[TYPOGRAPHY.labelSm, { color: COLORS.champagneGold }]}>
+              SESSION COMPLETE
+            </Text>
+            <Text style={[TYPOGRAPHY.headlineLg, { color: COLORS.softWhite }]}>
+              {recap.title}
+            </Text>
+            <View style={styles.recapGrid}>
+              <View style={styles.recapStat}>
+                <Text style={[TYPOGRAPHY.monoLg, { color: COLORS.champagneGold }]}>
+                  {recap.setsCompleted}
+                </Text>
+                <Text style={[TYPOGRAPHY.bodySm, { color: COLORS.mutedText }]}>Sets</Text>
+              </View>
+              <View style={styles.recapStat}>
+                <Text style={[TYPOGRAPHY.monoLg, { color: COLORS.softWhite }]}>
+                  {recap.totalVolumeKg.toLocaleString()}
+                </Text>
+                <Text style={[TYPOGRAPHY.bodySm, { color: COLORS.mutedText }]}>
+                  Volume ({settings.unit})
+                </Text>
+              </View>
+              <View style={styles.recapStat}>
+                <Text style={[TYPOGRAPHY.monoLg, { color: COLORS.softWhite }]}>
+                  {formatClock(recap.durationSec)}
+                </Text>
+                <Text style={[TYPOGRAPHY.bodySm, { color: COLORS.mutedText }]}>Duration</Text>
+              </View>
+            </View>
+            <GlassButton label="Done" onPress={() => router.replace('/(tabs)')} />
+          </GlassCard>
+        </SafeAreaView>
+      </GlassCanvas>
+    );
+  }
+
+  if (!liveSession) {
+    return (
+      <GlassCanvas>
+        <SafeAreaView style={{ flex: 1, justifyContent: 'center', padding: pagePadding, gap: 12 }}>
+          <Text style={[TYPOGRAPHY.headlineMd, { color: COLORS.softWhite, textAlign: 'center' }]}>
+            No active session
+          </Text>
+          <GlassButton label="Back to Today" onPress={() => router.back()} />
+        </SafeAreaView>
+      </GlassCanvas>
+    );
+  }
+
+  const exIdx = liveSession.currentIndex;
+  const current = liveSession.exercises[exIdx] || liveSession.exercises[0];
+  const barKg = activePlace?.barWeight ?? 20;
+  const topSetKg = current.sets[0]?.weightKg ?? 20;
+  const plates = computePlatesPerSide(topSetKg, barKg);
+
+  const handleSwap = async () => {
+    const candidates = await exerciseRepo.search(
+      '',
+      current.exercise.primary,
+      activePlace?.equipment || []
+    );
+    const used = new Set(liveSession.exercises.map((e) => e.exercise.id));
+    const alt = candidates.find((c) => !used.has(c.id));
+    if (alt) {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+      swapLiveExercise(exIdx, alt);
+    }
+  };
+
+  const handleFinish = async () => {
+    const saved = await finishLiveSession(elapsedSec);
+    if (saved) setRecap(saved);
+    else router.back();
+  };
+
+  const handleDoneTap = (setIdx: number) => {
+    const st = current.sets[setIdx];
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
+    if (st.isUnilateral) {
+      if (!st.half && !st.done) {
+        updateLiveSet(exIdx, setIdx, { half: true });
+        return;
+      }
+      if (st.half && !st.done) {
+        updateLiveSet(exIdx, setIdx, { half: false, done: true });
+        setRestSec(current.restSec);
+        setRestRunning(true);
+        return;
+      }
+      updateLiveSet(exIdx, setIdx, { half: false, done: false });
+      return;
+    }
+
+    const nextDone = !st.done;
+    updateLiveSet(exIdx, setIdx, { done: nextDone });
+    if (nextDone) {
+      setRestSec(current.restSec);
+      setRestRunning(true);
+    }
+  };
+
+  const totalTicks = 12;
+  const activeTicks = Math.round((restSec / 90) * totalTicks);
+
+  return (
+    <GlassCanvas>
+      <RestGlow triggerCount={glowTick} />
+      <SafeAreaView style={{ flex: 1 }}>
+        <ScrollView
+          contentContainerStyle={{
+            paddingHorizontal: pagePadding,
+            paddingTop: 10,
+            paddingBottom: 40,
+            gap: cardGap,
+          }}
+          showsVerticalScrollIndicator={false}
+        >
+          {/* Top Bar */}
+          <View style={styles.topBar}>
+            <GlassPill
+              label={formatClock(elapsedSec)}
+              icon={<View style={styles.liveDot} />}
+              textStyle={TYPOGRAPHY.monoSm}
+            />
+            <GlassPill
+              label="Discard"
+              onPress={() => {
+                discardLiveSession();
+                router.back();
+              }}
+            />
+            <GlassPill label="Finish" active onPress={handleFinish} />
+          </View>
+
+          {/* Exercise Card */}
+          <GlassCard style={{ padding: cardPadding, gap: 12 }}>
+            <View style={styles.rowBetween}>
+              <View style={{ flex: 1 }}>
+                <Text style={[TYPOGRAPHY.labelSm, { color: COLORS.mutedText }]}>
+                  EXERCISE {exIdx + 1} OF {liveSession.exercises.length} ·{' '}
+                  {current.exercise.primary.toUpperCase()}
+                </Text>
+                <Text style={[TYPOGRAPHY.headlineMd, { color: COLORS.softWhite }]}>
+                  {current.exercise.name}
+                </Text>
+              </View>
+              <GlassPill
+                label="Swap"
+                icon={<ArrowLeftRight size={13} color={COLORS.champagneGold} />}
+                onPress={handleSwap}
+              />
+            </View>
+
+            <ExerciseArt slug={current.exercise.art} height={150} live />
+
+            {/* Action Pills: Plates Calculator & Form Cues */}
+            <View style={styles.rowGap8}>
+              <GlassPill
+                label="Plates / Side"
+                active={platesOpen}
+                icon={
+                  <Calculator
+                    size={13}
+                    color={platesOpen ? COLORS.abyssalTeal : COLORS.champagneGold}
+                  />
+                }
+                onPress={() => setPlatesOpen((v) => !v)}
+              />
+              <GlassPill
+                label={stepsOpen ? 'Hide Steps' : 'Form Steps'}
+                icon={
+                  stepsOpen ? (
+                    <ChevronUp size={14} color={COLORS.softWhite} />
+                  ) : (
+                    <ChevronDown size={14} color={COLORS.softWhite} />
+                  )
+                }
+                onPress={() => setStepsOpen((v) => !v)}
+              />
+            </View>
+
+            {platesOpen && (
+              <GlassCard variant="neutral" style={{ padding: 12, gap: 4 }}>
+                <Text style={[TYPOGRAPHY.labelSm, { color: COLORS.champagneGold }]}>
+                  PLATES PER SIDE ({barKg} {settings.unit} BAR · TARGET {topSetKg} {settings.unit})
+                </Text>
+                <Text style={[TYPOGRAPHY.monoSm, { color: COLORS.softWhite }]}>
+                  {plates.length > 0 ? plates.map((p) => `${p}${settings.unit}`).join(' + ') : 'Empty bar / No plates needed'}
+                </Text>
+              </GlassCard>
+            )}
+
+            {stepsOpen && (
+              <GlassCard variant="neutral" style={{ padding: 12, gap: 6 }}>
+                {current.exercise.steps.map((step, i) => (
+                  <Text key={i} style={[TYPOGRAPHY.bodySm, { color: COLORS.mutedText }]}>
+                    {i + 1}. {step}
+                  </Text>
+                ))}
+              </GlassCard>
+            )}
+          </GlassCard>
+
+          {/* Rest Timer */}
+          <GlassCard style={{ padding: cardPadding, gap: 10 }}>
+            <View style={styles.rowBetween}>
+              <GlassPill
+                label="-15s"
+                textStyle={TYPOGRAPHY.monoSm}
+                onPress={() => setRestSec((s) => Math.max(0, s - 15))}
+              />
+              <TouchableOpacity onPress={() => setRestRunning((r) => !r)}>
+                <Text style={[TYPOGRAPHY.monoLg, { color: COLORS.champagneGold }]}>
+                  {formatClock(restSec)} Rest
+                </Text>
+              </TouchableOpacity>
+              <GlassPill
+                label="+15s"
+                textStyle={TYPOGRAPHY.monoSm}
+                onPress={() => setRestSec((s) => Math.min(240, s + 15))}
+              />
+            </View>
+
+            <View style={styles.ticksRow}>
+              {Array.from({ length: totalTicks }).map((_, i) => (
+                <View
+                  key={i}
+                  style={[
+                    styles.tick,
+                    {
+                      backgroundColor:
+                        i < activeTicks ? COLORS.champagneGold : COLORS.glassBlankNeutral,
+                    },
+                  ]}
+                />
+              ))}
+            </View>
+
+            <TouchableOpacity onPress={() => setFlashOn((v) => !v)} style={styles.flashRow}>
+              <Zap size={13} color={COLORS.champagneGold} />
+              <Text style={[TYPOGRAPHY.bodySm, { color: COLORS.mutedText }]}>
+                Screen Flash {flashOn ? 'On' : 'Off'} for loud gyms
+              </Text>
+            </TouchableOpacity>
+          </GlassCard>
+
+          {/* Set Logger */}
+          <GlassCard style={{ padding: cardPadding, gap: 12 }}>
+            <View style={styles.rowBetween}>
+              <Text style={[TYPOGRAPHY.titleMd, { color: COLORS.softWhite }]}>Sets</Text>
+              <GlassPill
+                label={current.sets[0]?.isUnilateral ? 'L/R Unilateral: ON' : 'L/R Unilateral'}
+                active={Boolean(current.sets[0]?.isUnilateral)}
+                onPress={() => {
+                  const next = !current.sets[0]?.isUnilateral;
+                  current.sets.forEach((_, i) =>
+                    updateLiveSet(exIdx, i, {
+                      isUnilateral: next,
+                      leftReps: next ? current.sets[i].reps : null,
+                      rightReps: next ? current.sets[i].reps : null,
+                      half: false,
+                    })
+                  );
+                }}
+              />
+            </View>
+
+            {current.sets.map((st, idx) => (
+              <View key={st.setNum} style={styles.setBlock}>
+                <View style={styles.setRow}>
+                  <Text
+                    style={[
+                      TYPOGRAPHY.monoMd,
+                      { width: 22, color: st.done ? COLORS.champagneGold : COLORS.softWhite },
+                    ]}
+                  >
+                    {st.setNum}
+                  </Text>
+
+                  <TouchableOpacity
+                    onPress={() => {
+                      const nextKind =
+                        SET_KINDS[(SET_KINDS.indexOf(st.kind) + 1) % SET_KINDS.length];
+                      updateLiveSet(exIdx, idx, { kind: nextKind });
+                    }}
+                    style={styles.kindBtn}
+                  >
+                    <Text style={[TYPOGRAPHY.monoSm, { color: COLORS.champagneGold }]}>
+                      {KIND_SHORT[st.kind]}
+                    </Text>
+                  </TouchableOpacity>
+
+                  {/* Weight Stepper */}
+                  <View style={styles.stepper}>
+                    <TouchableOpacity
+                      onPress={() =>
+                        updateLiveSet(exIdx, idx, { weightKg: Math.max(0, st.weightKg - 2.5) })
+                      }
+                      style={styles.stepBtn}
+                    >
+                      <Text style={styles.stepSym}>-</Text>
+                    </TouchableOpacity>
+                    <Text style={[TYPOGRAPHY.monoMd, { color: COLORS.softWhite, minWidth: 36, textAlign: 'center' }]}>
+                      {st.weightKg}
+                    </Text>
+                    <TouchableOpacity
+                      onPress={() => updateLiveSet(exIdx, idx, { weightKg: st.weightKg + 2.5 })}
+                      style={styles.stepBtn}
+                    >
+                      <Text style={styles.stepSym}>+</Text>
+                    </TouchableOpacity>
+                  </View>
+
+                  {/* Reps Stepper */}
+                  <View style={styles.stepper}>
+                    <TouchableOpacity
+                      onPress={() =>
+                        updateLiveSet(exIdx, idx, {
+                          reps: Math.max(1, st.reps - 1),
+                          leftReps: st.isUnilateral ? Math.max(1, (st.leftReps ?? st.reps) - 1) : null,
+                          rightReps: st.isUnilateral ? Math.max(1, (st.rightReps ?? st.reps) - 1) : null,
+                        })
+                      }
+                      style={styles.stepBtn}
+                    >
+                      <Text style={styles.stepSym}>-</Text>
+                    </TouchableOpacity>
+                    <Text style={[TYPOGRAPHY.monoMd, { color: COLORS.softWhite, minWidth: 26, textAlign: 'center' }]}>
+                      {st.isUnilateral ? `${st.leftReps ?? st.reps}/${st.rightReps ?? st.reps}` : st.reps}
+                    </Text>
+                    <TouchableOpacity
+                      onPress={() =>
+                        updateLiveSet(exIdx, idx, {
+                          reps: st.reps + 1,
+                          leftReps: st.isUnilateral ? (st.leftReps ?? st.reps) + 1 : null,
+                          rightReps: st.isUnilateral ? (st.rightReps ?? st.reps) + 1 : null,
+                        })
+                      }
+                      style={styles.stepBtn}
+                    >
+                      <Text style={styles.stepSym}>+</Text>
+                    </TouchableOpacity>
+                  </View>
+
+                  {/* Done / Half Check */}
+                  <TouchableOpacity
+                    onPress={() => handleDoneTap(idx)}
+                    style={[
+                      styles.doneBtn,
+                      st.done && styles.doneBtnActive,
+                      st.half && !st.done && styles.doneBtnHalf,
+                    ]}
+                  >
+                    {st.half && !st.done ? (
+                      <Text style={[TYPOGRAPHY.monoSm, { color: COLORS.champagneGold }]}>L</Text>
+                    ) : (
+                      <Check
+                        size={16}
+                        color={st.done ? COLORS.abyssalTeal : COLORS.mutedText}
+                        strokeWidth={3}
+                      />
+                    )}
+                  </TouchableOpacity>
+                </View>
+
+                {/* RPE / RIR micro-row */}
+                <View style={styles.rpeRow}>
+                  <Text style={[TYPOGRAPHY.bodySm, { color: COLORS.mutedText }]}>
+                    RPE {st.rpe ?? 8} (RIR {10 - (st.rpe ?? 8)})
+                  </Text>
+                  <TouchableOpacity
+                    onPress={() =>
+                      updateLiveSet(exIdx, idx, {
+                        rpe: st.rpe ? (st.rpe >= 10 ? 6 : st.rpe + 0.5) : 8,
+                      })
+                    }
+                  >
+                    <Text style={[TYPOGRAPHY.labelSm, { color: COLORS.champagneGold }]}>
+                      Tap to adjust RPE
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
+            ))}
+
+            <TouchableOpacity onPress={() => addLiveSet(exIdx)} style={styles.addSetBtn}>
+              <Plus size={14} color={COLORS.champagneGold} />
+              <Text style={[TYPOGRAPHY.labelMd, { color: COLORS.champagneGold }]}>Add Set</Text>
+            </TouchableOpacity>
+
+            {liveSession.exercises.length > 1 && (
+              <View style={styles.navFooter}>
+                <TouchableOpacity
+                  disabled={exIdx === 0}
+                  onPress={() => setLiveIndex(Math.max(0, exIdx - 1))}
+                >
+                  <Text style={[TYPOGRAPHY.labelMd, { color: COLORS.mutedText, opacity: exIdx === 0 ? 0.35 : 1 }]}>
+                    ← Prev
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() =>
+                    exIdx < liveSession.exercises.length - 1 ? setLiveIndex(exIdx + 1) : handleFinish()
+                  }
+                >
+                  <Text style={[TYPOGRAPHY.labelMd, { color: COLORS.champagneGold }]}>
+                    {exIdx < liveSession.exercises.length - 1 ? 'Next Exercise →' : 'Complete Session ✓'}
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            )}
+          </GlassCard>
+        </ScrollView>
+      </SafeAreaView>
+    </GlassCanvas>
+  );
+}
+
+const styles = StyleSheet.create({
+  topBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  liveDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: COLORS.champagneGold },
+  rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  rowGap8: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  ticksRow: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 8 },
+  tick: { width: 3, height: 14, borderRadius: 2 },
+  flashRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
+  setBlock: { gap: 4, paddingTop: 6, borderTopWidth: 1, borderTopColor: COLORS.neutralBorder },
+  setRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  kindBtn: {
+    width: 30,
+    height: 28,
+    borderRadius: 8,
+    backgroundColor: COLORS.glassBlankNeutral,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  stepper: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4 },
+  stepBtn: {
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    backgroundColor: COLORS.glassPill,
+    borderWidth: 1,
+    borderColor: COLORS.pillBorder,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  stepSym: { color: COLORS.softWhite, fontSize: 14, fontWeight: '700' },
+  doneBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: COLORS.glassPill,
+    borderWidth: 1,
+    borderColor: COLORS.pillBorder,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  doneBtnActive: { backgroundColor: COLORS.champagneGold, borderColor: COLORS.champagneGold },
+  doneBtnHalf: { borderColor: COLORS.champagneGold, borderWidth: 2 },
+  rpeRow: { flexDirection: 'row', justifyContent: 'space-between', paddingLeft: 26 },
+  addSetBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 6 },
+  navFooter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingTop: 10,
+    borderTopWidth: 1,
+    borderTopColor: COLORS.neutralBorder,
+  },
+  recapGrid: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 8 },
+  recapStat: { alignItems: 'center', gap: 4 },
+});

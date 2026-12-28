@@ -28,3 +28,11 @@
   - Implemented typed repositories in `app/src/db/repos/` (`exerciseRepo`, `placeRepo`, `routineRepo`, `workoutRepo`, `progressRepo`, `settingsRepo`).
   - Implemented `app/src/db/seed.ts` seeding 488 exercises, 2 Places (*Local Gym* & *Home Dumbbells*), PPL + Upper/Lower routines, 8 weeks of progressive workout history, body measurements, and journal notes.
   - Wired `useAppStore.ts` and `app/_layout.tsx` to hydrate from SQLite on launch.
+
+## Phase 1 — Steps 4, 5 & 6: Complete Discovery, Live Workout, Analytics & Tools
+- **Date:** 2026-12-28
+- **Status:** Completed
+- **Summary:**
+  - **Step 4:** Built `Today`, `Body Map`, `Exercises Library`, `Exercise Detail`, `Places`, and `Routines` backed by `expo-sqlite` and GymMane's 464 animated vector `ExerciseArt` sequences.
+  - **Step 5:** Built full-screen `Live Workout Modal` (`app/session.tsx`) with `useKeepAwake`, set kinds (`N/W/D/F/RP/CL`), RPE/RIR, unilateral L/R tracking, `-`/`+` steppers, swap exercise, plates-per-side calculator, rest timer with `RestGlow`, and finish recap.
+  - **Step 6:** Built `Progress Dashboard` (84-day zero-red heatmap, 1RM curve, history), `Muscle Timeline`, `Medals`, `Body Measurements` (12 keys + L/R), `Journal`, `12 Calculators`, and `Settings` (`kg/lb`, JSON/CSV export preview, Reset Demo Data).

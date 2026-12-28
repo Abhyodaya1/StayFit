@@ -4,7 +4,7 @@ declare module 'lucide-react-native' {
 
   export interface LucideProps extends SvgProps {
     size?: number | string;
-    color?: string;
+    color?: any;
     strokeWidth?: number | string;
     absoluteStrokeWidth?: boolean;
   }
@@ -41,4 +41,7 @@ declare module 'lucide-react-native' {
   export const Clock: LucideIcon;
   export const Calendar: LucideIcon;
   export const Ruler: LucideIcon;
+  export const Lock: LucideIcon;
+  export const Trophy: LucideIcon;
+  export const Pin: LucideIcon;
 }
