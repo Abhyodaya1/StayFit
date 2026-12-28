@@ -230,3 +230,146 @@ sequenceDiagram
     DB-->>Store: refreshData() updates recentSessions & weeklyDoneCount
     Store-->>Screen: Display Session Recap card
 ```
+
+---
+
+## 7. Stitch UI Handoff: Screen-by-Screen Layout, Styling & Wireframes
+
+> **For Stitch:** Use this section to understand the exact visual layout, spacing, glassmorphism styling, and component hierarchy of every screen currently built in `./app`. All new Crew features should match these exact tokens, card radii, and floating pill navigation.
+
+### 7.1 Global Visual Rules & Shell Geometry
+- **Viewport:** Mobile-first (`360px`–`440px` max width on desktop web, centered on `#041616` backdrop).
+- **Canvas (`GlassCanvas`):** `135deg` linear gradient `#062121` → `#0B2320` → `#181810`, layered with two soft radial glows (`#E4DCAD` at 11% top-right, `#0B3B3B` at 22% mid-left) and a `24px × 24px` micro-dot grid (`rgba(238,238,238,0.08)`).
+- **Card Surface (`GlassCard`):**
+  - `resting`: `rgba(238, 238, 238, 0.06)` fill, `24px` border radius, `1px` directional border (`rgba(228,220,173,0.28)` top/left → `rgba(238,238,238,0.04)` bottom/right).
+  - `elevated`: `rgba(238, 238, 238, 0.10)` fill, `24px` border radius, `1px` directional border.
+  - `neutral`: `rgba(238, 238, 238, 0.04)` fill, `16px` border radius, `1px` `rgba(238,238,238,0.08)` border.
+- **Buttons & Pills:**
+  - Primary CTA (`GlassButton`): Full pill (`9999px`), `#E4DCAD` background, `#062121` `Space Grotesk` SemiBold `14px` text, `14px` vertical padding.
+  - Secondary CTA: Full pill, `rgba(238,238,238,0.07)` background, `1px` `rgba(238,238,238,0.12)` border, `#EEEEEE` text.
+  - Active `GlassPill`: `#E4DCAD` fill with `#062121` text; Idle `GlassPill`: `rgba(238,238,238,0.07)` fill with `#EEEEEE` text.
+- **Floating Bottom Tab Bar (`(tabs)/_layout.tsx`):**
+  - Positioned `bottom: 14px` (plus safe area), `left: 16px`, `right: 16px`, `height: 62px`, `borderRadius: 9999px`.
+  - Fill: `rgba(13, 36, 36, 0.92)`, `1px` border `rgba(228,220,173,0.28)`.
+  - 4 tabs: **Today** (`Home`), **Body Map** (`Dumbbell`), **Progress** (`BarChart2`), **Library** (`BookOpen`). Active icon/label = `#E4DCAD`, inactive = `#A8B0B0`.
+
+---
+
+### 7.2 Primary Tab Screens (Wireframes & Layout)
+
+#### Screen 1: Today (`app/app/(tabs)/index.tsx`)
+```text
++------------------------------------------+
+| Today   [Feather: Standard]    (Pin)(Sl) |  <- Space Grotesk 24px + Pill + 40px Icon Circles
++------------------------------------------+
+| [Elevated GlassCard]                     |
+| NEXT UP · ROTATION A              [Body] |  <- 11px muted uppercase + 50x50 shortcut box
+| Push · Chest & Triceps                   |  <- Space Grotesk 20px #EEEEEE
+| 3 moves · Local Gym                      |  <- Inter 12px #A8B0B0
+| [  ▶ Start Today's Session (Gold)      ] |  <- Primary #E4DCAD Pill CTA
+| [  Pick Muscles on Body Map (Glass)    ] |  <- Secondary Glass Pill CTA
++------------------------------------------+
+| [Resting GlassCard]                      |
+| 🔥 This week                  2 / 3 days |  <- JetBrains Mono #E4DCAD
+|   M     T     W     T     F     S     S  |
+|  (✓)   (✓)   (3)   ( )   ( )   ( )   ( ) |  <- Done=#E4DCAD, Today=Gold Ring, Blank=Neutral
++------------------------------------------+
+| [Routines: 4 plans]  [Calculators: 12]   |  <- 2-Column GlassCard Grid
+| [Journal: Form cues] [Measures: Weight]  |
++------------------------------------------+
+| [Resting GlassCard: Recent Sessions]     |
+| Push · Chest & Triceps        1,450 kg   |  <- History rows with Mono Gold volume
++------------------------------------------+
+|      [ Today | Body Map | Progress | Lib ]|  <- Floating Pill Bottom Nav
++------------------------------------------+
+```
+
+#### Screen 2: Body Map (`app/app/(tabs)/train.tsx`)
+```text
++------------------------------------------+
+| TRAIN · BODY MAP                         |
+| Build your session       [📍 Local Gym]  |  <- Place pill opens /places
++------------------------------------------+
+| [Resting GlassCard]                      |
+| Target muscles          Chest & Triceps  |
+| +--------------------------------------+ |
+| |      (FRONT)           (BACK)        | |  <- Interactive SVG silhouettes (#062121 bg)
+| |     [Chest*]          [Back]         | |     Selected muscles filled #E4DCAD
+| |     [Core]            [Triceps*]     | |     Unselected = rgba(238,238,238,0.04)
+| +--------------------------------------+ |
+| [Chest*] [Back] [Legs] [Shoulders] ...   |  <- Wrap-row of toggleable GlassPills
+| [15m] [30m*] [45m]                       |  <- Duration pills
++------------------------------------------+
+| Suggested Moves (3)        5 gear active |
+| [Dumbbell Bench Press · Dumbbell   > ]   |  <- Tapping opens /exercise/[id]
+| [Incline Dumbbell Press · Dumbbell > ]   |
++------------------------------------------+
+| [      Start Session (3 moves)         ] |  <- Primary #E4DCAD Pill CTA
++------------------------------------------+
+```
+
+#### Screen 3: Progress (`app/app/(tabs)/progress.tsx`)
+```text
++------------------------------------------+
+| ANALYTICS · POSITIVE-ONLY                |
+| Progress               [🏃 Muscle Map]   |  <- Pill opens /timeline
++------------------------------------------+
+| [Resting GlassCard: 12-Week Effort]      |
+| 12-Week Effort            23 active days |
+| [•][ ][•][•][ ][•][•][ ][•][•][•][•] x7  |  <- 12x7 pill grid (Gold=#E4DCAD, Rest=Neutral)
+| Completed days glow gold. Rest = calm.   |
++------------------------------------------+
+| [Resting GlassCard: Bench Est. 1RM]      |
+| BENCH EST. 1RM CURVE         [🏆 Medals] |  <- Pill opens /awards
+| 52 → 74 kg                               |  <- JetBrains Mono 24px
+| ~~~~~~~~~~/~~~~~~~~~~~/~~~~~~~~~~~~~~*   |  <- Smooth SVG line + end dot (#E4DCAD)
++------------------------------------------+
+| [TOTAL VOLUME: 32,400 kg] [BODY: 74.2kg] |  <- 2-Column Stat Cards
++------------------------------------------+
+| [Workout History Card]                   |
+| Push · Chest & Triceps        1,450 kg   |
++------------------------------------------+
+```
+
+#### Screen 4: Exercises Library (`app/app/(tabs)/library.tsx`)
+```text
++------------------------------------------+
+| 488 VETTED MOVES                         |
+| Exercises Library     [Places] [Routines]|
++------------------------------------------+
+| [🔍 Search exercise or equipment...    ] |  <- Frosted Search Input (16px radius)
+| [All*] [Chest] [Back] [Quads] [Shoulders]|  <- Horizontal Muscle Filter Pills
++------------------------------------------+
+| [Barbell Bench Press          ★      > ] |  <- Star toggles SQLite favorite
+| [Dumbbell Bench Press         ★      > ] |     Row tap opens /exercise/[id]
+| [Cable Chest Fly              ☆      > ] |
++------------------------------------------+
+```
+
+---
+
+### 7.3 Full-Screen Modals & Sub-Screens
+
+- **Live Workout Session (`app/app/session.tsx`):**
+  - Top bar: `[• 12:04]` clock pill, `[Discard]` pill, `[Finish]` active gold pill.
+  - Exercise card: `EXERCISE 1 OF 3 · CHEST`, `[Swap]` pill, `ExerciseArt` animated SVG (`150px` height on `#062121`), `[Plates / Side]` & `[Form Steps]` toggles.
+  - Rest Timer card: `[-15s]`, `01:15 Rest` (Mono Gold 24px), `[+15s]`, 12 vertical progress ticks, `⚡ Screen Flash On for loud gyms`.
+  - Sets card: `[L/R Unilateral]` toggle, set rows (`1`, `N/W/D/F/RP/CL` kind badge, `- 15 +` kg, `- 10 +` reps, circular `✓` / `L` check button), RPE/RIR row (`RPE 8 (RIR 2)`), `[+ Add Set]`, `← Prev | Next Exercise →`.
+  - Finish Recap: Centered Elevated GlassCard showing `Sets`, `Volume`, `Duration`, and `[Done]`.
+- **Exercise Detail (`app/app/exercise/[id].tsx`):** Back button, `PRIMARY · EQUIPMENT` eyebrow, `[Start]` gold pill, animated `ExerciseArt` (`180px`), `How to` numbered list, SQLite `History` rows (`Best kg × reps` + `Est. 1RM`).
+- **Places (`app/app/places.tsx`):** Stacked cards (*Local Gym*, *Home Dumbbells*) with active gold checkmark circle and toggleable equipment `GlassPill`s.
+- **Routines (`app/app/routines/index.tsx`):** Routine cards with muscle summary and `[▶ Start]` gold pill.
+- **Muscle Timeline (`app/app/timeline.tsx`):** 4-way `[15d | 30d | 60d | 90d]` pill bar, `BodyMap` (`190px`), and `Volume by Muscle` breakdown rows.
+- **Medals (`app/app/awards.tsx`):** 2-column grid of circular `#E4DCAD` unlocked / neutral locked medal cards.
+- **Body Measurements (`app/app/measures.tsx`):** Horizontal metric pills (`Weight`, `Neck`, `Shoulders`, `Chest`, `Arm`, `Forearm`, `Waist`, `Abdomen`, `Hips`, `Thigh`, `Calf`, `Bodyfat`), L/R unilateral steppers for limbs, `[Log Measurement]` CTA, and history list.
+- **Training Journal (`app/app/journal/index.tsx`):** `[NOTE | PLAN | DONE | PAIN]` filter pills, title/body inputs, `[Save Note]` CTA, and pinned-first note cards.
+- **12 Calculators (`app/app/tools/index.tsx`):** Elevated live-result card (`1RM`, `Plate Loader`, `Warmup`, `RPE`, `DOTS`, `Wilks`, `BMI`, `BF%`, `FFMI`, `TDEE`, `Protein`, `Water`) + `-`/`+` input steppers + 2-column tool selector grid.
+- **Settings (`app/app/settings.tsx`):** `Weight Unit (KG/LB)`, `Weekly Goal` stepper, `Light / Deload Mode`, `Rest Screen Flash`, `[Export JSON / CSV Backup]` gold CTA, and `[Reset Demo Data]` secondary CTA.
+
+---
+
+### 7.4 Tip: Attaching Live Screenshots to Stitch
+To capture live screenshots of `./app` to paste alongside this doc in Stitch:
+1. Run `cd app && npx expo start --web` and open the URL in Chrome.
+2. Open Chrome DevTools (`F12`) → Toggle Device Toolbar (`Ctrl+Shift+M`) → Set viewport to `390 × 844`.
+3. Capture each tab (`Today`, `Body Map`, `Progress`, `Library`) and modal (`Live Session`, `Tools`, `Settings`) and drop them into Stitch with this markdown file.
