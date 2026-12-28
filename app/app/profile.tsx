@@ -96,57 +96,97 @@ export default function ProfileScreen() {
                   {settings.userAlias}
                 </Text>
                 <Text style={[TYPOGRAPHY.bodySm, { color: colors.muted }]}>
-                  {settings.userTag} · {settings.streakDays}d active streak
+                  {settings.userHandle} · Local Gym
                 </Text>
               </View>
               <View style={{ alignItems: 'flex-end' }}>
-                <View style={styles.rowGap4}>
-                  <Zap size={14} color={colors.accent} />
-                  <Text style={[TYPOGRAPHY.monoLg, TYPOGRAPHY.tabular, { color: colors.accent }]}>
-                    {settings.elo}
-                  </Text>
-                </View>
+                <Text style={[TYPOGRAPHY.monoLg, TYPOGRAPHY.tabular, { color: colors.accent }]}>
+                  {settings.elo.toLocaleString()}
+                </Text>
                 <Text style={[TYPOGRAPHY.labelSm, { color: colors.muted }]}>
-                  {tier.name} {subdiv} (+{settings.eloDelta})
+                  ELO RANK
                 </Text>
               </View>
             </View>
 
             <View style={styles.chipRow}>
-              {EXP_TAGS.map((tag) => (
-                <GlassPill
-                  key={tag}
-                  label={tag}
-                  active={settings.userTag === tag}
-                  onPress={() => updateSetting('userTag', tag)}
-                />
-              ))}
+              <GlassPill
+                label={`${settings.streakDays}d Streak · #3 Crew`}
+                active
+                onPress={() => router.push('/awards')}
+              />
+              <GlassPill label="Visible to Crew" />
+              <GlassPill label="Gold Tier" />
+            </View>
+
+            <View style={styles.prGrid}>
+              <View style={[styles.prCell, { backgroundColor: colors.glassResting, borderColor: colors.softEdge }]}>
+                <Text style={[TYPOGRAPHY.monoLg, { color: colors.text }]}>23</Text>
+                <Text style={[TYPOGRAPHY.labelSm, { color: colors.muted }]}>Sessions</Text>
+              </View>
+              <View style={[styles.prCell, { backgroundColor: colors.glassResting, borderColor: colors.softEdge }]}>
+                <Text style={[TYPOGRAPHY.monoLg, { color: colors.text }]}>{settings.streakDays}d</Text>
+                <Text style={[TYPOGRAPHY.labelSm, { color: colors.muted }]}>Streak</Text>
+              </View>
+              <View style={[styles.prCell, { backgroundColor: colors.glassResting, borderColor: colors.softEdge }]}>
+                <Text style={[TYPOGRAPHY.monoLg, { color: colors.text }]}>6</Text>
+                <Text style={[TYPOGRAPHY.labelSm, { color: colors.muted }]}>Crew</Text>
+              </View>
             </View>
           </GlassCard>
 
           {/* Personal Records */}
           <GlassCard style={{ padding: cardPadding, gap: 10 }}>
-            <View style={styles.rowGap8}>
-              <Trophy size={16} color={colors.accent} />
-              <Text style={[TYPOGRAPHY.titleMd, { color: colors.text }]}>
-                Personal Records (Live)
+            <View style={styles.rowBetween}>
+              <View style={styles.rowGap8}>
+                <Trophy size={16} color={colors.accent} />
+                <Text style={[TYPOGRAPHY.titleMd, { color: colors.text }]}>
+                  Personal Records
+                </Text>
+              </View>
+              <Text style={[TYPOGRAPHY.bodySm, { color: colors.muted }]}>
+                Big 3 Total · {benchPr + 125 + 150} {settings.unit}
               </Text>
             </View>
             <View style={styles.prGrid}>
               <View style={[styles.prCell, { backgroundColor: colors.glassResting, borderColor: colors.softEdge }]}>
-                <Text style={[TYPOGRAPHY.labelSm, { color: colors.muted }]}>BENCH EST. 1RM</Text>
-                <Text style={[TYPOGRAPHY.monoLg, { color: colors.accent }]}>
+                <Text style={[TYPOGRAPHY.labelSm, { color: colors.muted }]}>BENCH</Text>
+                <Text style={[TYPOGRAPHY.monoLg, { color: colors.text }]}>
                   {benchPr} {settings.unit}
                 </Text>
+                <Text style={[TYPOGRAPHY.labelSm, { color: colors.accent }]}>+3 {settings.unit}</Text>
               </View>
               <View style={[styles.prCell, { backgroundColor: colors.glassResting, borderColor: colors.softEdge }]}>
-                <Text style={[TYPOGRAPHY.labelSm, { color: colors.muted }]}>WEEKLY GOAL</Text>
+                <Text style={[TYPOGRAPHY.labelSm, { color: colors.muted }]}>SQUAT</Text>
                 <Text style={[TYPOGRAPHY.monoLg, { color: colors.text }]}>
-                  {settings.weeklyGoal} days
+                  125 {settings.unit}
                 </Text>
+                <Text style={[TYPOGRAPHY.labelSm, { color: colors.muted }]}>e1RM</Text>
+              </View>
+              <View style={[styles.prCell, { backgroundColor: colors.glassResting, borderColor: colors.softEdge }]}>
+                <Text style={[TYPOGRAPHY.labelSm, { color: colors.muted }]}>DEADLIFT</Text>
+                <Text style={[TYPOGRAPHY.monoLg, { color: colors.text }]}>
+                  150 {settings.unit}
+                </Text>
+                <Text style={[TYPOGRAPHY.labelSm, { color: colors.accent }]}>+5 {settings.unit}</Text>
               </View>
             </View>
           </GlassCard>
+
+          <View style={styles.prGrid}>
+            <TouchableOpacity style={{ flex: 1 }} onPress={() => router.push('/(tabs)')}>
+              <GlassCard style={{ padding: cardPadding, gap: 4 }}>
+                <Text style={[TYPOGRAPHY.monoLg, { color: colors.text }]}>2 / 3 days</Text>
+                <Text style={[TYPOGRAPHY.bodySm, { color: colors.muted }]}>This week · 4.1 avg</Text>
+              </GlassCard>
+            </TouchableOpacity>
+            <TouchableOpacity style={{ flex: 1 }} onPress={() => router.push('/awards')}>
+              <GlassCard style={{ padding: cardPadding, gap: 4 }}>
+                <Text style={[TYPOGRAPHY.monoLg, { color: colors.text }]}>8 Medals</Text>
+                <Text style={[TYPOGRAPHY.bodySm, { color: colors.muted }]}>2 unlocked this mo</Text>
+              </GlassCard>
+            </TouchableOpacity>
+          </View>
 
           {/* Targets Module */}
           <GlassCard style={{ padding: cardPadding, gap: 12 }}>

@@ -6,6 +6,7 @@ import Svg, { Circle, Path } from 'react-native-svg';
 import { Activity, BookOpen, Calculator, Ruler, User, Zap } from 'lucide-react-native';
 import { RADII, TYPOGRAPHY, useResponsive, useThemeColors } from '../../src/theme';
 import { GlassCanvas, GlassCard, GlassPill } from '../../src/components/glass';
+import { CrewStatusStrip } from '../../src/components/CrewStatusStrip';
 import { Rise } from '../../src/components/Rise';
 import { progressRepo } from '../../src/db/repos';
 import { useAppStore } from '../../src/store/useAppStore';
@@ -96,27 +97,39 @@ export default function ProgressDashboardScreen() {
             </View>
           </Rise>
 
+          {/* Status Strip */}
+          <Rise index={1}>
+            <CrewStatusStrip
+              leftPrimaryText={`${settings.streakDays}d Streak · #3 Crew`}
+              rightLabel={`${settings.xp.toLocaleString()} XP`}
+              onRightPress={() => router.push('/awards')}
+            />
+          </Rise>
+
           {/* C1: Consistency ELO 5-Stage Bar */}
           <Rise index={1}>
             <GlassCard variant="elevated" style={{ padding: cardPadding, gap: 12 }}>
               <View style={styles.rowBetween}>
-                <View style={styles.rowGap8}>
-                  <Zap size={16} color={colors.accent} />
-                  <Text style={[TYPOGRAPHY.titleMd, { color: colors.text }]}>
-                    Consistency ELO
+                <View>
+                  <Text style={[TYPOGRAPHY.labelSm, { color: colors.muted }]}>
+                    CONSISTENCY ELO
+                  </Text>
+                  <Text style={[TYPOGRAPHY.displayLgMobile, TYPOGRAPHY.tabular, { color: colors.text }]}>
+                    {settings.elo.toLocaleString()}
                   </Text>
                 </View>
-                <Text style={[TYPOGRAPHY.monoLg, TYPOGRAPHY.tabular, { color: colors.accent }]}>
-                  {settings.elo.toLocaleString()}
-                </Text>
+                <View style={{ alignItems: 'flex-end' }}>
+                  <Text style={[TYPOGRAPHY.titleLg, { color: colors.text }]}>
+                    {tier.name} <Text style={{ color: colors.muted }}>{subdiv}</Text>
+                  </Text>
+                  <Text style={[TYPOGRAPHY.labelSm, { color: colors.accent }]}>
+                    +{settings.eloDelta} this week
+                  </Text>
+                </View>
               </View>
 
-              <Text style={[TYPOGRAPHY.bodySm, { color: colors.muted }]}>
-                {tier.name} {subdiv} · +{settings.eloDelta} this week · Floor protected on planned breaks
-              </Text>
-
               <View style={styles.tierRow}>
-                {ELO_TIERS.map((t) => {
+                {ELO_TIERS.map((t, i) => {
                   const unlocked = settings.elo >= t.minElo;
                   const current = tier.name === t.name;
                   return (
@@ -138,11 +151,11 @@ export default function ProgressDashboardScreen() {
                           TYPOGRAPHY.labelSm,
                           {
                             fontSize: 10,
-                            color: current ? colors.accent : colors.muted,
+                            color: current ? colors.text : colors.muted,
                           },
                         ]}
                       >
-                        {t.name}
+                        Stage {i + 1}
                       </Text>
                     </View>
                   );

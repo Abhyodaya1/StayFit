@@ -17,9 +17,11 @@ import {
   SkipForward,
   Eye,
   EyeOff,
+  Trophy,
 } from 'lucide-react-native';
 import { COLORS, RADII, TYPOGRAPHY, useResponsive, useThemeColors } from '../src/theme';
 import { GlassButton, GlassCanvas, GlassCard, GlassPill } from '../src/components/glass';
+import { CrewStatusStrip } from '../src/components/CrewStatusStrip';
 import { ExerciseArt } from '../src/components/ExerciseArt';
 import { RestGlow } from '../src/components/RestGlow';
 import { exerciseRepo } from '../src/db/repos';
@@ -63,6 +65,7 @@ export default function LiveSessionScreen() {
     jamPlaying,
     toggleJamPlay,
     nextJam,
+    triggerYoke,
     updateLiveSet,
     addLiveSet,
     swapLiveExercise,
@@ -108,39 +111,59 @@ export default function LiveSessionScreen() {
   };
 
   if (recap) {
+    const prevStreak = Math.max(1, settings.streakDays - 1);
     return (
       <GlassCanvas>
         <SafeAreaView style={{ flex: 1, justifyContent: 'center', padding: pagePadding }}>
           <GlassCard variant="elevated" style={{ padding: 24, gap: 16 }}>
-            <Text style={[TYPOGRAPHY.labelSm, { color: COLORS.champagneGold }]}>
-              SESSION COMPLETE
-            </Text>
-            <Text style={[TYPOGRAPHY.headlineLg, { color: COLORS.softWhite }]}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+              <Text style={[TYPOGRAPHY.labelSm, { color: colors.accent }]}>
+                DAY COMPLETE
+              </Text>
+              <GlassPill label="#3 → #2 Crew" active />
+            </View>
+            <Text style={[TYPOGRAPHY.headlineLg, { color: colors.text }]}>
               {recap.title}
             </Text>
-            <View style={styles.recapGrid}>
+
+            <View style={[styles.recapGrid, { borderColor: colors.softEdge, borderWidth: 1, borderRadius: RADII.lg, padding: 12 }]}>
               <View style={styles.recapStat}>
-                <Text style={[TYPOGRAPHY.monoLg, { color: COLORS.champagneGold }]}>
-                  {recap.setsCompleted}
+                <Text style={[TYPOGRAPHY.monoLg, { color: colors.accent }]}>
+                  {prevStreak}d → {settings.streakDays}d
                 </Text>
-                <Text style={[TYPOGRAPHY.bodySm, { color: COLORS.mutedText }]}>Sets</Text>
+                <Text style={[TYPOGRAPHY.bodySm, { color: colors.muted }]}>Fire Streak</Text>
               </View>
               <View style={styles.recapStat}>
-                <Text style={[TYPOGRAPHY.monoLg, { color: COLORS.softWhite }]}>
-                  {recap.totalVolumeKg.toLocaleString()}
+                <Text style={[TYPOGRAPHY.monoLg, { color: colors.text }]}>
+                  {recap.totalVolumeKg.toLocaleString()} {settings.unit}
                 </Text>
-                <Text style={[TYPOGRAPHY.bodySm, { color: COLORS.mutedText }]}>
-                  Volume ({settings.unit})
+                <Text style={[TYPOGRAPHY.bodySm, { color: colors.muted }]}>
+                  {recap.setsCompleted} Sets
                 </Text>
               </View>
               <View style={styles.recapStat}>
-                <Text style={[TYPOGRAPHY.monoLg, { color: COLORS.softWhite }]}>
-                  {formatClock(recap.durationSec)}
+                <Text style={[TYPOGRAPHY.monoLg, { color: colors.accent }]}>
+                  +250 XP
                 </Text>
-                <Text style={[TYPOGRAPHY.bodySm, { color: COLORS.mutedText }]}>Duration</Text>
+                <Text style={[TYPOGRAPHY.bodySm, { color: colors.muted }]}>Earned</Text>
               </View>
             </View>
-            <GlassButton label="Done" onPress={() => router.replace('/(tabs)')} />
+
+            <GlassCard variant="neutral" style={{ padding: 12, gap: 6 }}>
+              <Text style={[TYPOGRAPHY.bodySm, { color: colors.muted }]}>
+                +180 XP Session · +45 XP Streak · +25 XP Crew Yoke
+              </Text>
+            </GlassCard>
+
+            <GlassButton
+              label="Yoke Crew · Share Streak"
+              variant="secondary"
+              onPress={() => {
+                triggerYoke('Shared Day Complete streak with Crew!', 25);
+                router.replace('/(tabs)');
+              }}
+            />
+            <GlassButton label="Done → Today" onPress={() => router.replace('/(tabs)')} />
           </GlassCard>
         </SafeAreaView>
       </GlassCanvas>
@@ -404,25 +427,24 @@ export default function LiveSessionScreen() {
         >
           {/* Top Bar */}
           <View style={styles.topBar}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+              <GlassPill
+                label={formatClock(elapsedSec)}
+                icon={<View style={[styles.liveDot, { backgroundColor: colors.accent }]} />}
+                textStyle={TYPOGRAPHY.monoSm}
+              />
+              <Text style={[TYPOGRAPHY.bodySm, { color: colors.muted }]}>
+                {activePlace?.name || 'Local Gym'}
+              </Text>
+            </View>
             <GlassPill
-              label={formatClock(elapsedSec)}
-              icon={<View style={[styles.liveDot, { backgroundColor: colors.accent }]} />}
-              textStyle={TYPOGRAPHY.monoSm}
+              label="PR Day"
+              icon={<Trophy size={13} color={colors.accent} />}
+              onPress={() => router.push('/pr-day')}
             />
-            <GlassPill
-              label="Grind"
-              icon={<EyeOff size={13} color={colors.accent} />}
-              onPress={() => setGrindZone(true)}
-            />
-            <GlassPill
-              label="Discard"
-              onPress={() => {
-                discardLiveSession();
-                router.back();
-              }}
-            />
-            <GlassPill label="Finish" active onPress={handleFinish} />
           </View>
+
+          <CrewStatusStrip rightLabel="Maya yoked you" />
 
           {/* 1-Line Crew Jams Strip */}
           <GlassCard
@@ -552,6 +574,33 @@ export default function LiveSessionScreen() {
                   ]}
                 />
               ))}
+            </View>
+
+            <View style={styles.rowBetween}>
+              <View style={{ flexDirection: 'row', gap: 6 }}>
+                {[60, 90, 120].map((sec) => (
+                  <GlassPill
+                    key={sec}
+                    label={sec === 120 ? '2m' : `${sec}s`}
+                    active={restSec === sec}
+                    onPress={() => setRestSec(sec)}
+                  />
+                ))}
+              </View>
+              <View style={{ flexDirection: 'row', gap: 6 }}>
+                <GlassPill
+                  label={restRunning ? 'Pause' : 'Start'}
+                  active
+                  onPress={() => setRestRunning((r) => !r)}
+                />
+                <GlassPill
+                  label="Skip"
+                  onPress={() => {
+                    setRestRunning(false);
+                    setRestSec(current.restSec);
+                  }}
+                />
+              </View>
             </View>
 
             <TouchableOpacity onPress={() => setFlashOn((v) => !v)} style={styles.flashRow}>
@@ -702,9 +751,45 @@ export default function LiveSessionScreen() {
             ))}
 
             <TouchableOpacity onPress={() => addLiveSet(exIdx)} style={styles.addSetBtn}>
-              <Plus size={14} color={COLORS.champagneGold} />
-              <Text style={[TYPOGRAPHY.labelMd, { color: COLORS.champagneGold }]}>Add Set</Text>
+              <Plus size={14} color={colors.accent} />
+              <Text style={[TYPOGRAPHY.labelMd, { color: colors.accent }]}>Add Set</Text>
             </TouchableOpacity>
+
+            <GlassButton
+              label={
+                exIdx < liveSession.exercises.length - 1
+                  ? 'Complete Exercise → Next'
+                  : 'Complete Exercise → Finish'
+              }
+              onPress={() =>
+                exIdx < liveSession.exercises.length - 1 ? setLiveIndex(exIdx + 1) : handleFinish()
+              }
+            />
+
+            {/* Floating Session Dock */}
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 8,
+                paddingTop: 8,
+              }}
+            >
+              <GlassPill
+                label="Discard"
+                onPress={() => {
+                  discardLiveSession();
+                  router.back();
+                }}
+              />
+              <GlassPill
+                label="Grind Zone"
+                icon={<Zap size={13} color={colors.accent} />}
+                onPress={() => setGrindZone(true)}
+              />
+              <GlassPill label="Finish" active onPress={handleFinish} />
+            </View>
 
             {liveSession.exercises.length > 1 && (
               <View style={styles.navFooter}>

@@ -21,6 +21,7 @@ import {
 } from 'lucide-react-native';
 import { RADII, TYPOGRAPHY, useResponsive, useThemeColors } from '../../src/theme';
 import { GlassCanvas, GlassCard, GlassPill } from '../../src/components/glass';
+import { CrewStatusStrip } from '../../src/components/CrewStatusStrip';
 import { Rise } from '../../src/components/Rise';
 import { useAppStore } from '../../src/store/useAppStore';
 import { PulseAudience, PulseReaction } from '../../src/types/models';
@@ -98,57 +99,52 @@ export default function PulseScreen() {
           {/* Header */}
           <Rise index={0}>
             <View style={styles.header}>
-              <View>
-                <Text style={[TYPOGRAPHY.labelSm, { color: colors.muted }]}>
-                  GYM-ONLY · ZERO CLUTTER
-                </Text>
-                <Text style={[TYPOGRAPHY.headlineLg, { color: colors.text }]}>Pulse</Text>
-              </View>
+              <GlassCard style={{ padding: 4, flex: 1, maxWidth: 185 }}>
+                <View style={styles.rowGap6}>
+                  {(
+                    [
+                      { id: 'feed', label: 'Feed' },
+                      { id: 'reels', label: 'Reels' },
+                    ] as const
+                  ).map((mode) => {
+                    const active = viewMode === mode.id;
+                    return (
+                      <TouchableOpacity
+                        key={mode.id}
+                        onPress={() => setViewMode(mode.id)}
+                        activeOpacity={0.85}
+                        style={[
+                          styles.switchTab,
+                          { backgroundColor: active ? colors.glassElevated : 'transparent' },
+                        ]}
+                      >
+                        <Text
+                          style={[
+                            TYPOGRAPHY.labelMd,
+                            { color: active ? colors.text : colors.muted },
+                          ]}
+                        >
+                          {mode.label}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+              </GlassCard>
+
               <TouchableOpacity
                 onPress={() => router.push('/pulse/compose')}
                 activeOpacity={0.85}
-                style={[styles.composeBtn, { backgroundColor: colors.accent }]}
+                style={[styles.composeCircle, { backgroundColor: colors.accent }]}
               >
-                <Plus size={18} color={colors.onAccent} />
-                <Text style={[TYPOGRAPHY.labelMd, { color: colors.onAccent }]}>Post</Text>
+                <Plus size={20} color={colors.onAccent} />
               </TouchableOpacity>
             </View>
           </Rise>
 
-          {/* Feed / Reels Toggle */}
+          {/* Status Strip */}
           <Rise index={1}>
-            <GlassCard style={{ padding: 6 }}>
-              <View style={styles.rowGap6}>
-                {(
-                  [
-                    { id: 'feed', label: 'Feed' },
-                    { id: 'reels', label: 'Reels' },
-                  ] as const
-                ).map((mode) => {
-                  const active = viewMode === mode.id;
-                  return (
-                    <TouchableOpacity
-                      key={mode.id}
-                      onPress={() => setViewMode(mode.id)}
-                      activeOpacity={0.85}
-                      style={[
-                        styles.switchTab,
-                        { backgroundColor: active ? colors.accent : 'transparent' },
-                      ]}
-                    >
-                      <Text
-                        style={[
-                          TYPOGRAPHY.labelMd,
-                          { color: active ? colors.onAccent : colors.muted },
-                        ]}
-                      >
-                        {mode.label}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-            </GlassCard>
+            <CrewStatusStrip rightLabel="Yoke Crew" />
           </Rise>
 
           {/* Audience Filter */}
@@ -414,13 +410,12 @@ const styles = StyleSheet.create({
   rowGap8: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   rowGap10: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  composeBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 14,
-    height: 38,
+  composeCircle: {
+    width: 40,
+    height: 40,
     borderRadius: RADII.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   switchTab: {
     flex: 1,

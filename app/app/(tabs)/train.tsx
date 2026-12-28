@@ -1,23 +1,50 @@
 import React, { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import {
+  Modal,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Camera, ChevronRight, MapPin, Play, Search, Star } from 'lucide-react-native';
+import {
+  Camera,
+  ChevronRight,
+  MapPin,
+  Play,
+  Plus,
+  Search,
+  Star,
+  X,
+} from 'lucide-react-native';
 import { RADII, TYPOGRAPHY, useResponsive, useThemeColors } from '../../src/theme';
 import { GlassButton, GlassCanvas, GlassCard, GlassPill } from '../../src/components/glass';
 import { BodyMap, MuscleGroup } from '../../src/components/BodyMap';
+import { CrewStatusStrip } from '../../src/components/CrewStatusStrip';
 import { Rise } from '../../src/components/Rise';
 import { exerciseRepo } from '../../src/db/repos';
 import { useAppStore } from '../../src/store/useAppStore';
 import { Exercise, GoalMode } from '../../src/types/models';
 
 const LIB_MUSCLES = ['All', 'chest', 'back', 'quads', 'shoulders', 'biceps', 'triceps', 'core'];
-const GOAL_MODES: { id: GoalMode; label: string; hint: string }[] = [
-  { id: 'cut', label: 'Cut', hint: 'Higher density · 60s rest · keep strength' },
-  { id: 'bulk', label: 'Bulk', hint: 'Progressive overload · 90–120s rest' },
-  { id: 'maintain', label: 'Maintain', hint: 'Balanced weekly volume · steady pace' },
-  { id: 'protect', label: 'Protect', hint: 'Joint-friendly load · zero ELO penalty' },
+const PLAN_MODES: { id: string; label: string; meta: string; goal: GoalMode }[] = [
+  { id: 'grind', label: 'Grind', meta: '12–15 REPS · 60S REST', goal: 'cut' },
+  { id: 'cut', label: 'Cut', meta: '10–12 REPS · 60S REST', goal: 'cut' },
+  { id: 'build', label: 'Build', meta: '8–12 REPS · 90S REST', goal: 'bulk' },
+  { id: 'usual', label: 'Usual', meta: '6–10 REPS · 120S REST', goal: 'maintain' },
 ];
+
+const EXISTING_SPLITS = [
+  { id: 'ppl2', name: 'PPL × 2', days: ['Push', 'Pull', 'Legs', 'Push', 'Pull', 'Legs', 'Rest'] },
+  { id: 'pplc', name: 'PPL + Core', days: ['Push', 'Pull', 'Legs', 'Core', 'Upper', 'Lower', 'Rest'] },
+  { id: 'bro', name: 'Body Part', days: ['Chest', 'Back', 'Shoulders', 'Legs', 'Arms', 'Core', 'Rest'] },
+];
+
+const DAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const FOCUS_OPTIONS = ['Push', 'Pull', 'Legs', 'Chest', 'Back', 'Shoulders', 'Arms', 'Core', 'Rest'];
 
 export default function TrainScreen() {
   const router = useRouter();
@@ -26,13 +53,14 @@ export default function TrainScreen() {
   const {
     activePlace,
     routines,
-    settings,
     scannedGear,
     updateSetting,
     startLiveSession,
   } = useAppStore();
 
   const [section, setSection] = useState<'bodymap' | 'library' | 'routines'>('bodymap');
+  const [planModeId, setPlanModeId] = useState('build');
+  const [plannerTab, setPlannerTab] = useState<'today' | 'existing' | 'new'>('today');
 
   // Body Map state
   const [selectedMuscles, setSelectedMuscles] = useState<MuscleGroup[]>(['chest', 'triceps']);
@@ -40,10 +68,25 @@ export default function TrainScreen() {
   const [duration, setDuration] = useState<'15m' | '30m' | '45m'>('30m');
   const [suggested, setSuggested] = useState<Exercise[]>([]);
 
+  // Existing Plan state
+  const [splitIdx, setSplitIdx] = useState(0);
+  const [customDays, setCustomDays] = useState<string[]>(EXISTING_SPLITS[0].days);
+  const [activeDayIdx, setActiveDayIdx] = useState(0);
+
+  // New Plan state
+  const [newPlanHorizon, setNewPlanHorizon] = useState<'1 Day' | 'Weekly' | 'Monthly'>('Weekly');
+
+  // Add Exercise Picker Modal
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [pickerQuery, setPickerQuery] = useState('');
+  const [pickerResults, setPickerResults] = useState<Exercise[]>([]);
+
   // Library state
   const [query, setQuery] = useState('');
   const [libMuscle, setLibMuscle] = useState('All');
   const [libExercises, setLibExercises] = useState<Exercise[]>([]);
+
+  const activePlanMode = PLAN_MODES.find((p) => p.id === planModeId) || PLAN_MODES[2];
 
   const toggleMuscle = (m: MuscleGroup) => {
     setSelectedMuscles((prev) =>
@@ -71,15 +114,18 @@ export default function TrainScreen() {
     })();
   }, [selectedMuscles, activePlace?.equipment, scannedGear, limit]);
 
+  useEffect(() => {
+    if (!pickerOpen) return;
+    exerciseRepo.search(pickerQuery, 'All').then((res) => setPickerResults(res.slice(0, 25)));
+  }, [pickerOpen, pickerQuery]);
+
   const loadLibrary = async () => {
     const res = await exerciseRepo.search(query, libMuscle);
     setLibExercises(res.slice(0, 50));
   };
 
   useEffect(() => {
-    if (section === 'library') {
-      loadLibrary();
-    }
+    if (section === 'library') loadLibrary();
   }, [section, query, libMuscle]);
 
   const handleToggleFav = async (id: string) => {
@@ -98,6 +144,11 @@ export default function TrainScreen() {
     .map((m) => m.charAt(0).toUpperCase() + m.slice(1))
     .join(' & ');
 
+  const equipCount =
+    scannedGear && scannedGear.length > 0
+      ? scannedGear.length
+      : activePlace?.equipment.length || 6;
+
   return (
     <GlassCanvas>
       <SafeAreaView style={{ flex: 1 }} edges={['top']}>
@@ -110,37 +161,15 @@ export default function TrainScreen() {
           }}
           showsVerticalScrollIndicator={false}
         >
+          {/* Top Segmented Header */}
           <Rise index={0}>
             <View style={styles.header}>
-              <View>
-                <Text style={[TYPOGRAPHY.labelSm, { color: colors.muted }]}>TRAIN</Text>
-                <Text style={[TYPOGRAPHY.headlineLg, { color: colors.text }]}>
-                  {section === 'bodymap'
-                    ? 'Build Session'
-                    : section === 'library'
-                    ? 'Exercise Library'
-                    : 'Routines & Goal'}
-                </Text>
-              </View>
-              <View style={styles.rowGap8}>
-                <GlassPill
-                  label="Scan"
-                  icon={<Camera size={13} color={colors.accent} />}
-                  onPress={() => router.push('/scan')}
-                />
-                <GlassPill
-                  label={activePlace?.name || 'Places'}
-                  icon={<MapPin size={13} color={colors.accent} />}
-                  onPress={() => router.push('/places')}
-                />
-              </View>
-            </View>
-          </Rise>
-
-          {/* Top Section Switcher */}
-          <Rise index={1}>
-            <GlassCard style={{ padding: 6 }}>
-              <View style={styles.rowGap6}>
+              <View
+                style={[
+                  styles.topSegment,
+                  { backgroundColor: colors.glassResting, borderColor: colors.softEdge },
+                ]}
+              >
                 {(
                   [
                     { id: 'bodymap', label: 'Body Map' },
@@ -155,14 +184,14 @@ export default function TrainScreen() {
                       onPress={() => setSection(tab.id)}
                       activeOpacity={0.85}
                       style={[
-                        styles.switchTab,
-                        { backgroundColor: active ? colors.accent : 'transparent' },
+                        styles.topSegBtn,
+                        { backgroundColor: active ? colors.glassElevated : 'transparent' },
                       ]}
                     >
                       <Text
                         style={[
-                          TYPOGRAPHY.labelMd,
-                          { color: active ? colors.onAccent : colors.muted },
+                          TYPOGRAPHY.labelSm,
+                          { color: active ? colors.text : colors.muted },
                         ]}
                       >
                         {tab.label}
@@ -171,87 +200,298 @@ export default function TrainScreen() {
                   );
                 })}
               </View>
-            </GlassCard>
+
+              <View style={styles.rowGap8}>
+                <TouchableOpacity
+                  onPress={() => router.push('/scan')}
+                  style={[
+                    styles.iconCircle,
+                    { backgroundColor: colors.glassElevated, borderColor: colors.softEdge },
+                  ]}
+                >
+                  <Camera size={16} color={colors.text} />
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() => router.push('/places')}
+                  style={[
+                    styles.iconCircle,
+                    { backgroundColor: colors.glassElevated, borderColor: colors.softEdge },
+                  ]}
+                >
+                  <MapPin size={16} color={colors.accent} />
+                </TouchableOpacity>
+              </View>
+            </View>
+          </Rise>
+
+          {/* Status Strip */}
+          <Rise index={1}>
+            <CrewStatusStrip rightLabel="+180 XP today" />
           </Rise>
 
           {section === 'bodymap' && (
             <>
-              {scannedGear && scannedGear.length > 0 && (
-                <GlassCard style={{ padding: 12 }}>
-                  <Text style={[TYPOGRAPHY.bodySm, { color: colors.accent }]}>
-                    Gear Unlocked filter active: {scannedGear.join(', ')}
-                  </Text>
-                </GlassCard>
-              )}
-
+              {/* PLAN MODE Card */}
               <Rise index={2}>
-                <GlassCard style={{ padding: cardPadding, gap: 12 }}>
+                <GlassCard style={{ padding: 14, gap: 10 }}>
                   <View style={styles.rowBetween}>
-                    <View>
-                      <Text style={[TYPOGRAPHY.titleMd, { color: colors.text }]}>
-                        Target muscles
-                      </Text>
-                      <Text style={[TYPOGRAPHY.labelMd, { color: colors.accent }]}>
-                        {titleLabel}
-                      </Text>
-                    </View>
-                    <View style={styles.rowGap6}>
-                      {(['both', 'front', 'back'] as const).map((v) => (
-                        <GlassPill
-                          key={v}
-                          label={v.toUpperCase()}
-                          active={viewFilter === v}
-                          onPress={() => setViewFilter(v)}
-                        />
-                      ))}
-                    </View>
+                    <Text style={[TYPOGRAPHY.labelSm, { color: colors.muted }]}>PLAN MODE</Text>
+                    <Text style={[TYPOGRAPHY.labelSm, { color: colors.accent }]}>
+                      {activePlanMode.meta}
+                    </Text>
                   </View>
-
-                  <BodyMap
-                    selected={selectedMuscles}
-                    onToggleMuscle={toggleMuscle}
-                    viewFilter={viewFilter}
-                    interactive
-                    height={275}
-                  />
-
-                  <View style={styles.chipRow}>
-                    {(
-                      ['chest', 'back', 'legs', 'shoulders', 'biceps', 'triceps', 'core'] as MuscleGroup[]
-                    ).map((m) => (
-                      <GlassPill
-                        key={m}
-                        label={m.charAt(0).toUpperCase() + m.slice(1)}
-                        active={selectedMuscles.includes(m)}
-                        onPress={() => toggleMuscle(m)}
-                      />
-                    ))}
-                  </View>
-
-                  <View style={styles.chipRow}>
-                    {(['15m', '30m', '45m'] as const).map((d) => (
-                      <GlassPill
-                        key={d}
-                        label={d}
-                        active={duration === d}
-                        onPress={() => setDuration(d)}
-                      />
-                    ))}
+                  <View style={styles.rowGap6}>
+                    {PLAN_MODES.map((pm) => {
+                      const active = planModeId === pm.id;
+                      return (
+                        <TouchableOpacity
+                          key={pm.id}
+                          onPress={() => {
+                            setPlanModeId(pm.id);
+                            updateSetting('goalMode', pm.goal);
+                          }}
+                          style={[
+                            styles.modeBtn,
+                            {
+                              backgroundColor: active ? colors.glassElevated : colors.glassResting,
+                              borderColor: active ? colors.softEdge : 'transparent',
+                            },
+                          ]}
+                        >
+                          <Text
+                            style={[
+                              TYPOGRAPHY.labelMd,
+                              { color: active ? colors.text : colors.muted },
+                            ]}
+                          >
+                            {pm.label}
+                          </Text>
+                        </TouchableOpacity>
+                      );
+                    })}
                   </View>
                 </GlassCard>
               </Rise>
 
+              {/* Today | Existing Plan | New Plan Switcher */}
               <Rise index={3}>
-                <GlassCard variant="elevated" style={{ padding: cardPadding, gap: 12 }}>
-                  <Text style={[TYPOGRAPHY.titleMd, { color: colors.text }]}>
-                    Suggested Moves ({suggested.length})
+                <GlassCard style={{ padding: 5 }}>
+                  <View style={styles.rowGap6}>
+                    {(
+                      [
+                        { id: 'today', label: 'Today' },
+                        { id: 'existing', label: 'Existing Plan' },
+                        { id: 'new', label: 'New Plan' },
+                      ] as const
+                    ).map((t) => {
+                      const active = plannerTab === t.id;
+                      return (
+                        <TouchableOpacity
+                          key={t.id}
+                          onPress={() => setPlannerTab(t.id)}
+                          style={[
+                            styles.switchTab,
+                            { backgroundColor: active ? colors.glassElevated : 'transparent' },
+                          ]}
+                        >
+                          <Text
+                            style={[
+                              TYPOGRAPHY.labelSm,
+                              { color: active ? colors.text : colors.muted },
+                            ]}
+                          >
+                            {t.label}
+                          </Text>
+                        </TouchableOpacity>
+                      );
+                    })}
+                  </View>
+                </GlassCard>
+              </Rise>
+
+              {plannerTab === 'today' && (
+                <>
+                  <Rise index={4}>
+                    <GlassCard style={{ padding: cardPadding, gap: 12 }}>
+                      <View style={styles.rowBetween}>
+                        <Text style={[TYPOGRAPHY.headlineMd, { color: colors.text, flex: 1 }]}>
+                          Target{' '}
+                          <Text style={{ color: colors.muted, fontWeight: '500' }}>
+                            {titleLabel}
+                          </Text>
+                        </Text>
+                        <View style={styles.rowGap6}>
+                          {(['front', 'back', 'both'] as const).map((v) => (
+                            <GlassPill
+                              key={v}
+                              label={v === 'both' ? 'Both' : v.charAt(0).toUpperCase() + v.slice(1)}
+                              active={viewFilter === v}
+                              onPress={() => setViewFilter(v)}
+                            />
+                          ))}
+                        </View>
+                      </View>
+
+                      <BodyMap
+                        selected={selectedMuscles}
+                        onToggleMuscle={toggleMuscle}
+                        viewFilter={viewFilter}
+                        interactive
+                        height={265}
+                      />
+
+                      <View style={styles.chipRow}>
+                        {(
+                          [
+                            'chest',
+                            'back',
+                            'legs',
+                            'shoulders',
+                            'biceps',
+                            'triceps',
+                            'core',
+                          ] as MuscleGroup[]
+                        ).map((m) => (
+                          <GlassPill
+                            key={m}
+                            label={m.charAt(0).toUpperCase() + m.slice(1)}
+                            active={selectedMuscles.includes(m)}
+                            onPress={() => toggleMuscle(m)}
+                          />
+                        ))}
+                      </View>
+
+                      <View style={styles.rowBetween}>
+                        <View style={styles.rowGap6}>
+                          {(['15m', '30m', '45m'] as const).map((d) => (
+                            <GlassPill
+                              key={d}
+                              label={d}
+                              active={duration === d}
+                              onPress={() => setDuration(d)}
+                            />
+                          ))}
+                        </View>
+                        <Text style={[TYPOGRAPHY.labelSm, { color: colors.muted }]}>
+                          {equipCount} gear active
+                        </Text>
+                      </View>
+                    </GlassCard>
+                  </Rise>
+                </>
+              )}
+
+              {plannerTab === 'existing' && (
+                <GlassCard style={{ padding: cardPadding, gap: 12 }}>
+                  <Text style={[TYPOGRAPHY.titleMd, { color: colors.text }]}>Weekly Split</Text>
+                  <View style={styles.chipRow}>
+                    {EXISTING_SPLITS.map((sp, i) => (
+                      <GlassPill
+                        key={sp.id}
+                        label={sp.name}
+                        active={splitIdx === i}
+                        onPress={() => {
+                          setSplitIdx(i);
+                          setCustomDays([...sp.days]);
+                        }}
+                      />
+                    ))}
+                  </View>
+
+                  <View style={styles.dayStrip}>
+                    {DAY_LABELS.map((dl, idx) => {
+                      const active = activeDayIdx === idx;
+                      return (
+                        <TouchableOpacity
+                          key={dl}
+                          onPress={() => setActiveDayIdx(idx)}
+                          style={[
+                            styles.dayPill,
+                            {
+                              backgroundColor: active ? colors.accent : colors.glassResting,
+                              borderColor: active ? colors.accent : colors.softEdge,
+                            },
+                          ]}
+                        >
+                          <Text
+                            style={[
+                              TYPOGRAPHY.labelSm,
+                              { color: active ? colors.onAccent : colors.text },
+                            ]}
+                          >
+                            {dl}
+                          </Text>
+                          <Text
+                            style={[
+                              TYPOGRAPHY.labelSm,
+                              { fontSize: 10, color: active ? colors.onAccent : colors.muted },
+                            ]}
+                            numberOfLines={1}
+                          >
+                            {customDays[idx]}
+                          </Text>
+                        </TouchableOpacity>
+                      );
+                    })}
+                  </View>
+
+                  <Text style={[TYPOGRAPHY.labelSm, { color: colors.muted }]}>
+                    SWAP {DAY_LABELS[activeDayIdx].toUpperCase()} FOCUS
                   </Text>
-                  <View style={{ gap: 10 }}>
+                  <View style={styles.chipRow}>
+                    {FOCUS_OPTIONS.map((fo) => (
+                      <GlassPill
+                        key={fo}
+                        label={fo}
+                        active={customDays[activeDayIdx] === fo}
+                        onPress={() => {
+                          const next = [...customDays];
+                          next[activeDayIdx] = fo;
+                          setCustomDays(next);
+                        }}
+                      />
+                    ))}
+                  </View>
+                </GlassCard>
+              )}
+
+              {plannerTab === 'new' && (
+                <GlassCard style={{ padding: cardPadding, gap: 12 }}>
+                  <Text style={[TYPOGRAPHY.titleMd, { color: colors.text }]}>
+                    Create Custom Plan
+                  </Text>
+                  <View style={styles.chipRow}>
+                    {(['1 Day', 'Weekly', 'Monthly'] as const).map((h) => (
+                      <GlassPill
+                        key={h}
+                        label={h}
+                        active={newPlanHorizon === h}
+                        onPress={() => setNewPlanHorizon(h)}
+                      />
+                    ))}
+                  </View>
+                  <Text style={[TYPOGRAPHY.bodySm, { color: colors.muted }]}>
+                    Selected muscles: {titleLabel} · {newPlanHorizon} cadence
+                  </Text>
+                </GlassCard>
+              )}
+
+              {/* Today's Moves Card */}
+              <Rise index={5}>
+                <GlassCard variant="elevated" style={{ padding: cardPadding, gap: 12 }}>
+                  <View style={styles.rowBetween}>
+                    <Text style={[TYPOGRAPHY.titleLg, { color: colors.text }]}>
+                      Today&apos;s Moves
+                    </Text>
+                    <Text style={[TYPOGRAPHY.labelMd, { color: colors.accent }]}>
+                      {suggested.length} moves
+                    </Text>
+                  </View>
+
+                  <View style={{ gap: 8 }}>
                     {suggested.map((ex) => (
-                      <TouchableOpacity
+                      <View
                         key={ex.id}
-                        onPress={() => router.push(`/exercise/${ex.id}`)}
-                        activeOpacity={0.85}
                         style={[
                           styles.moveRow,
                           {
@@ -260,29 +500,46 @@ export default function TrainScreen() {
                           },
                         ]}
                       >
-                        <View style={{ flex: 1 }}>
+                        <TouchableOpacity
+                          onPress={() => router.push(`/exercise/${ex.id}`)}
+                          style={{ flex: 1 }}
+                        >
                           <Text style={[TYPOGRAPHY.titleMd, { color: colors.text }]}>
                             {ex.name}
                           </Text>
                           <Text style={[TYPOGRAPHY.bodySm, { color: colors.muted }]}>
-                            {ex.primary} · {ex.equipment}
+                            {ex.equipment} · {ex.primary}
                           </Text>
-                        </View>
-                        <ChevronRight size={18} color={colors.muted} />
-                      </TouchableOpacity>
+                        </TouchableOpacity>
+                        <TouchableOpacity
+                          onPress={() =>
+                            setSuggested((prev) => prev.filter((item) => item.id !== ex.id))
+                          }
+                          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                        >
+                          <X size={16} color={colors.muted} />
+                        </TouchableOpacity>
+                      </View>
                     ))}
                   </View>
 
                   <GlassButton
-                    label={`Start ${titleLabel} (${duration})`}
-                    onPress={() => {
-                      if (suggested.length === 0) return;
-                      startLiveSession(`${titleLabel} (${duration})`, suggested);
-                      router.push('/session');
-                    }}
+                    label="+ Add Exercise"
+                    variant="secondary"
+                    onPress={() => setPickerOpen(true)}
                   />
                 </GlassCard>
               </Rise>
+
+              <GlassButton
+                label={`Start Workout · ${activePlanMode.label} (${suggested.length} moves)`}
+                icon={<Play size={15} color={colors.onAccent} fill={colors.onAccent} />}
+                onPress={() => {
+                  if (suggested.length === 0) return;
+                  startLiveSession(`${titleLabel} · ${activePlanMode.label}`, suggested);
+                  router.push('/session');
+                }}
+              />
             </>
           )}
 
@@ -330,7 +587,7 @@ export default function TrainScreen() {
                           {ex.primary} · {ex.equipment} · {ex.difficulty}
                         </Text>
                       </View>
-                      <View style={styles.rowGap10}>
+                      <View style={styles.rowGap8}>
                         <TouchableOpacity
                           onPress={() => handleToggleFav(ex.id)}
                           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
@@ -352,23 +609,6 @@ export default function TrainScreen() {
 
           {section === 'routines' && (
             <>
-              <GlassCard style={{ padding: cardPadding, gap: 10 }}>
-                <Text style={[TYPOGRAPHY.titleMd, { color: colors.text }]}>Goal Mode</Text>
-                <View style={styles.chipRow}>
-                  {GOAL_MODES.map((g) => (
-                    <GlassPill
-                      key={g.id}
-                      label={g.label}
-                      active={settings.goalMode === g.id}
-                      onPress={() => updateSetting('goalMode', g.id)}
-                    />
-                  ))}
-                </View>
-                <Text style={[TYPOGRAPHY.bodySm, { color: colors.muted }]}>
-                  {GOAL_MODES.find((g) => g.id === settings.goalMode)?.hint}
-                </Text>
-              </GlassCard>
-
               {routines.map((rt) => (
                 <GlassCard key={rt.id} variant="elevated" style={{ padding: cardPadding, gap: 10 }}>
                   <View style={styles.rowBetween}>
@@ -396,25 +636,125 @@ export default function TrainScreen() {
             </>
           )}
         </ScrollView>
+
+        {/* Add Exercise Picker Modal */}
+        <Modal visible={pickerOpen} transparent animationType="slide">
+          <View style={styles.modalBackdrop}>
+            <GlassCard
+              variant="elevated"
+              style={[styles.modalSheet, { backgroundColor: '#0D0E11', borderColor: colors.softEdge }]}
+            >
+              <View style={styles.rowBetween}>
+                <Text style={[TYPOGRAPHY.headlineMd, { color: colors.text }]}>Add Exercise</Text>
+                <TouchableOpacity onPress={() => setPickerOpen(false)}>
+                  <X size={20} color={colors.text} />
+                </TouchableOpacity>
+              </View>
+
+              <TextInput
+                value={pickerQuery}
+                onChangeText={setPickerQuery}
+                placeholder="Search exercise..."
+                placeholderTextColor={colors.muted}
+                style={[
+                  TYPOGRAPHY.bodyMd,
+                  {
+                    color: colors.text,
+                    backgroundColor: colors.glassResting,
+                    borderRadius: RADII.md,
+                    paddingHorizontal: 12,
+                    height: 40,
+                  },
+                ]}
+              />
+
+              <ScrollView style={{ maxHeight: 320 }} contentContainerStyle={{ gap: 8 }}>
+                {pickerResults.map((ex) => (
+                  <TouchableOpacity
+                    key={ex.id}
+                    onPress={() => {
+                      setSuggested((prev) =>
+                        prev.some((x) => x.id === ex.id) ? prev : [...prev, ex]
+                      );
+                      setPickerOpen(false);
+                    }}
+                    style={[
+                      styles.moveRow,
+                      { backgroundColor: colors.glassResting, borderColor: colors.softEdge },
+                    ]}
+                  >
+                    <View style={{ flex: 1 }}>
+                      <Text style={[TYPOGRAPHY.titleMd, { color: colors.text }]}>{ex.name}</Text>
+                      <Text style={[TYPOGRAPHY.bodySm, { color: colors.muted }]}>
+                        {ex.primary} · {ex.equipment}
+                      </Text>
+                    </View>
+                    <Plus size={16} color={colors.accent} />
+                  </TouchableOpacity>
+                ))}
+              </ScrollView>
+            </GlassCard>
+          </View>
+        </Modal>
       </SafeAreaView>
     </GlassCanvas>
   );
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   rowGap6: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   rowGap8: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  rowGap10: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  topSegment: {
+    flex: 1,
+    flexDirection: 'row',
+    borderRadius: RADII.pill,
+    borderWidth: 1,
+    padding: 3,
+    gap: 2,
+  },
+  topSegBtn: {
+    flex: 1,
+    height: 32,
+    borderRadius: RADII.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  iconCircle: {
+    width: 38,
+    height: 38,
+    borderRadius: RADII.pill,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  modeBtn: {
+    flex: 1,
+    height: 36,
+    borderRadius: RADII.pill,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   switchTab: {
     flex: 1,
-    height: 38,
+    height: 34,
     borderRadius: RADII.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  dayStrip: { flexDirection: 'row', gap: 4 },
+  dayPill: {
+    flex: 1,
+    paddingVertical: 8,
+    paddingHorizontal: 2,
+    borderRadius: RADII.md,
+    borderWidth: 1,
+    alignItems: 'center',
+    gap: 2,
+  },
   moveRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -422,5 +762,17 @@ const styles = StyleSheet.create({
     padding: 12,
     borderRadius: RADII.md,
     borderWidth: 1,
+    gap: 8,
+  },
+  modalBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.75)',
+    justifyContent: 'flex-end',
+    padding: 16,
+  },
+  modalSheet: {
+    padding: 18,
+    gap: 12,
+    borderRadius: RADII.xl,
   },
 });

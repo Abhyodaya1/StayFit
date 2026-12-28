@@ -75,6 +75,7 @@ interface AppState {
   jamPlaying: boolean;
   scannedGear: string[];
   liveSession: LiveSessionState | null;
+  yokeToast: { message: string; xp: number } | null;
 
   initApp: () => Promise<void>;
   refreshData: () => Promise<void>;
@@ -89,6 +90,9 @@ interface AppState {
 
   cheerMember: (id: string) => Promise<void>;
   cheerAllCrew: () => Promise<void>;
+  triggerYoke: (label: string, xpGain?: number) => Promise<void>;
+  clearYokeToast: () => void;
+  awardXp: (xpGain: number) => Promise<void>;
 
   toggleJamPlay: () => void;
   nextJam: () => void;
@@ -156,6 +160,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   jamPlaying: true,
   scannedGear: [],
   liveSession: null,
+  yokeToast: null,
 
   initApp: async () => {
     await ensureSeeded(false);
@@ -246,8 +251,15 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   cheerMember: async (id) => {
     await crewRepo.cheerMember(id);
-    const nextXp = get().settings.xp + 10;
+    const member = get().crew.find((m) => m.id === id);
+    const nextXp = get().settings.xp + 15;
     await settingsRepo.set('xp', nextXp);
+    set({
+      yokeToast: {
+        message: `Yoked ${member?.name || 'Crew'} back!`,
+        xp: 15,
+      },
+    });
     await get().refreshData();
   },
 
@@ -255,7 +267,30 @@ export const useAppStore = create<AppState>((set, get) => ({
     await crewRepo.cheerAll();
     const nextXp = get().settings.xp + 25;
     await settingsRepo.set('xp', nextXp);
+    set({
+      yokeToast: {
+        message: 'Yoked entire Crew!',
+        xp: 25,
+      },
+    });
     await get().refreshData();
+  },
+
+  triggerYoke: async (label, xpGain = 15) => {
+    const nextXp = get().settings.xp + xpGain;
+    await settingsRepo.set('xp', nextXp);
+    set({
+      settings: { ...get().settings, xp: nextXp },
+      yokeToast: { message: label, xp: xpGain },
+    });
+  },
+
+  clearYokeToast: () => set({ yokeToast: null }),
+
+  awardXp: async (xpGain) => {
+    const nextXp = get().settings.xp + xpGain;
+    await settingsRepo.set('xp', nextXp);
+    set({ settings: { ...get().settings, xp: nextXp } });
   },
 
   toggleJamPlay: () => set((s) => ({ jamPlaying: !s.jamPlaying })),
