@@ -41,7 +41,8 @@ export const THEME_PRESETS = {
 /**
  * Returns #000000 or #FFFFFF for high-contrast CTA text over any custom accent color.
  */
-export function getContrastText(hex: string): string {
+export function getContrastText(hex?: string | null): string {
+  if (!hex || typeof hex !== 'string') return '#000000';
   const clean = hex.replace('#', '');
   if (clean.length !== 6) return '#000000';
   const r = parseInt(clean.slice(0, 2), 16);

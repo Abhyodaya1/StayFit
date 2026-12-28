@@ -88,7 +88,7 @@ export default function PersonalizeStudioScreen() {
     router.back();
   };
 
-  const previewOnAccent = getContrastText(draft.accentColor);
+  const previewOnAccent = getContrastText(draft?.accentColor || colors.accent || '#FCE554');
 
   return (
     <GlassCanvas>
