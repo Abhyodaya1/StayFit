@@ -251,7 +251,7 @@ export default function LiveSessionScreen() {
               />
             </View>
 
-            <ExerciseArt slug={current.exercise.art} height={150} live />
+            <ExerciseArt slug={current.exercise.art} height={185} live />
 
             {/* Action Pills: Plates Calculator & Form Cues */}
             <View style={styles.rowGap8}>

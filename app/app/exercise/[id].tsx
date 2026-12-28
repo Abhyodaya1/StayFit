@@ -61,7 +61,7 @@ export default function ExerciseDetailScreen() {
           </View>
 
           <GlassCard style={{ padding: cardPadding, gap: 12 }}>
-            <ExerciseArt slug={exercise.art} height={180} live />
+            <ExerciseArt slug={exercise.art} height={230} live />
             <View style={styles.rowBetween}>
               <Text style={[TYPOGRAPHY.bodySm, { color: COLORS.mutedText }]}>
                 Difficulty: {exercise.difficulty}
