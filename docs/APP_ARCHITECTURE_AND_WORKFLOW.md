@@ -373,3 +373,26 @@ To capture live screenshots of `./app` to paste alongside this doc in Stitch:
 1. Run `cd app && npx expo start --web` and open the URL in Chrome.
 2. Open Chrome DevTools (`F12`) → Toggle Device Toolbar (`Ctrl+Shift+M`) → Set viewport to `390 × 844`.
 3. Capture each tab (`Today`, `Body Map`, `Progress`, `Library`) and modal (`Live Session`, `Tools`, `Settings`) and drop them into Stitch with this markdown file.
+
+---
+
+## 8. Live App Screenshots Gallery (`docs/screenshots/`)
+
+Captured live from `http://localhost:8081/` at `390 × 844` mobile viewport:
+
+| # | Screen | Navigation / Click Flow | Screenshot |
+| :---: | :--- | :--- | :--- |
+| 1 | **Today** | Initial launch tab (`/`) | ![01_today](screenshots/01_today.png) |
+| 2 | **Live Session** | Tap **Start Today's Session** → **Plates / Side** (`/session`) | ![02_live_session](screenshots/02_live_session.png) |
+| 3 | **My Places** | Today → MapPin icon (`/places`) | ![03_places](screenshots/03_places.png) |
+| 4 | **Settings** | Today → Sliders icon (`/settings`) | ![04_settings](screenshots/04_settings.png) |
+| 5 | **Routines & Plans** | Today → **Routines** card (`/routines`) | ![05_routines](screenshots/05_routines.png) |
+| 6 | **12 Calculators** | Today → **Calculators** card (`/tools`) | ![06_calculators](screenshots/06_calculators.png) |
+| 7 | **Training Journal** | Today → **Journal** card (`/journal`) | ![07_journal](screenshots/07_journal.png) |
+| 8 | **Body Measurements** | Today → **Measures** card (`/measures`) | ![08_measures](screenshots/08_measures.png) |
+| 9 | **Body Map** | Bottom Bar → **Body Map** tab (`/train`) | ![09_body_map](screenshots/09_body_map.png) |
+| 10 | **Progress** | Bottom Bar → **Progress** tab (`/progress`) | ![10_progress](screenshots/10_progress.png) |
+| 11 | **Muscle Timeline** | Progress → **Muscle Map** pill (`/timeline`) | ![11_muscle_timeline](screenshots/11_muscle_timeline.png) |
+| 12 | **Medals** | Progress → **Medals** pill (`/awards`) | ![12_medals](screenshots/12_medals.png) |
+| 13 | **Exercises Library** | Bottom Bar → **Library** tab (`/library`) | ![13_library](screenshots/13_library.png) |
+| 14 | **Exercise Detail** | Library → Tap exercise (`/exercise/[id]`) | ![14_exercise_detail](screenshots/14_exercise_detail.png) |
