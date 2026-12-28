@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useKeepAwake } from 'expo-keep-awake';
 import * as Haptics from 'expo-haptics';
@@ -55,6 +55,7 @@ function computePlatesPerSide(totalKg: number, barKg = 20): number[] {
 export default function LiveSessionScreen() {
   useKeepAwake();
   const router = useRouter();
+  const { grind } = useLocalSearchParams<{ grind?: string }>();
   const { pagePadding, cardPadding, cardGap } = useResponsive();
   const {
     liveSession,
@@ -75,7 +76,7 @@ export default function LiveSessionScreen() {
   } = useAppStore();
   const colors = useThemeColors();
 
-  const [grindZone, setGrindZone] = useState(false);
+  const [grindZone, setGrindZone] = useState(grind === '1');
   const [elapsedSec, setElapsedSec] = useState(0);
   const [restSec, setRestSec] = useState(settings.restDefaultSec || 75);
   const [restRunning, setRestRunning] = useState(false);
@@ -246,26 +247,30 @@ export default function LiveSessionScreen() {
     );
     const activeSet = current.sets[activeSetIdx] || current.sets[0];
     const restRatio = Math.min(1, Math.max(0, restSec / 90));
+    const isLastExercise = exIdx >= liveSession.exercises.length - 1;
+    const allSetsDone = current.sets.every((s) => s.done);
 
     return (
       <View style={{ flex: 1, backgroundColor: '#000000' }}>
         <SafeAreaView style={{ flex: 1, justifyContent: 'space-between', paddingHorizontal: pagePadding, paddingVertical: 14 }}>
-          {/* Minimal Grind Zone Top Bar */}
+          {/* Minimal Grind Zone Top Bar (No early Finish or social chrome) */}
           <View style={styles.topBar}>
             <GlassPill
               label={formatClock(elapsedSec)}
               textStyle={TYPOGRAPHY.monoSm}
             />
+            <Text style={[TYPOGRAPHY.labelSm, { color: colors.muted }]}>
+              EXERCISE {exIdx + 1} / {liveSession.exercises.length}
+            </Text>
             <GlassPill
-              label="Exit Grind"
-              icon={<Eye size={13} color={colors.accent} />}
+              label="Exit"
+              icon={<Eye size={13} color={colors.muted} />}
               onPress={() => setGrindZone(false)}
             />
-            <GlassPill label="Finish" active onPress={handleFinish} />
           </View>
 
-          {/* Center Exercise + Muted Art + Active Set */}
-          <View style={{ gap: 18 }}>
+          {/* Center Exercise + Muted Art + Input Only */}
+          <View style={{ gap: 16 }}>
             <View style={styles.rowBetween}>
               <Text style={[TYPOGRAPHY.headlineLg, { color: colors.text, flex: 1 }]}>
                 {current.exercise.name}
@@ -280,7 +285,7 @@ export default function LiveSessionScreen() {
             {appearance.grindShowAnimation && (
               <ExerciseArt
                 slug={current.exercise.art}
-                height={190}
+                height={180}
                 live
                 muted
               />
@@ -289,31 +294,31 @@ export default function LiveSessionScreen() {
             {/* 1px Hairline Rest Timer Bar */}
             {appearance.grindShowTimerBar && (
               <TouchableOpacity
-              onPress={() => setRestRunning((r) => !r)}
-              activeOpacity={0.8}
-              style={{ gap: 6 }}
-            >
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                <Text style={[TYPOGRAPHY.labelSm, { color: colors.muted }]}>REST</Text>
-                <Text style={[TYPOGRAPHY.monoSm, { color: colors.accent }]}>
-                  {formatClock(restSec)}
-                </Text>
-              </View>
-              <View style={{ height: 1, width: '100%', backgroundColor: 'rgba(247,249,251,0.12)' }}>
-                <View
-                  style={{
-                    height: 1,
-                    width: `${Math.round(restRatio * 100)}%`,
-                    backgroundColor: colors.accent,
-                  }}
-                />
-              </View>
+                onPress={() => setRestRunning((r) => !r)}
+                activeOpacity={0.8}
+                style={{ gap: 6 }}
+              >
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                  <Text style={[TYPOGRAPHY.labelSm, { color: colors.muted }]}>REST</Text>
+                  <Text style={[TYPOGRAPHY.monoSm, { color: colors.accent }]}>
+                    {formatClock(restSec)}
+                  </Text>
+                </View>
+                <View style={{ height: 1, width: '100%', backgroundColor: 'rgba(247,249,251,0.12)' }}>
+                  <View
+                    style={{
+                      height: 1,
+                      width: `${Math.round(restRatio * 100)}%`,
+                      backgroundColor: colors.accent,
+                    }}
+                  />
+                </View>
               </TouchableOpacity>
             )}
 
-            {/* Active Set Row */}
+            {/* Active Set Input Row */}
             {activeSet && (
-              <GlassCard style={{ padding: 14 }}>
+              <GlassCard style={{ padding: 14, gap: 10 }}>
                 <View style={styles.setRow}>
                   <Text style={[TYPOGRAPHY.monoMd, { color: colors.accent, width: 32 }]}>
                     S{activeSet.setNum}
@@ -374,8 +379,31 @@ export default function LiveSessionScreen() {
                     <Check size={16} color={activeSet.done ? colors.onAccent : colors.text} />
                   </TouchableOpacity>
                 </View>
+
+                <Text style={[TYPOGRAPHY.bodySm, { color: colors.muted, textAlign: 'center' }]}>
+                  {allSetsDone
+                    ? 'All sets completed — ready to advance'
+                    : `${current.sets.filter((s) => s.done).length} / ${current.sets.length} sets logged`}
+                </Text>
               </GlassCard>
             )}
+
+            {/* Sequential Completion CTA: Next Exercise -> Share only after final exercise */}
+            <GlassButton
+              label={
+                isLastExercise
+                  ? 'Complete Workout → Share'
+                  : `Complete Exercise → Next (${exIdx + 2}/${liveSession.exercises.length})`
+              }
+              onPress={() => {
+                if (!isLastExercise) {
+                  setLiveIndex(exIdx + 1);
+                  setRestRunning(false);
+                } else {
+                  handleFinish();
+                }
+              }}
+            />
           </View>
 
           {/* 1-Line Crew Jams Music Pill */}

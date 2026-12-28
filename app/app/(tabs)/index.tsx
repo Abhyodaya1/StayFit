@@ -14,6 +14,7 @@ import {
   Accessibility,
   MessageSquare,
   X,
+  Zap,
 } from 'lucide-react-native';
 import { RADII, TYPOGRAPHY, useResponsive, useThemeColors } from '../../src/theme';
 import { GlassButton, GlassCanvas, GlassCard, GlassPill } from '../../src/components/glass';
@@ -54,6 +55,7 @@ export default function TodayScreen() {
     triggerYoke,
     toggleJamPlay,
     nextJam,
+    startLiveSession,
   } = useAppStore();
 
   const [todayExercises, setTodayExercises] = useState<Exercise[]>([]);
@@ -253,11 +255,30 @@ export default function TodayScreen() {
                   </TouchableOpacity>
                 </View>
 
-                <GlassButton
-                  label="Start Workout"
-                  icon={<Play size={15} color={colors.onAccent} fill={colors.onAccent} />}
-                  onPress={() => router.push('/(tabs)/train')}
-                />
+                <View style={{ gap: 8 }}>
+                  <GlassButton
+                    label="Start Workout"
+                    icon={<Play size={15} color={colors.onAccent} fill={colors.onAccent} />}
+                    onPress={() => router.push('/(tabs)/train')}
+                  />
+                  <GlassButton
+                    label="Enter Grind Zone (Focus Mode)"
+                    variant="secondary"
+                    icon={<Zap size={15} color={colors.accent} />}
+                    onPress={() => {
+                      if (todayExercises.length > 0) {
+                        startLiveSession(
+                          nextRoutine?.name || 'Push A',
+                          todayExercises,
+                          nextRoutine?.id || null
+                        );
+                        router.push('/session?grind=1');
+                      } else {
+                        router.push('/(tabs)/train');
+                      }
+                    }}
+                  />
+                </View>
               </GlassCard>
             </Rise>
           )}

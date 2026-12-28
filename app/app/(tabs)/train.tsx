@@ -19,6 +19,7 @@ import {
   Search,
   Star,
   X,
+  Zap,
 } from 'lucide-react-native';
 import { RADII, TYPOGRAPHY, useResponsive, useThemeColors } from '../../src/theme';
 import { GlassButton, GlassCanvas, GlassCard, GlassPill } from '../../src/components/glass';
@@ -615,15 +616,27 @@ export default function TrainScreen() {
                 </GlassCard>
               </Rise>
 
-              <GlassButton
-                label={`Start Workout · ${activePlanMode.label} (${suggested.length} moves)`}
-                icon={<Play size={15} color={colors.onAccent} fill={colors.onAccent} />}
-                onPress={() => {
-                  if (suggested.length === 0) return;
-                  startLiveSession(`${titleLabel} · ${activePlanMode.label}`, suggested);
-                  router.push('/session');
-                }}
-              />
+              <View style={{ gap: 8 }}>
+                <GlassButton
+                  label={`Start Workout · ${activePlanMode.label} (${suggested.length} moves)`}
+                  icon={<Play size={15} color={colors.onAccent} fill={colors.onAccent} />}
+                  onPress={() => {
+                    if (suggested.length === 0) return;
+                    startLiveSession(`${titleLabel} · ${activePlanMode.label}`, suggested);
+                    router.push('/session');
+                  }}
+                />
+                <GlassButton
+                  label="Enter Grind Zone"
+                  variant="secondary"
+                  icon={<Zap size={15} color={colors.accent} />}
+                  onPress={() => {
+                    if (suggested.length === 0) return;
+                    startLiveSession(`${titleLabel} · Grind Zone`, suggested);
+                    router.push('/session?grind=1');
+                  }}
+                />
+              </View>
             </>
           )}
 
