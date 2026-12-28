@@ -75,9 +75,7 @@ export default function TodayScreen() {
   const tier = getEloTier(settings.elo);
   const subdiv = getEloSubdivision(settings.elo);
   const currentJam = CREW_JAMS_PLAYLIST[jamIdx % CREW_JAMS_PLAYLIST.length];
-  const visibleBlocks = appearance.todayBlocks.filter(
-    (b) => !appearance.hiddenTodayBlocks.includes(b)
-  );
+  const visibleBlocks = (appearance.todayBlocks || []).filter((b) => b.visible);
 
   const renderBlock = (blockId: TodayBlockId, idx: number) => {
     switch (blockId) {
@@ -110,7 +108,7 @@ export default function TodayScreen() {
                         </Text>
                       </Text>
                       <Text style={[TYPOGRAPHY.bodySm, { color: colors.muted }]}>
-                        +{settings.eloWeeklyDelta} this week · {settings.streakDays}d streak
+                        +{settings.eloDelta} this week · {settings.streakDays}d streak
                       </Text>
                     </View>
                   </View>
@@ -213,12 +211,12 @@ export default function TodayScreen() {
       case 'crew_strip':
         return (
           <Rise key={blockId} index={idx + 1}>
-            <GlassCard style={{ padding: cardPadding, gap: 12 }}>
+                <GlassCard style={{ padding: cardPadding, gap: 12 }}>
               <View style={styles.rowBetween}>
                 <View>
                   <Text style={[TYPOGRAPHY.titleMd, { color: colors.text }]}>Your Crew</Text>
                   <Text style={[TYPOGRAPHY.bodySm, { color: colors.muted }]}>
-                    {crew.filter((m) => m.weeklyDone >= m.weeklyGoal).length} of {crew.length} hit weekly goal
+                    {crew.filter((m) => m.sessionsDone >= m.weeklyGoal).length} of {crew.length} hit weekly goal
                   </Text>
                 </View>
                 <GlassPill
@@ -236,7 +234,7 @@ export default function TodayScreen() {
                 {crew.map((member) => {
                   const avatarSrc =
                     CREW_IMAGES[member.avatarKey as keyof typeof CREW_IMAGES] || CREW_IMAGES.alex;
-                  const onTrack = member.weeklyDone >= member.weeklyGoal;
+                  const onTrack = member.sessionsDone >= member.weeklyGoal;
                   return (
                     <View key={member.id} style={styles.crewMember}>
                       <View
@@ -259,7 +257,7 @@ export default function TodayScreen() {
                           { color: colors.muted },
                         ]}
                       >
-                        {member.weeklyDone}/{member.weeklyGoal} days
+                        {member.sessionsDone}/{member.weeklyGoal} days
                       </Text>
                       <TouchableOpacity
                         activeOpacity={0.85}
@@ -267,7 +265,7 @@ export default function TodayScreen() {
                         style={[
                           styles.cheerBtn,
                           {
-                            backgroundColor: member.cheeredToday
+                            backgroundColor: member.cheered
                               ? colors.accent
                               : colors.glassElevated,
                           },
@@ -277,11 +275,11 @@ export default function TodayScreen() {
                           style={[
                             TYPOGRAPHY.labelSm,
                             {
-                              color: member.cheeredToday ? colors.onAccent : colors.text,
+                              color: member.cheered ? colors.onAccent : colors.text,
                             },
                           ]}
                         >
-                          {member.cheeredToday ? 'Cheered' : 'Cheer'}
+                          {member.cheered ? 'Cheered' : 'Cheer'}
                         </Text>
                       </TouchableOpacity>
                     </View>
@@ -367,7 +365,7 @@ export default function TodayScreen() {
             <View style={styles.header}>
               <View>
                 <Text style={[TYPOGRAPHY.labelSm, { color: colors.muted }]}>
-                  CREW · {settings.alias.toUpperCase()}
+                  CREW · {settings.userAlias.toUpperCase()}
                 </Text>
                 <Text
                   style={[
@@ -403,7 +401,7 @@ export default function TodayScreen() {
           </Rise>
 
           {/* Modular Today Blocks */}
-          {visibleBlocks.map((blockId, idx) => renderBlock(blockId, idx))}
+          {visibleBlocks.map((block, idx) => renderBlock(block.id, idx))}
 
           {/* This week consistency (Zero-Red Rule) */}
           <Rise index={visibleBlocks.length + 1}>

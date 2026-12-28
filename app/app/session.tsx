@@ -254,15 +254,18 @@ export default function LiveSessionScreen() {
               />
             </View>
 
-            <ExerciseArt
-              slug={current.exercise.art}
-              height={190}
-              live
-              muted={appearance.grindZoneMutedArt}
-            />
+            {appearance.grindShowAnimation && (
+              <ExerciseArt
+                slug={current.exercise.art}
+                height={190}
+                live
+                muted
+              />
+            )}
 
             {/* 1px Hairline Rest Timer Bar */}
-            <TouchableOpacity
+            {appearance.grindShowTimerBar && (
+              <TouchableOpacity
               onPress={() => setRestRunning((r) => !r)}
               activeOpacity={0.8}
               style={{ gap: 6 }}
@@ -282,7 +285,8 @@ export default function LiveSessionScreen() {
                   }}
                 />
               </View>
-            </TouchableOpacity>
+              </TouchableOpacity>
+            )}
 
             {/* Active Set Row */}
             {activeSet && (
@@ -352,7 +356,7 @@ export default function LiveSessionScreen() {
           </View>
 
           {/* 1-Line Crew Jams Music Pill */}
-          {appearance.grindZoneShowMusic ? (
+          {appearance.grindShowMusicPill ? (
             <GlassCard
               style={{
                 paddingHorizontal: 14,

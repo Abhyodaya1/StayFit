@@ -48,9 +48,9 @@ export default function ProfileScreen() {
   const achievedTargets = targets.filter((t) => t.achieved);
 
   const myPosts = pulsePosts.filter(
-    (p) => p.authorName === settings.alias || p.authorName === 'You'
+    (p) => p.isMine || p.authorAlias === settings.userAlias
   );
-  const savedPosts = pulsePosts.filter((p) => p.saved);
+  const savedPosts = pulsePosts.filter((p) => p.isSaved);
 
   const handleAddTarget = async () => {
     if (!newTitle.trim()) return;
@@ -93,10 +93,10 @@ export default function ProfileScreen() {
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={[TYPOGRAPHY.headlineMd, { color: colors.text }]}>
-                  {settings.alias}
+                  {settings.userAlias}
                 </Text>
                 <Text style={[TYPOGRAPHY.bodySm, { color: colors.muted }]}>
-                  {settings.experienceTag} · {settings.streakDays}d active streak
+                  {settings.userTag} · {settings.streakDays}d active streak
                 </Text>
               </View>
               <View style={{ alignItems: 'flex-end' }}>
@@ -107,7 +107,7 @@ export default function ProfileScreen() {
                   </Text>
                 </View>
                 <Text style={[TYPOGRAPHY.labelSm, { color: colors.muted }]}>
-                  {tier.name} {subdiv} (+{settings.eloWeeklyDelta})
+                  {tier.name} {subdiv} (+{settings.eloDelta})
                 </Text>
               </View>
             </View>
@@ -117,8 +117,8 @@ export default function ProfileScreen() {
                 <GlassPill
                   key={tag}
                   label={tag}
-                  active={settings.experienceTag === tag}
-                  onPress={() => updateSetting('experienceTag', tag)}
+                  active={settings.userTag === tag}
+                  onPress={() => updateSetting('userTag', tag)}
                 />
               ))}
             </View>
@@ -271,7 +271,7 @@ export default function ProfileScreen() {
               pulseComments.map((c) => (
                 <View key={c.id} style={[styles.actItem, { borderTopColor: colors.softEdge }]}>
                   <Text style={[TYPOGRAPHY.labelSm, { color: colors.accent }]}>
-                    {c.authorName} · {c.createdLabel}
+                    {c.authorAlias} · {c.timeAgo}
                   </Text>
                   <Text style={[TYPOGRAPHY.bodyMd, { color: colors.text }]}>{c.text}</Text>
                 </View>
@@ -286,7 +286,7 @@ export default function ProfileScreen() {
                 savedPosts.map((p) => (
                   <View key={p.id} style={[styles.actItem, { borderTopColor: colors.softEdge }]}>
                     <Text style={[TYPOGRAPHY.labelSm, { color: colors.accent }]}>
-                      {p.authorName} · {p.tag}
+                      {p.authorAlias} · {p.tag}
                     </Text>
                     <Text style={[TYPOGRAPHY.bodyMd, { color: colors.text }]}>{p.caption}</Text>
                   </View>

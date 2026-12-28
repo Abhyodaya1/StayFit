@@ -53,7 +53,7 @@ export default function PersonalizeStudioScreen() {
     const p = THEME_PRESETS[key];
     setDraft((d) => ({
       ...d,
-      presetName: p.name,
+      preset: p.name as AppearancePrefs['preset'],
       bgColor: p.bg,
       textColor: p.text,
       accentColor: p.accent,
@@ -72,9 +72,9 @@ export default function PersonalizeStudioScreen() {
   const toggleBlockHidden = (id: TodayBlockId) => {
     setDraft((d) => ({
       ...d,
-      hiddenTodayBlocks: d.hiddenTodayBlocks.includes(id)
-        ? d.hiddenTodayBlocks.filter((x) => x !== id)
-        : [...d.hiddenTodayBlocks, id],
+      todayBlocks: d.todayBlocks.map((b) =>
+        b.id === id ? { ...b, visible: !b.visible } : b
+      ),
     }));
   };
 
@@ -157,7 +157,7 @@ export default function PersonalizeStudioScreen() {
                 <GlassPill
                   key={k}
                   label={THEME_PRESETS[k].name}
-                  active={draft.presetName === THEME_PRESETS[k].name}
+                  active={draft.preset === THEME_PRESETS[k].name}
                   onPress={() => applyPreset(k)}
                 />
               ))}
@@ -168,7 +168,7 @@ export default function PersonalizeStudioScreen() {
               {ACCENT_SWATCHES.map((hex) => (
                 <TouchableOpacity
                   key={hex}
-                  onPress={() => setDraft((d) => ({ ...d, accentColor: hex, presetName: 'Custom' }))}
+                  onPress={() => setDraft((d) => ({ ...d, accentColor: hex, preset: 'Custom' }))}
                   style={[
                     styles.swatch,
                     {
@@ -185,7 +185,7 @@ export default function PersonalizeStudioScreen() {
               {BG_SWATCHES.map((hex) => (
                 <TouchableOpacity
                   key={hex}
-                  onPress={() => setDraft((d) => ({ ...d, bgColor: hex, presetName: 'Custom' }))}
+                  onPress={() => setDraft((d) => ({ ...d, bgColor: hex, preset: 'Custom' }))}
                   style={[
                     styles.swatch,
                     {
@@ -200,14 +200,14 @@ export default function PersonalizeStudioScreen() {
             <View style={styles.rowGap8}>
               <TextInput
                 value={draft.accentColor}
-                onChangeText={(v) => setDraft((d) => ({ ...d, accentColor: v, presetName: 'Custom' }))}
+                onChangeText={(v) => setDraft((d) => ({ ...d, accentColor: v, preset: 'Custom' }))}
                 placeholder="#FCE554"
                 placeholderTextColor={colors.muted}
                 style={[styles.hexInput, { color: colors.text, borderColor: colors.softEdge }]}
               />
               <TextInput
                 value={draft.bgColor}
-                onChangeText={(v) => setDraft((d) => ({ ...d, bgColor: v, presetName: 'Custom' }))}
+                onChangeText={(v) => setDraft((d) => ({ ...d, bgColor: v, preset: 'Custom' }))}
                 placeholder="#000000"
                 placeholderTextColor={colors.muted}
                 style={[styles.hexInput, { color: colors.text, borderColor: colors.softEdge }]}
@@ -245,11 +245,11 @@ export default function PersonalizeStudioScreen() {
           {/* Modular Today Layout Builder */}
           <GlassCard style={{ padding: cardPadding, gap: 10 }}>
             <Text style={[TYPOGRAPHY.titleMd, { color: colors.text }]}>Today Layout Builder</Text>
-            {draft.todayBlocks.map((id, idx) => {
-              const hidden = draft.hiddenTodayBlocks.includes(id);
+            {draft.todayBlocks.map((block, idx) => {
+              const hidden = !block.visible;
               return (
                 <View
-                  key={id}
+                  key={block.id}
                   style={[
                     styles.blockRow,
                     { backgroundColor: colors.glassResting, borderColor: colors.softEdge },
@@ -261,7 +261,7 @@ export default function PersonalizeStudioScreen() {
                       { flex: 1, color: hidden ? colors.muted : colors.text },
                     ]}
                   >
-                    {BLOCK_LABELS[id]}
+                    {BLOCK_LABELS[block.id] || block.label}
                   </Text>
                   <TouchableOpacity onPress={() => moveBlock(idx, -1)} style={styles.miniAction}>
                     <ArrowUp size={15} color={colors.muted} />
@@ -269,7 +269,7 @@ export default function PersonalizeStudioScreen() {
                   <TouchableOpacity onPress={() => moveBlock(idx, 1)} style={styles.miniAction}>
                     <ArrowDown size={15} color={colors.muted} />
                   </TouchableOpacity>
-                  <TouchableOpacity onPress={() => toggleBlockHidden(id)} style={styles.miniAction}>
+                  <TouchableOpacity onPress={() => toggleBlockHidden(block.id)} style={styles.miniAction}>
                     {hidden ? (
                       <EyeOff size={15} color={colors.muted} />
                     ) : (
@@ -288,17 +288,24 @@ export default function PersonalizeStudioScreen() {
             </Text>
             <View style={styles.chipRow}>
               <GlassPill
-                label={draft.grindZoneShowMusic ? 'Grind Music: ON' : 'Grind Music: OFF'}
-                active={draft.grindZoneShowMusic}
+                label={draft.grindShowMusicPill ? 'Grind Music: ON' : 'Grind Music: OFF'}
+                active={draft.grindShowMusicPill}
                 onPress={() =>
-                  setDraft((d) => ({ ...d, grindZoneShowMusic: !d.grindZoneShowMusic }))
+                  setDraft((d) => ({ ...d, grindShowMusicPill: !d.grindShowMusicPill }))
                 }
               />
               <GlassPill
-                label={draft.grindZoneMutedArt ? 'Muted Art: ON' : 'Muted Art: OFF'}
-                active={draft.grindZoneMutedArt}
+                label={draft.grindShowAnimation ? 'Grind Art: ON' : 'Grind Art: OFF'}
+                active={draft.grindShowAnimation}
                 onPress={() =>
-                  setDraft((d) => ({ ...d, grindZoneMutedArt: !d.grindZoneMutedArt }))
+                  setDraft((d) => ({ ...d, grindShowAnimation: !d.grindShowAnimation }))
+                }
+              />
+              <GlassPill
+                label={draft.grindShowTimerBar ? 'Grind Timer: ON' : 'Grind Timer: OFF'}
+                active={draft.grindShowTimerBar}
+                onPress={() =>
+                  setDraft((d) => ({ ...d, grindShowTimerBar: !d.grindShowTimerBar }))
                 }
               />
               <GlassPill

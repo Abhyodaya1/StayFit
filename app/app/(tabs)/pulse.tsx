@@ -204,7 +204,7 @@ export default function PulseScreen() {
                           {member.alias}
                         </Text>
                         <Text style={[TYPOGRAPHY.bodySm, { color: colors.muted }]}>
-                          {member.tag} · {member.windowLabel} window
+                          {member.experienceTag} · {member.windowLabel} window
                         </Text>
                       </View>
                       <GlassPill
@@ -273,10 +273,10 @@ export default function PulseScreen() {
                     <View style={styles.rowBetween}>
                       <View>
                         <Text style={[TYPOGRAPHY.titleMd, { color: colors.text }]}>
-                          {post.audience === 'Anonymous' ? 'Anonymous Lifter' : post.authorName}
+                          {post.audience === 'Anonymous' ? 'Anonymous Lifter' : post.authorAlias}
                         </Text>
                         <Text style={[TYPOGRAPHY.bodySm, { color: colors.muted }]}>
-                          {post.authorTag} · {post.createdLabel}
+                          {post.placeName} · {post.timeAgo}
                         </Text>
                       </View>
                       <GlassPill
@@ -320,7 +320,7 @@ export default function PulseScreen() {
                     <View style={styles.rowBetween}>
                       <View style={styles.rowGap6}>
                         {REACTIONS.map((r) => {
-                          const active = post.myReaction === r.id;
+                          const active = post.userReaction === r.id;
                           return (
                             <GlassPill
                               key={r.id}
@@ -345,8 +345,8 @@ export default function PulseScreen() {
                         <TouchableOpacity onPress={() => toggleSavePulsePost(post.id)}>
                           <Bookmark
                             size={17}
-                            color={post.saved ? colors.accent : colors.muted}
-                            fill={post.saved ? colors.accent : 'transparent'}
+                            color={post.isSaved ? colors.accent : colors.muted}
+                            fill={post.isSaved ? colors.accent : 'transparent'}
                           />
                         </TouchableOpacity>
                       </View>
@@ -363,7 +363,7 @@ export default function PulseScreen() {
                         {postComments.map((c) => (
                           <View key={c.id} style={styles.commentRow}>
                             <Text style={[TYPOGRAPHY.labelMd, { color: colors.accent }]}>
-                              {c.authorName}:{' '}
+                              {c.authorAlias}:{' '}
                               <Text style={{ color: colors.text, fontWeight: '400' }}>
                                 {c.text}
                               </Text>

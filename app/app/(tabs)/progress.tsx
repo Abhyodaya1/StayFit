@@ -112,7 +112,7 @@ export default function ProgressDashboardScreen() {
               </View>
 
               <Text style={[TYPOGRAPHY.bodySm, { color: colors.muted }]}>
-                {tier.name} {subdiv} · +{settings.eloWeeklyDelta} this week · Floor protected on planned breaks
+                {tier.name} {subdiv} · +{settings.eloDelta} this week · Floor protected on planned breaks
               </Text>
 
               <View style={styles.tierRow}>
