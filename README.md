@@ -18,6 +18,22 @@ Most fitness apps fall into one of two traps:
 
 ---
 
+## UI Showcase (60-30-10 Fluid Glass)
+
+| Today | Train (3D Body Map) | Live Session & Grind Zone |
+| :---: | :---: | :---: |
+| ![Today](docs/screenshots/today.png) | ![Train](docs/screenshots/train.png) | ![Live Session](docs/screenshots/live_session.png) |
+
+| Pulse (Feed & Reels) | Progress (ELO & 12-Week Matrix) | PR Day (1RM Attempt) |
+| :---: | :---: | :---: |
+| ![Pulse](docs/screenshots/pulse.png) | ![Progress](docs/screenshots/progress.png) | ![PR Day](docs/screenshots/pr_day.png) |
+
+| Account & Targets | Awards & Crew Ranking | Equipment Scan |
+| :---: | :---: | :---: |
+| ![Profile](docs/screenshots/profile.png) | ![Awards](docs/screenshots/awards.png) | ![Scan](docs/screenshots/scan.png) |
+
+---
+
 ## Why a Universal Cross-Platform Architecture (iOS, Android & Web)
 
 Instead of maintaining separate Swift, Kotlin, and Web codebases, Crew is engineered as a **single universal TypeScript codebase** using **Expo (`~58.1.5`) + React Native (`0.88.2`) + Expo Router (`~58.1.2`)**:
