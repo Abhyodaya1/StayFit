@@ -24,6 +24,10 @@ export default function RootLayout() {
   const dismissCelebration = useAppStore((s) => s.dismissCelebration);
 
   useEffect(() => {
+    if (Platform.OS === 'web' && typeof document !== 'undefined') {
+      document.documentElement.style.backgroundColor = COLORS.bg;
+      document.body.style.backgroundColor = COLORS.bg;
+    }
     initApp().catch(console.error);
   }, [initApp]);
 

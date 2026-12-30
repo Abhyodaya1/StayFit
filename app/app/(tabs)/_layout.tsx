@@ -11,7 +11,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 import { Home, Dumbbell, Zap, BarChart2 } from 'lucide-react-native';
-import { RADII, SPACING, TYPOGRAPHY, useThemeColors } from '../../src/theme';
+import { COLORS, RADII, SPACING, TYPOGRAPHY, useThemeColors } from '../../src/theme';
 import { useAppStore } from '../../src/store/useAppStore';
 import { GlassSurface } from '../../src/components/glass';
 
@@ -141,7 +141,11 @@ export default function TabsLayout() {
 
   return (
     <Tabs
-      screenOptions={{ headerShown: false }}
+      screenOptions={{
+        headerShown: false,
+        lazy: false,
+        sceneStyle: { backgroundColor: COLORS.bg },
+      }}
       tabBar={(props) => <FloatingGlassTabBar {...props} />}
     >
       <Tabs.Screen name="index" options={{ title: 'Today' }} />

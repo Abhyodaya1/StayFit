@@ -35,7 +35,11 @@ Most fitness apps fail Gen Z for two opposite reasons:
 - **Palette:** `#050706` OLED canvas · `#101A10` top radial glow · `#0E1410 → #151F16` card gradient · `#B7FF00` Electric Lime (`#050706` text/icons on lime) · `#F4F7F2` main text / light tile · `#A4AEA5` secondary text.
 - **Stack:** Expo `~58.1.5` · React Native `0.88.2` · Expo Router `~58.1.2` · TypeScript `~6.0.3` · Zustand `^5.1.1` · `expo-sqlite ~58.0.20` · `react-native-reanimated 4.7.1` · `react-native-worklets 0.13.3` · `react-native-gesture-handler ~3.3.0` · `react-native-svg 15.16.0` · `expo-glass-effect ~58.0.6` · `expo-blur ~58.0.7` · `expo-haptics ~58.0.8`.
 
-For the full investor pitch report, founder scripts, and screen gallery, see [docs/INVESTOR_PITCH_REPORT.md](docs/INVESTOR_PITCH_REPORT.md).
+For the full Round 2 PRD, pitch script, and screenshot gallery, see [docs/PRD_AND_SUBMISSION_PITCH.md](docs/PRD_AND_SUBMISSION_PITCH.md) and [docs/INVESTOR_PITCH_REPORT.md](docs/INVESTOR_PITCH_REPORT.md).
+
+### Performance & Caching
+- **Zero-Flash Cached Tabs:** All 4 primary tabs pre-mount with `#050706` scene backgrounds (`lazy: false`) for instant switching without white flashes.
+- **Lazy Per-Slug Exercise Demos:** 464 animated exercise demonstrations are split into `~54 KB` per-slug JSONs (`/data/art/<slug>.json`) with a 32-entry LRU cache, `AbortController` cleanup, and 40-entry SQLite query caching (`3.9 MB` main JS bundle).
 
 ---
 
