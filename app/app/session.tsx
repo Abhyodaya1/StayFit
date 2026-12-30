@@ -4,8 +4,10 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useKeepAwake } from 'expo-keep-awake';
 import * as Haptics from 'expo-haptics';
+import Animated, { FadeInDown, SlideInRight, ZoomIn, useReducedMotion } from 'react-native-reanimated';
 import {
   ArrowLeftRight,
+  Flame,
   Check,
   ChevronDown,
   ChevronUp,
@@ -19,6 +21,7 @@ import {
   EyeOff,
   Trophy,
 } from 'lucide-react-native';
+import { StreakFirePulse } from '../src/components/GamificationEffects';
 import { COLORS, RADII, TYPOGRAPHY, useResponsive, useThemeColors } from '../src/theme';
 import { GlassButton, GlassCanvas, GlassCard, GlassPill } from '../src/components/glass';
 import { CrewStatusStrip } from '../src/components/CrewStatusStrip';
@@ -67,6 +70,8 @@ export default function LiveSessionScreen() {
     toggleJamPlay,
     nextJam,
     triggerYoke,
+    setInGrindZone,
+    enqueueCelebration,
     updateLiveSet,
     addLiveSet,
     swapLiveExercise,
@@ -77,6 +82,13 @@ export default function LiveSessionScreen() {
   const colors = useThemeColors();
 
   const [grindZone, setGrindZone] = useState(grind === '1');
+  const [setBurstIdx, setSetBurstIdx] = useState<number | null>(null);
+  const reducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    setInGrindZone(grindZone);
+    return () => setInGrindZone(false);
+  }, [grindZone]);
   const [elapsedSec, setElapsedSec] = useState(0);
   const [restSec, setRestSec] = useState(settings.restDefaultSec || 75);
   const [restRunning, setRestRunning] = useState(false);
@@ -118,10 +130,12 @@ export default function LiveSessionScreen() {
         <SafeAreaView style={{ flex: 1, justifyContent: 'center', padding: pagePadding }}>
           <GlassCard variant="elevated" style={{ padding: 24, gap: 16 }}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-              <Text style={[TYPOGRAPHY.labelSm, { color: colors.accent }]}>
+              <Text style={[TYPOGRAPHY.labelSm, { color: colors.lime }]}>
                 DAY COMPLETE
               </Text>
-              <GlassPill label="#3 → #2 Crew" active />
+              <Animated.View entering={reducedMotion ? undefined : SlideInRight.delay(220).springify()}>
+                <GlassPill label="#3 → #2 Crew" active tone="orchid" />
+              </Animated.View>
             </View>
             <Text style={[TYPOGRAPHY.headlineLg, { color: colors.text }]}>
               {recap.title}
@@ -129,13 +143,18 @@ export default function LiveSessionScreen() {
 
             <View style={[styles.recapGrid, { borderColor: colors.softEdge, borderWidth: 1, borderRadius: RADII.lg, padding: 12 }]}>
               <View style={styles.recapStat}>
-                <Text style={[TYPOGRAPHY.monoLg, { color: colors.accent }]}>
-                  {prevStreak}d → {settings.streakDays}d
-                </Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                  <StreakFirePulse>
+                    <Flame size={18} color={colors.orchid} />
+                  </StreakFirePulse>
+                  <Text style={[TYPOGRAPHY.monoLg, { color: colors.orchid }]}>
+                    {prevStreak}d → {settings.streakDays}d
+                  </Text>
+                </View>
                 <Text style={[TYPOGRAPHY.bodySm, { color: colors.muted }]}>Fire Streak</Text>
               </View>
               <View style={styles.recapStat}>
-                <Text style={[TYPOGRAPHY.monoLg, { color: colors.text }]}>
+                <Text style={[TYPOGRAPHY.monoLg, { color: colors.lavender }]}>
                   {recap.totalVolumeKg.toLocaleString()} {settings.unit}
                 </Text>
                 <Text style={[TYPOGRAPHY.bodySm, { color: colors.muted }]}>
@@ -143,22 +162,38 @@ export default function LiveSessionScreen() {
                 </Text>
               </View>
               <View style={styles.recapStat}>
-                <Text style={[TYPOGRAPHY.monoLg, { color: colors.accent }]}>
-                  +250 XP
+                <Text style={[TYPOGRAPHY.monoLg, { color: colors.lime }]}>
+                  +60 XP
                 </Text>
-                <Text style={[TYPOGRAPHY.bodySm, { color: colors.muted }]}>Earned</Text>
+                <Text style={[TYPOGRAPHY.bodySm, { color: colors.muted }]}>Session XP</Text>
               </View>
             </View>
 
-            <GlassCard variant="neutral" style={{ padding: 12, gap: 6 }}>
-              <Text style={[TYPOGRAPHY.bodySm, { color: colors.muted }]}>
-                +180 XP Session · +45 XP Streak · +25 XP Crew Yoke
-              </Text>
-            </GlassCard>
+            {/* Line-by-line XP breakdown */}
+            <View style={{ gap: 6, paddingHorizontal: 4 }}>
+              <Animated.Text
+                entering={reducedMotion ? undefined : FadeInDown.delay(120).duration(260)}
+                style={[TYPOGRAPHY.bodySm, { color: colors.text }]}
+              >
+                • Session Logged: <Text style={{ color: colors.lime }}>+60 XP</Text>
+              </Animated.Text>
+              <Animated.Text
+                entering={reducedMotion ? undefined : FadeInDown.delay(300).duration(260)}
+                style={[TYPOGRAPHY.bodySm, { color: colors.text }]}
+              >
+                • Fire Streak Extended: <Text style={{ color: colors.orchid }}>{prevStreak}d → {settings.streakDays}d</Text>
+              </Animated.Text>
+              <Animated.Text
+                entering={reducedMotion ? undefined : FadeInDown.delay(480).duration(260)}
+                style={[TYPOGRAPHY.bodySm, { color: colors.text }]}
+              >
+                • Crew Rank Climb: <Text style={{ color: colors.lavender }}>#3 → #2 Crew</Text>
+              </Animated.Text>
+            </View>
 
             <GlassButton
               label="Push Crew · Share Streak"
-              variant="secondary"
+              variant="orchid"
               onPress={() => {
                 triggerYoke('Shared Day Complete streak with Crew!', 25);
                 router.replace('/(tabs)');
@@ -233,6 +268,11 @@ export default function LiveSessionScreen() {
     if (nextDone) {
       setRestSec(current.restSec);
       setRestRunning(true);
+      setSetBurstIdx(setIdx);
+      setTimeout(() => setSetBurstIdx(null), 600);
+      if (!grindZone) {
+        enqueueCelebration({ kind: 'xp', title: 'Set Logged', xp: 5 });
+      }
     }
   };
 
@@ -737,25 +777,34 @@ export default function LiveSessionScreen() {
                     </TouchableOpacity>
                   </View>
 
-                  {/* Done / Half Check */}
-                  <TouchableOpacity
-                    onPress={() => handleDoneTap(idx)}
-                    style={[
-                      styles.doneBtn,
-                      st.done && styles.doneBtnActive,
-                      st.half && !st.done && styles.doneBtnHalf,
-                    ]}
+                  {/* Done / Half Check + Set Burst */}
+                  <Animated.View
+                    entering={setBurstIdx === idx && !reducedMotion ? ZoomIn.duration(220) : undefined}
                   >
-                    {st.half && !st.done ? (
-                      <Text style={[TYPOGRAPHY.monoSm, { color: COLORS.champagneGold }]}>L</Text>
-                    ) : (
-                      <Check
-                        size={16}
-                        color={st.done ? COLORS.abyssalTeal : COLORS.mutedText}
-                        strokeWidth={3}
-                      />
-                    )}
-                  </TouchableOpacity>
+                    <TouchableOpacity
+                      onPress={() => handleDoneTap(idx)}
+                      style={[
+                        styles.doneBtn,
+                        st.done && { backgroundColor: colors.lime, borderColor: colors.lime },
+                        setBurstIdx === idx && {
+                          borderColor: colors.orchid,
+                          borderWidth: 2.5,
+                          transform: [{ scale: 1.12 }],
+                        },
+                        st.half && !st.done && styles.doneBtnHalf,
+                      ]}
+                    >
+                      {st.half && !st.done ? (
+                        <Text style={[TYPOGRAPHY.monoSm, { color: colors.lime }]}>L</Text>
+                      ) : (
+                        <Check
+                          size={16}
+                          color={st.done ? colors.deepPurple : colors.muted}
+                          strokeWidth={3}
+                        />
+                      )}
+                    </TouchableOpacity>
+                  </Animated.View>
                 </View>
 
                 {/* RPE / RIR micro-row */}

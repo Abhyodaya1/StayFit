@@ -9,19 +9,23 @@ You are building **Crew**—a sleek, minimalist, luxury-grade **Gen Z gym buddy 
 3. **No Medical Claims:** Keep all copy focused on consistency, energy, peer motivation, and general fitness education.
 4. **Zero-Red Rule:** Never use red for missed workouts, broken streaks, or errors. Missed/rest days remain calm frosted neutral (`rgba(247, 249, 251, 0.04)`).
 5. **Preserve Existing Core Assets:** Keep the interactive **3D Body Model** (`Train` & `Muscle Timeline`) and all **464 animated workout demonstrations** (`ExerciseArt` in `Live Session`, `Grind Zone`, and `Exercise Detail`). Never replace them with static images.
-6. **Gamification Approval Gate:** Baseline motion is refined and silent. Before adding intense full-screen streak fires, particle bursts, sound effects, or dramatic **tap-tap Cheer** explosions, **pause and ask the user first**.
+6. **Gamification Approval Gate:** Intense visual gamification (streak fire, particle bursts, level-up celebrations, and Cheer/Yoke bursts) is **approved**. Sound effects still require explicit user approval before adding.
 
 ---
 
 ## 2. Design System — 60-30-10 Borderless Fluid Glass
 
-### 2.1 Color System (Default: Volt · Fully Customizable in Personalizer)
-- **60% Base (`#000000`):** Pure OLED black canvas across all screens, modals, and **Grind Zone**.
+### 2.1 Color System (Default: Lime · Fully Customizable in Personalizer)
+- **60% Base (`#000000` / `#1C1822`):** Pure OLED black canvas (`#000000`) across all screens, modals, and **Grind Zone**; dark elevated cards (`#1C1822`).
 - **30% Structure (`#F7F9FB` / `#939393`):** Crisp off-white primary text & icons; neutral grey secondary labels & inactive tabs.
-- **10% Accent (`#FCE554`):** Volt Yellow — **strictly ONE primary focal point per section** (primary CTA pill with `#000000` text, active Crew ring, highlighted 3D muscle, rest timer bar, or PR/ELO curve).
-- **Borderless Glass Surfaces:**
-  - Resting: `rgba(247, 249, 251, 0.045)` + `24px` blur.
-  - Elevated: `rgba(247, 249, 251, 0.08)` + `28px` blur.
+- **10% Accent (`#C8F542` Lime + `#E86BE0` Orchid + `#D9C8FF` Lavender):**
+  - **Lime (`#C8F542`):** Main focus, XP, active tab, primary button — **strictly ONE lime focal point per section**.
+  - **Orchid (`#E86BE0`):** Streaks, Cheer/Yoke, level up.
+  - **Lavender (`#D9C8FF`):** Stats and secondary cards.
+  - **Deep Purple (`#2A0750`):** Text and icons on lime, orchid, and lavender.
+  - **Rule:** Never place two cards of the same bright colour side by side. Never use red; missed or rest days remain calm neutral.
+- **Borderless Glass Surfaces (Tab bar, headers, sheets & pop-ups):**
+  - Use `expo-glass-effect` on iOS 26+, `expo-blur` elsewhere (with Android setup), and a translucent `#1C1822` fallback.
   - Soft edge: `1px solid rgba(238, 238, 238, 0.09)` or directional top-left fading sheen (`rgba(247, 249, 251, 0.14)` → `0.00`). **No heavy box borders, no nested card-inside-card layouts.**
   - Unified radii: `24px` cards, `9999px` pills/buttons/tab bar, `0.5px` horizontal fade dividers.
 
@@ -102,7 +106,7 @@ You are building **Crew**—a sleek, minimalist, luxury-grade **Gen Z gym buddy 
 ---
 
 ## 5. Stitch Handoff Workflow
-If `./stitch-export/` exists, treat its screenshots and exported layouts as the **visual source of truth**, converting them cleanly into native React Native primitives wired to `expo-sqlite` and Zustand. Never paste raw HTML/CSS into Expo.
+`stitch-export/` (and `stitch_crew_fitness_app_redesign/`) is a **layout reference only**; all colours come from the Lime / Orchid / Lavender / Deep Purple / `#1C1822` theme in Section 2. Convert layouts cleanly into native React Native primitives wired to `expo-sqlite` and Zustand. Never paste raw HTML/CSS into Expo.
 
 ---
 

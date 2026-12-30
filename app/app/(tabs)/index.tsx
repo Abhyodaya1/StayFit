@@ -17,8 +17,19 @@ import {
   Zap,
 } from 'lucide-react-native';
 import { RADII, TYPOGRAPHY, useResponsive, useThemeColors } from '../../src/theme';
-import { GlassButton, GlassCanvas, GlassCard, GlassPill } from '../../src/components/glass';
+import {
+  GlassButton,
+  GlassCanvas,
+  GlassCard,
+  GlassPill,
+  GlassSurface,
+} from '../../src/components/glass';
 import { CrewStatusStrip } from '../../src/components/CrewStatusStrip';
+import {
+  ScaleInCircle,
+  StreakFirePulse,
+  SweepingProgressRing,
+} from '../../src/components/GamificationEffects';
 import { Rise } from '../../src/components/Rise';
 import { useAppStore } from '../../src/store/useAppStore';
 import { exerciseRepo } from '../../src/db/repos';
@@ -127,14 +138,14 @@ export default function TodayScreen() {
           contentContainerStyle={{
             paddingHorizontal: pagePadding,
             paddingTop: 12,
-            paddingBottom: 110,
+            paddingBottom: 112,
             gap: cardGap,
           }}
           showsVerticalScrollIndicator={false}
         >
-          {/* Header */}
+          {/* Header with Glass Surface + Orchid Streak Pill + Staggered Circular Buttons */}
           <Rise index={0}>
-            <View style={styles.header}>
+            <GlassSurface style={styles.headerGlass}>
               <View style={styles.rowGap8}>
                 <Text
                   style={[
@@ -144,50 +155,58 @@ export default function TodayScreen() {
                 >
                   Today
                 </Text>
-                <GlassPill
-                  label={`${settings.streakDays}d`}
-                  icon={<Flame size={12} color={colors.accent} />}
-                  onPress={() => router.push('/awards')}
-                />
+                {appearance.showStreak !== false && (
+                  <GlassPill
+                    label={`${settings.streakDays}d`}
+                    active
+                    tone="orchid"
+                    icon={
+                      <StreakFirePulse>
+                        <Flame size={12} color={colors.deepPurple} />
+                      </StreakFirePulse>
+                    }
+                    onPress={() => router.push('/awards')}
+                  />
+                )}
                 <GlassPill
                   label={activePlace?.name || 'Local Gym'}
-                  icon={<MapPin size={12} color={colors.accent} />}
+                  icon={<MapPin size={12} color={colors.lavender} />}
                   onPress={() => router.push('/places')}
                 />
               </View>
 
               <View style={styles.rowGap8}>
-                <TouchableOpacity
-                  onPress={() => router.push('/personalize')}
-                  style={[
-                    styles.iconCircle,
-                    { backgroundColor: colors.glassElevated, borderColor: colors.softEdge },
-                  ]}
-                >
-                  <SlidersHorizontal size={16} color={colors.text} />
-                </TouchableOpacity>
-                <TouchableOpacity
-                  onPress={() => router.push('/profile')}
-                  style={[styles.avatarHeader, { borderColor: colors.softEdge }]}
-                >
-                  <Image source={CREW_IMAGES.maya} style={styles.avatarHeaderImg} />
-                </TouchableOpacity>
+                <ScaleInCircle index={0}>
+                  <TouchableOpacity
+                    onPress={() => router.push('/personalize')}
+                    style={[
+                      styles.iconCircle,
+                      { backgroundColor: colors.card, borderColor: colors.softEdge },
+                    ]}
+                  >
+                    <SlidersHorizontal size={16} color={colors.text} />
+                  </TouchableOpacity>
+                </ScaleInCircle>
+                <ScaleInCircle index={1}>
+                  <TouchableOpacity
+                    onPress={() => router.push('/profile')}
+                    style={[styles.avatarHeader, { borderColor: colors.lavender }]}
+                  >
+                    <Image source={CREW_IMAGES.maya} style={styles.avatarHeaderImg} />
+                  </TouchableOpacity>
+                </ScaleInCircle>
               </View>
-            </View>
+            </GlassSurface>
           </Rise>
 
-          {/* Status Strip */}
-          {isVisible('elo_pill') && (
+          {/* Gamification Status Strip + Particle Burst */}
+          {isVisible('elo_pill') && appearance.showXpStrip !== false && (
             <Rise index={1}>
-              <CrewStatusStrip
-                showLeftFlame={false}
-                leftPrimaryText={`#3 Crew · ${settings.xp.toLocaleString()} XP`}
-                rightLabel="Alex pushed you"
-              />
+              <CrewStatusStrip rightLabel="Alex pushed you" />
             </Rise>
           )}
 
-          {/* Hero Session Card */}
+          {/* Hero Session Card (Single Lime Focal Point: Start Workout) */}
           {isVisible('session_hero') && (
             <Rise index={2}>
               <GlassCard variant="elevated" style={{ padding: cardPadding, gap: 14 }}>
@@ -196,7 +215,7 @@ export default function TodayScreen() {
                     <View
                       style={[
                         styles.segmentWrap,
-                        { backgroundColor: colors.glassResting, borderColor: colors.softEdge },
+                        { backgroundColor: colors.glassNeutral, borderColor: colors.softEdge },
                       ]}
                     >
                       {READINESS_OPTIONS.map((opt) => {
@@ -209,14 +228,14 @@ export default function TodayScreen() {
                             style={[
                               styles.segmentBtn,
                               {
-                                backgroundColor: active ? colors.glassElevated : 'transparent',
+                                backgroundColor: active ? colors.lavender : 'transparent',
                               },
                             ]}
                           >
                             <Text
                               style={[
                                 TYPOGRAPHY.labelSm,
-                                { color: active ? colors.text : colors.muted },
+                                { color: active ? colors.deepPurple : colors.muted },
                               ]}
                             >
                               {opt.label}
@@ -225,7 +244,7 @@ export default function TodayScreen() {
                         );
                       })}
                     </View>
-                    <Text style={[TYPOGRAPHY.labelSm, { color: colors.muted }]}>
+                    <Text style={[TYPOGRAPHY.labelSm, { color: colors.lavender }]}>
                       ROTATION A
                     </Text>
                   </View>
@@ -235,7 +254,7 @@ export default function TodayScreen() {
                   <View style={{ flex: 1, gap: 4 }}>
                     <Text style={[TYPOGRAPHY.headlineLg, { color: colors.text }]}>
                       {nextRoutine?.name || 'Push A'}{' '}
-                      <Text style={{ color: colors.muted, fontWeight: '500' }}>
+                      <Text style={[TYPOGRAPHY.tabular, { color: colors.muted, fontWeight: '500' }]}>
                         35 min · {todayExercises.length || 3} moves
                       </Text>
                     </Text>
@@ -244,27 +263,30 @@ export default function TodayScreen() {
                       {activePlace?.name || 'Local Gym'}
                     </Text>
                   </View>
-                  <TouchableOpacity
-                    onPress={() => router.push('/(tabs)/train')}
-                    style={[
-                      styles.bodyIconBtn,
-                      { backgroundColor: colors.glassElevated, borderColor: colors.softEdge },
-                    ]}
-                  >
-                    <Accessibility size={18} color={colors.text} />
-                  </TouchableOpacity>
+                  <ScaleInCircle index={2}>
+                    <TouchableOpacity
+                      onPress={() => router.push('/(tabs)/train')}
+                      style={[
+                        styles.bodyIconBtn,
+                        { backgroundColor: colors.glassNeutral, borderColor: colors.softEdge },
+                      ]}
+                    >
+                      <Accessibility size={18} color={colors.lavender} />
+                    </TouchableOpacity>
+                  </ScaleInCircle>
                 </View>
 
                 <View style={{ gap: 8 }}>
                   <GlassButton
                     label="Start Workout"
-                    icon={<Play size={15} color={colors.onAccent} fill={colors.onAccent} />}
+                    variant="primary"
+                    icon={<Play size={15} color={colors.deepPurple} fill={colors.deepPurple} />}
                     onPress={() => router.push('/(tabs)/train')}
                   />
                   <GlassButton
                     label="Enter Grind Zone (Focus Mode)"
                     variant="secondary"
-                    icon={<Zap size={15} color={colors.accent} />}
+                    icon={<Zap size={15} color={colors.orchid} />}
                     onPress={() => {
                       if (todayExercises.length > 0) {
                         startLiveSession(
@@ -283,14 +305,14 @@ export default function TodayScreen() {
             </Rise>
           )}
 
-          {/* Your Crew & Weekly Rings + Week Dots */}
+          {/* Your Crew: Sweeping Progress Rings + Orchid Push + Zero-Red Week Dots */}
           {isVisible('crew_strip') && (
             <Rise index={3}>
               <GlassCard style={{ padding: cardPadding, gap: 14 }}>
                 <View style={styles.rowBetween}>
                   <View style={styles.rowGap8}>
                     <Text style={[TYPOGRAPHY.titleLg, { color: colors.text }]}>Your Crew</Text>
-                    <Text style={[TYPOGRAPHY.labelMd, TYPOGRAPHY.tabular, { color: colors.muted }]}>
+                    <Text style={[TYPOGRAPHY.labelMd, TYPOGRAPHY.tabular, { color: colors.lavender }]}>
                       {doneDays} / {settings.weeklyGoal}
                     </Text>
                   </View>
@@ -298,11 +320,18 @@ export default function TodayScreen() {
                 </View>
 
                 <View style={styles.crewGrid}>
-                  {crew.map((member) => {
+                  {crew.map((member, idx) => {
                     const avatarSrc =
                       CREW_IMAGES[member.avatarKey as keyof typeof CREW_IMAGES] || CREW_IMAGES.alex;
                     const selected = selectedCrewIds.includes(member.id);
                     const onTrack = member.sessionsDone >= member.weeklyGoal;
+                    const ringRatio = member.sessionsDone / Math.max(1, member.weeklyGoal);
+                    const ringColor = selected
+                      ? colors.lime
+                      : onTrack
+                      ? colors.orchid
+                      : colors.lavender;
+
                     return (
                       <TouchableOpacity
                         key={member.id}
@@ -310,17 +339,16 @@ export default function TodayScreen() {
                         onPress={() => toggleSelectCrew(member.id)}
                         style={styles.crewMember}
                       >
-                        <View
-                          style={[
-                            styles.avatarRing,
-                            {
-                              borderColor: selected || onTrack ? colors.accent : colors.softEdge,
-                              borderWidth: selected ? 2.5 : 2,
-                            },
-                          ]}
-                        >
-                          <Image source={avatarSrc} style={styles.crewAvatar} />
-                        </View>
+                        <ScaleInCircle index={idx + 3}>
+                          <SweepingProgressRing
+                            size={58}
+                            strokeWidth={2.8}
+                            progress={ringRatio}
+                            color={ringColor}
+                          >
+                            <Image source={avatarSrc} style={styles.crewAvatar} />
+                          </SweepingProgressRing>
+                        </ScaleInCircle>
                         <Text style={[TYPOGRAPHY.labelMd, { color: colors.text }]}>
                           {member.name}
                         </Text>
@@ -328,7 +356,7 @@ export default function TodayScreen() {
                           style={[
                             TYPOGRAPHY.labelSm,
                             TYPOGRAPHY.tabular,
-                            { color: onTrack ? colors.accent : colors.muted },
+                            { color: member.cheered ? colors.orchid : colors.muted },
                           ]}
                         >
                           {member.cheered ? 'Pushed ✓' : `${member.sessionsDone}/${member.weeklyGoal}`}
@@ -345,45 +373,58 @@ export default function TodayScreen() {
                     style={[
                       styles.crewActionBtn,
                       {
-                        backgroundColor: canCrewPush ? colors.glassElevated : colors.glassResting,
-                        borderColor: colors.softEdge,
-                        opacity: canCrewPush ? 1 : 0.6,
+                        backgroundColor: canCrewPush ? colors.orchid : colors.glassNeutral,
+                        opacity: canCrewPush ? 1 : 0.55,
                       },
                     ]}
                   >
-                    <Flame size={13} color={colors.accent} />
-                    <Text style={[TYPOGRAPHY.labelSm, { color: colors.text }]}>Push (1/d)</Text>
+                    <Flame size={13} color={canCrewPush ? colors.deepPurple : colors.muted} />
+                    <Text
+                      style={[
+                        TYPOGRAPHY.labelSm,
+                        { color: canCrewPush ? colors.deepPurple : colors.muted },
+                      ]}
+                    >
+                      Push (1/d)
+                    </Text>
                   </TouchableOpacity>
+
                   <TouchableOpacity
                     onPress={() => handleCrewAction('gym')}
                     activeOpacity={0.85}
                     style={[
                       styles.crewActionBtn,
                       {
-                        backgroundColor: isAtGym ? colors.glassElevated : colors.glassResting,
+                        backgroundColor: colors.glassNeutral,
                         borderColor: colors.softEdge,
-                        opacity: isAtGym ? 1 : 0.6,
+                        borderWidth: 1,
+                        opacity: isAtGym ? 1 : 0.55,
                       },
                     ]}
                   >
-                    <Dumbbell size={13} color={colors.accent} />
+                    <Dumbbell size={13} color={colors.lavender} />
                     <Text style={[TYPOGRAPHY.labelSm, { color: colors.text }]}>Come to Gym</Text>
                   </TouchableOpacity>
+
                   <TouchableOpacity
                     onPress={() => handleCrewAction('note')}
                     activeOpacity={0.85}
                     style={[
                       styles.crewActionBtn,
-                      { backgroundColor: colors.glassElevated, borderColor: colors.softEdge },
+                      {
+                        backgroundColor: colors.glassNeutral,
+                        borderColor: colors.softEdge,
+                        borderWidth: 1,
+                      },
                     ]}
                   >
-                    <MessageSquare size={13} color={colors.accent} />
+                    <MessageSquare size={13} color={colors.lavender} />
                     <Text style={[TYPOGRAPHY.labelSm, { color: colors.text }]}>Note</Text>
                   </TouchableOpacity>
                 </View>
 
                 {gateHint && (
-                  <Text style={[TYPOGRAPHY.bodySm, { color: colors.accent, textAlign: 'center' }]}>
+                  <Text style={[TYPOGRAPHY.bodySm, { color: colors.orchid, textAlign: 'center' }]}>
                     {gateHint}
                   </Text>
                 )}
@@ -395,32 +436,34 @@ export default function TodayScreen() {
                     return (
                       <View key={idx} style={styles.dayCol}>
                         <Text style={[TYPOGRAPHY.labelSm, { color: colors.muted }]}>{day}</Text>
-                        <View
-                          style={[
-                            styles.dayDot,
-                            {
-                              backgroundColor: done ? colors.accent : colors.glassNeutral,
-                              borderColor: done
-                                ? colors.accent
-                                : isToday
-                                ? colors.text
-                                : colors.softEdge,
-                            },
-                          ]}
-                        >
-                          {done ? (
-                            <Check size={13} color={colors.onAccent} strokeWidth={3} />
-                          ) : (
-                            <Text
-                              style={[
-                                TYPOGRAPHY.labelSm,
-                                { color: isToday ? colors.text : colors.muted },
-                              ]}
-                            >
-                              {isToday ? '5' : '·'}
-                            </Text>
-                          )}
-                        </View>
+                        <ScaleInCircle index={idx}>
+                          <View
+                            style={[
+                              styles.dayDot,
+                              {
+                                backgroundColor: done ? colors.lime : colors.glassNeutral,
+                                borderColor: done
+                                  ? colors.lime
+                                  : isToday
+                                  ? colors.lavender
+                                  : colors.softEdge,
+                              },
+                            ]}
+                          >
+                            {done ? (
+                              <Check size={13} color={colors.deepPurple} strokeWidth={3} />
+                            ) : (
+                              <Text
+                                style={[
+                                  TYPOGRAPHY.labelSm,
+                                  { color: isToday ? colors.lavender : colors.muted },
+                                ]}
+                              >
+                                {isToday ? '5' : '·'}
+                              </Text>
+                            )}
+                          </View>
+                        </ScaleInCircle>
                       </View>
                     );
                   })}
@@ -443,16 +486,18 @@ export default function TodayScreen() {
                   gap: 10,
                 }}
               >
-                <TouchableOpacity
-                  onPress={toggleJamPlay}
-                  style={[styles.playCircle, { backgroundColor: colors.glassElevated }]}
-                >
-                  {jamPlaying ? (
-                    <Pause size={14} color={colors.text} />
-                  ) : (
-                    <Play size={14} color={colors.text} />
-                  )}
-                </TouchableOpacity>
+                <ScaleInCircle index={0}>
+                  <TouchableOpacity
+                    onPress={toggleJamPlay}
+                    style={[styles.playCircle, { backgroundColor: colors.lavender }]}
+                  >
+                    {jamPlaying ? (
+                      <Pause size={14} color={colors.deepPurple} />
+                    ) : (
+                      <Play size={14} color={colors.deepPurple} />
+                    )}
+                  </TouchableOpacity>
+                </ScaleInCircle>
 
                 <View style={{ flex: 1 }}>
                   <Text style={[TYPOGRAPHY.labelMd, { color: colors.text }]} numberOfLines={1}>
@@ -470,6 +515,7 @@ export default function TodayScreen() {
                   <GlassPill
                     label={shareJam ? 'Shared' : 'Share'}
                     active={shareJam}
+                    tone="lavender"
                     onPress={() => setShareJam((v) => !v)}
                   />
                 </View>
@@ -477,7 +523,7 @@ export default function TodayScreen() {
             </Rise>
           )}
 
-          {/* Recent Sessions */}
+          {/* Recent Sessions (Lavender stats accents) */}
           <Rise index={5}>
             <GlassCard style={{ padding: cardPadding, gap: 12 }}>
               {recentSessions.slice(0, 3).map((sess, i) => (
@@ -494,7 +540,7 @@ export default function TodayScreen() {
                       {new Date(sess.dateIso).toLocaleDateString()} · {sess.setsCompleted} sets
                     </Text>
                   </View>
-                  <Text style={[TYPOGRAPHY.monoMd, TYPOGRAPHY.tabular, { color: colors.text }]}>
+                  <Text style={[TYPOGRAPHY.monoMd, TYPOGRAPHY.tabular, { color: colors.lavender }]}>
                     {Math.round(sess.totalVolumeKg).toLocaleString()} {settings.unit}
                   </Text>
                 </View>
@@ -503,13 +549,10 @@ export default function TodayScreen() {
           </Rise>
         </ScrollView>
 
-        {/* Send Note Modal */}
+        {/* Send Note Glass Sheet Modal */}
         <Modal visible={noteModalOpen} transparent animationType="fade">
           <View style={styles.modalBackdrop}>
-            <GlassCard
-              variant="elevated"
-              style={[styles.modalSheet, { backgroundColor: '#0D0E11', borderColor: colors.softEdge }]}
-            >
+            <GlassSurface style={styles.modalSheet}>
               <View style={styles.rowBetween}>
                 <Text style={[TYPOGRAPHY.headlineMd, { color: colors.text }]}>
                   Send Crew Note
@@ -537,7 +580,7 @@ export default function TodayScreen() {
                   TYPOGRAPHY.bodyMd,
                   {
                     color: colors.text,
-                    backgroundColor: colors.glassResting,
+                    backgroundColor: colors.card,
                     borderColor: colors.softEdge,
                     borderWidth: 1,
                     borderRadius: RADII.md,
@@ -549,6 +592,7 @@ export default function TodayScreen() {
               />
               <GlassButton
                 label="Send Note (+10 XP)"
+                variant="orchid"
                 onPress={async () => {
                   const targetId = selectedCrewIds[0] || crew[0]?.id;
                   if (targetId && noteText.trim()) {
@@ -557,7 +601,7 @@ export default function TodayScreen() {
                   setNoteModalOpen(false);
                 }}
               />
-            </GlassCard>
+            </GlassSurface>
           </View>
         </Modal>
       </SafeAreaView>
@@ -566,7 +610,14 @@ export default function TodayScreen() {
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  headerGlass: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: 24,
+  },
   rowGap8: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   iconCircle: {
@@ -581,7 +632,7 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: RADII.pill,
-    borderWidth: 1,
+    borderWidth: 1.5,
     overflow: 'hidden',
   },
   avatarHeaderImg: { width: '100%', height: '100%' },
@@ -611,21 +662,12 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   crewMember: { alignItems: 'center', gap: 5, flex: 1 },
-  avatarRing: {
-    width: 56,
-    height: 56,
-    borderRadius: RADII.pill,
-    padding: 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   crewAvatar: { width: 48, height: 48, borderRadius: RADII.pill },
   crewActionRow: { flexDirection: 'row', gap: 8 },
   crewActionBtn: {
     flex: 1,
     height: 36,
     borderRadius: RADII.pill,
-    borderWidth: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -661,13 +703,13 @@ const styles = StyleSheet.create({
   },
   modalBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.75)',
+    backgroundColor: 'rgba(0,0,0,0.72)',
     justifyContent: 'center',
     padding: 20,
   },
   modalSheet: {
     padding: 18,
     gap: 12,
-    borderRadius: RADII.xl,
+    borderRadius: 24,
   },
 });

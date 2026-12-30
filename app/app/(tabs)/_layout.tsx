@@ -1,10 +1,12 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Tabs, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { Home, Dumbbell, Zap, BarChart2 } from 'lucide-react-native';
 import { RADII, TYPOGRAPHY, useThemeColors } from '../../src/theme';
 import { useAppStore } from '../../src/store/useAppStore';
+import { GlassSurface } from '../../src/components/glass';
 
 const TAB_ITEMS = [
   { name: 'index', label: 'Today', Icon: Home },
@@ -18,6 +20,7 @@ function FloatingPillTabBar({ state, navigation }: any) {
   const colors = useThemeColors();
   const router = useRouter();
   const { appearance } = useAppStore();
+  const [barWidth, setBarWidth] = useState(0);
 
   const visibleTabs = TAB_ITEMS.filter((item) => {
     if (item.name === 'pulse' && appearance.hidePulseTab) return false;
@@ -26,6 +29,26 @@ function FloatingPillTabBar({ state, navigation }: any) {
   });
 
   const activeRouteName = state.routes[state.index]?.name;
+  const activeIdx = Math.max(
+    0,
+    visibleTabs.findIndex((t) => t.name === activeRouteName)
+  );
+
+  const tabWidth = barWidth > 0 ? (barWidth - 12) / Math.max(1, visibleTabs.length) : 0;
+  const slideX = useSharedValue(0);
+
+  useEffect(() => {
+    if (tabWidth > 0) {
+      slideX.value = withSpring(activeIdx * tabWidth, {
+        damping: 20,
+        stiffness: 220,
+      });
+    }
+  }, [activeIdx, tabWidth]);
+
+  const pillAnimStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: slideX.value }],
+  }));
 
   return (
     <View
@@ -35,48 +58,62 @@ function FloatingPillTabBar({ state, navigation }: any) {
         { bottom: Math.max(14, insets.bottom + 8) },
       ]}
     >
-      <View
-        style={[
-          styles.pill,
-          {
-            backgroundColor: 'rgba(14, 15, 18, 0.94)',
-            borderColor: colors.softEdge,
-          },
-        ]}
+      <GlassSurface
+        style={styles.pill}
+        intensity={32}
       >
-        {visibleTabs.map(({ name, label, Icon }) => {
-          const focused = activeRouteName === name;
-          const color = focused ? colors.accent : colors.muted;
-          return (
-            <TouchableOpacity
-              key={name}
-              activeOpacity={0.8}
-              onPress={() => {
-                if (navigation?.navigate) {
-                  navigation.navigate(name);
-                } else {
-                  router.navigate((name === 'index' ? '/(tabs)' : `/(tabs)/${name}`) as any);
-                }
-              }}
-              style={styles.tabBtn}
-            >
-              <Icon size={20} color={color} />
-              <Text
-                style={[
-                  TYPOGRAPHY.labelSm,
-                  {
-                    fontSize: 11,
-                    lineHeight: 14,
-                    color,
-                  },
-                ]}
+        <View
+          onLayout={(e) => setBarWidth(e.nativeEvent.layout.width)}
+          style={styles.innerRow}
+        >
+          {tabWidth > 0 && (
+            <Animated.View
+              pointerEvents="none"
+              style={[
+                styles.activeSlider,
+                {
+                  width: tabWidth,
+                  backgroundColor: colors.lime,
+                },
+                pillAnimStyle,
+              ]}
+            />
+          )}
+
+          {visibleTabs.map(({ name, label, Icon }) => {
+            const focused = activeRouteName === name;
+            const fg = focused ? colors.deepPurple : colors.muted;
+            return (
+              <TouchableOpacity
+                key={name}
+                activeOpacity={0.85}
+                onPress={() => {
+                  if (navigation?.navigate) {
+                    navigation.navigate(name);
+                  } else {
+                    router.navigate((name === 'index' ? '/(tabs)' : `/(tabs)/${name}`) as any);
+                  }
+                }}
+                style={styles.tabBtn}
               >
-                {label}
-              </Text>
-            </TouchableOpacity>
-          );
-        })}
-      </View>
+                <Icon size={19} color={fg} />
+                <Text
+                  style={[
+                    TYPOGRAPHY.labelSm,
+                    {
+                      fontSize: 11,
+                      lineHeight: 14,
+                      color: fg,
+                    },
+                  ]}
+                >
+                  {label}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+      </GlassSurface>
     </View>
   );
 }
@@ -121,11 +158,20 @@ const styles = StyleSheet.create({
     width: '100%',
     height: 64,
     borderRadius: RADII.pill,
-    borderWidth: 1,
+  },
+  innerRow: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-around',
-    paddingHorizontal: 8,
+    padding: 6,
+    position: 'relative',
+  },
+  activeSlider: {
+    position: 'absolute',
+    top: 6,
+    bottom: 6,
+    left: 6,
+    borderRadius: RADII.pill,
   },
   tabBtn: {
     flex: 1,
@@ -133,5 +179,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 3,
+    zIndex: 1,
   },
 });

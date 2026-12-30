@@ -11,10 +11,14 @@ import {
 } from '../../types/models';
 
 export const DEFAULT_APPEARANCE: AppearancePrefs = {
-  preset: 'Volt',
+  preset: 'Lime',
   bgColor: '#000000',
   textColor: '#F7F9FB',
-  accentColor: '#FCE554',
+  accentColor: '#C8F542',
+  limeColor: '#C8F542',
+  orchidColor: '#E86BE0',
+  lavenderColor: '#D9C8FF',
+  deepPurpleColor: '#2A0750',
   headingFont: 'Space Grotesk',
   bodyFont: 'Inter',
   numericFont: 'JetBrains Mono',
@@ -28,6 +32,10 @@ export const DEFAULT_APPEARANCE: AppearancePrefs = {
   grindShowAnimation: true,
   grindShowTimerBar: true,
   grindShowMusicPill: true,
+  showXpStrip: true,
+  showStreak: true,
+  showStickers: true,
+  showCelebrations: true,
   hidePulseTab: false,
   hideProgressTab: false,
 };

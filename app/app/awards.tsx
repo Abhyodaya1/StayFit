@@ -5,13 +5,23 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArrowLeft, Award, Flame, Lock, Trophy } from 'lucide-react-native';
 import { RADII, TYPOGRAPHY, useResponsive, useThemeColors } from '../src/theme';
 import { GlassCanvas, GlassCard, GlassPill } from '../src/components/glass';
+import { DieCutSticker, StickerId } from '../src/components/Stickers';
 import { useAppStore } from '../src/store/useAppStore';
 
 export default function AwardsScreen() {
   const router = useRouter();
   const colors = useThemeColors();
   const { pagePadding, cardPadding, cardGap } = useResponsive();
-  const { recentSessions, settings, triggerYoke } = useAppStore();
+  const { recentSessions, settings, appearance, triggerYoke } = useAppStore();
+
+  const stickerBook: { id: StickerId; label: string; unlocked: boolean; tilt: number }[] = [
+    { id: 'lifting-bear', label: 'Lifting Bear', unlocked: recentSessions.length >= 1, tilt: -6 },
+    { id: 'streak-flame', label: 'Streak Flame', unlocked: settings.streakDays >= 7, tilt: 5 },
+    { id: 'flexing-kettlebell', label: 'Flex Kettlebell', unlocked: totalSets >= 50, tilt: -4 },
+    { id: 'pr-bolt', label: 'PR Bolt', unlocked: settings.xp >= 1400, tilt: 6 },
+    { id: 'crew-crown', label: 'Crew Crown', unlocked: settings.elo >= 1200, tilt: -5 },
+    { id: 'hundred-club', label: '100 Club', unlocked: recentSessions.length >= 100, tilt: 4 },
+  ];
 
   const totalSets = recentSessions.reduce((a, s) => a + s.setsCompleted, 0);
   const medals = [
@@ -171,6 +181,30 @@ export default function AwardsScreen() {
               </GlassCard>
             ))}
           </View>
+
+          {appearance.showStickers !== false && (
+            <GlassCard style={{ padding: cardPadding, gap: 14 }}>
+              <View style={styles.rowBetween}>
+                <Text style={[TYPOGRAPHY.titleLg, { color: colors.text }]}>Sticker Book</Text>
+                <Text style={[TYPOGRAPHY.labelSm, { color: colors.lavender }]}>
+                  {stickerBook.filter((s) => s.unlocked).length} / {stickerBook.length} collected
+                </Text>
+              </View>
+              <View style={styles.stickerGrid}>
+                {stickerBook.map((st) => (
+                  <View key={st.id} style={styles.stickerCell}>
+                    <DieCutSticker
+                      id={st.id}
+                      size={86}
+                      tiltDeg={st.tilt}
+                      locked={!st.unlocked}
+                      label={st.label}
+                    />
+                  </View>
+                ))}
+              </View>
+            </GlassCard>
+          )}
         </ScrollView>
       </SafeAreaView>
     </GlassCanvas>
@@ -200,4 +234,15 @@ const styles = StyleSheet.create({
   },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, justifyContent: 'space-between' },
   circle: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center' },
+  stickerGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    gap: 12,
+  },
+  stickerCell: {
+    width: '30%',
+    alignItems: 'center',
+    paddingVertical: 4,
+  },
 });

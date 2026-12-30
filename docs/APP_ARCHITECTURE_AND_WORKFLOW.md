@@ -21,32 +21,24 @@ flowchart TD
 
 ---
 
-## 2. Design System — Smoked Glassmorphism (`app/src/theme/*`)
+## 2. Design System — Lime / Orchid / Lavender Borderless Liquid Glass (`app/src/theme/*`)
 
 ### 2.1 Color Palette (`app/src/theme/colors.ts`)
-- **Deep Abyssal Teal (`#062121`):** Primary canvas start + dark text on gold CTAs.
-- **Smoked Charcoal-Olive (`#181810`):** Primary canvas end (`135deg` diagonal gradient).
-- **Warm Champagne Gold (`#E4DCAD`):** Primary CTAs, active tabs, active pills, completed streak days, highlighted muscles, `RestGlow` flash, and PR curves.
-- **Crisp Soft White (`#EEEEEE`):** Primary text, lift numbers, icons.
-- **Supporting Tokens:**
-  - `mutedText`: `#A8B0B0`
-  - `deepTealContainer`: `#0B3B3B`
-  - `glassResting`: `rgba(238, 238, 238, 0.06)`
-  - `glassElevated`: `rgba(238, 238, 238, 0.10)`
-  - `glassBlankNeutral`: `rgba(238, 238, 238, 0.04)` (Zero-Red Rule: missed/unlogged days stay calm neutral)
-  - `glassBorderTopLeft`: `rgba(228, 220, 173, 0.28)` fading to `glassBorderBottomRight`: `rgba(238, 238, 238, 0.04)`
+- **Pure OLED Black (`#000000`):** Primary canvas background across all screens, modals, and **Grind Zone**.
+- **Dark Card (`#1C1822`):** Elevated cards and glass fallbacks.
+- **Crisp Off-White (`#F7F9FB`) & Muted Grey (`#939393`):** Primary text and secondary labels.
+- **Lime (`#C8F542`):** Main focus, XP, active tab slider, and primary CTA buttons (strictly one per section).
+- **Orchid (`#E86BE0`):** Streaks, Cheer/Push, and level-up celebrations.
+- **Lavender (`#D9C8FF`):** Stats and secondary highlight cards.
+- **Deep Purple (`#2A0750`):** High-contrast text and icons on Lime, Orchid, and Lavender.
+- **Zero-Red Rule:** Rest and missed days remain calm frosted neutral (`rgba(247, 249, 251, 0.05)`).
 
 ### 2.2 Typography (`app/src/theme/typography.ts`)
-- **Display & Headings:** `Space Grotesk` (`SpaceGrotesk_600SemiBold`, `SpaceGrotesk_700Bold`)
-- **Body & Labels:** `Inter` (`Inter_400Regular`, `Inter_500Medium`, `Inter_600SemiBold`)
-- **Numeric / Timers / Weights / Dates:** `JetBrains Mono` (`JetBrainsMono_500Medium`, `JetBrainsMono_600SemiBold`, `JetBrainsMono_700Bold`) with `fontVariant: ['tabular-nums']`
+- **Heading, Body & Numeric Fonts:** Independently customizable in `/personalize` across 10 choices (`Space Grotesk`, `Inter`, `JetBrains Mono`, `Plus Jakarta Sans`, `DM Sans`, `Poppins`, `Nunito`, `Rubik`, `Oswald`, `Russo One`) with `fontVariant: ['tabular-nums']` on numeric readouts.
 
-### 2.3 Responsive & Glass Primitives
-- `useResponsive()` (`app/src/theme/responsive.ts`): Adapts `pagePadding`, `cardPadding`, `cardGap`, and `isCompact` / `isWide` dynamically across `360px`, `390px`, and `430px+` viewports.
-- `GlassCanvas`: 135deg gradient + ambient `#E4DCAD` (11%) & `#0B3B3B` (22%) radial glows + `24px` micro-dot SVG grid.
-- `GlassCard`: `resting`, `elevated`, and `neutral` frosted containers.
-- `GlassPill`: Active (`#E4DCAD`) and idle frosted pill chips with haptic selection feedback.
-- `GlassButton`: Primary (`#E4DCAD` bg / `#062121` text) and secondary frosted pill buttons.
+### 2.3 Liquid Glass, Motion & Loud Rewards
+- **Liquid Glass (`GlassSurface.tsx`):** Uses `expo-glass-effect` on iOS 26+, `expo-blur` (`dimezisBlurView`) elsewhere on native, and translucent `#1C1822` on Web.
+- **Gamification & Stickers (`CelebrationOverlay.tsx`, `Stickers.tsx`):** Reusable celebration system (XP bounce + flying stars, set-check burst, Day Complete line-by-line XP + growing flame + sliding rank, level-up confetti, Cheer pulse ring, PR/medal sticker slap) plus die-cut SVG Sticker Book inside **Awards**. Celebrations are suppressed in **Grind Zone** and queued until exit. Respects `reduce-motion`, and haptics/glass fail safely on Web.
 
 ---
 

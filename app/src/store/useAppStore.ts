@@ -26,8 +26,9 @@ import {
   settingsRepo,
   workoutRepo,
 } from '../db/repos';
-import { calculateNextElo } from '../utils/elo';
+import { calculateNextElo, getEloTier } from '../utils/elo';
 import { CREW_JAMS_PLAYLIST } from '../services/music';
+import { CelebrationEvent } from '../components/CelebrationOverlay';
 
 export interface LiveSetState {
   setNum: number;
@@ -76,6 +77,9 @@ interface AppState {
   scannedGear: string[];
   liveSession: LiveSessionState | null;
   yokeToast: { message: string; xp: number } | null;
+  inGrindZone: boolean;
+  celebrationQueue: CelebrationEvent[];
+  activeCelebration: CelebrationEvent | null;
 
   initApp: () => Promise<void>;
   refreshData: () => Promise<void>;
@@ -99,7 +103,10 @@ interface AppState {
   ) => Promise<void>;
   triggerYoke: (label: string, xpGain?: number) => Promise<void>;
   clearYokeToast: () => void;
-  awardXp: (xpGain: number) => Promise<void>;
+  awardXp: (xpGain: number, label?: string) => Promise<void>;
+  setInGrindZone: (inGrind: boolean) => void;
+  enqueueCelebration: (evt: Omit<CelebrationEvent, 'id'>) => void;
+  dismissCelebration: () => void;
 
   toggleJamPlay: () => void;
   nextJam: () => void;
@@ -168,6 +175,9 @@ export const useAppStore = create<AppState>((set, get) => ({
   scannedGear: [],
   liveSession: null,
   yokeToast: null,
+  inGrindZone: false,
+  celebrationQueue: [],
+  activeCelebration: null,
 
   initApp: async () => {
     await ensureSeeded(false);
@@ -270,12 +280,11 @@ export const useAppStore = create<AppState>((set, get) => ({
     await crewRepo.cheerMember(id);
     const nextXp = get().settings.xp + 15;
     await settingsRepo.set('xp', nextXp);
+    const msg = `Pushed ${member?.name || 'Crew'}!`;
     set({
-      yokeToast: {
-        message: `Pushed ${member?.name || 'Crew'}!`,
-        xp: 15,
-      },
+      yokeToast: { message: msg, xp: 15 },
     });
+    get().enqueueCelebration({ kind: 'cheer', title: msg, xp: 15 });
     await get().refreshData();
   },
 
@@ -293,26 +302,24 @@ export const useAppStore = create<AppState>((set, get) => ({
     await crewRepo.cheerAll();
     const nextXp = get().settings.xp + 25;
     await settingsRepo.set('xp', nextXp);
+    const msg = `Pushed ${unpushed.length} Crew members!`;
     set({
-      yokeToast: {
-        message: `Pushed ${unpushed.length} Crew members!`,
-        xp: 25,
-      },
+      yokeToast: { message: msg, xp: 25 },
     });
+    get().enqueueCelebration({ kind: 'cheer', title: msg, xp: 25 });
     await get().refreshData();
   },
 
   sendCrewNote: async (memberId, noteText) => {
     const member = get().crew.find((m) => m.id === memberId);
+    const msg = `Note sent to ${member?.name || 'Crew'}`;
     set((s) => ({
       crew: s.crew.map((m) => (m.id === memberId ? { ...m, note: noteText } : m)),
-      yokeToast: {
-        message: `Note sent to ${member?.name || 'Crew'}: "${noteText}"`,
-        xp: 10,
-      },
+      yokeToast: { message: `${msg}: "${noteText}"`, xp: 10 },
     }));
     const nextXp = get().settings.xp + 10;
     await settingsRepo.set('xp', nextXp);
+    get().enqueueCelebration({ kind: 'xp', title: msg, xp: 10 });
   },
 
   saveRoutine: async (name, muscles, exerciseIds, dayOfWeek = null) => {
@@ -334,14 +341,59 @@ export const useAppStore = create<AppState>((set, get) => ({
       settings: { ...get().settings, xp: nextXp },
       yokeToast: { message: label, xp: xpGain },
     });
+    get().enqueueCelebration({ kind: 'cheer', title: label, xp: xpGain });
   },
 
   clearYokeToast: () => set({ yokeToast: null }),
 
-  awardXp: async (xpGain) => {
+  awardXp: async (xpGain, label = 'PR Achieved') => {
     const nextXp = get().settings.xp + xpGain;
     await settingsRepo.set('xp', nextXp);
     set({ settings: { ...get().settings, xp: nextXp } });
+    get().enqueueCelebration({
+      kind: 'pr_medal',
+      title: label,
+      xp: xpGain,
+      stickerId: 'pr-bolt',
+    });
+  },
+
+  setInGrindZone: (inGrindZone) => {
+    set({ inGrindZone });
+    if (!inGrindZone) {
+      const q = get().celebrationQueue;
+      if (q.length > 0 && get().appearance.showCelebrations !== false) {
+        const [first, ...rest] = q;
+        set({ activeCelebration: first, celebrationQueue: rest });
+      }
+    }
+  },
+
+  enqueueCelebration: (evt) => {
+    const full: CelebrationEvent = {
+      ...evt,
+      id: `cel-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    };
+    if (get().appearance.showCelebrations === false) return;
+    if (get().inGrindZone) {
+      set((s) => ({ celebrationQueue: [...s.celebrationQueue, full] }));
+      return;
+    }
+    if (!get().activeCelebration) {
+      set({ activeCelebration: full });
+    } else {
+      set((s) => ({ celebrationQueue: [...s.celebrationQueue, full] }));
+    }
+  },
+
+  dismissCelebration: () => {
+    const q = get().celebrationQueue;
+    if (q.length > 0 && !get().inGrindZone) {
+      const [first, ...rest] = q;
+      set({ activeCelebration: first, celebrationQueue: rest });
+    } else {
+      set({ activeCelebration: null });
+    }
   },
 
   toggleJamPlay: () => set((s) => ({ jamPlaying: !s.jamPlaying })),
@@ -539,18 +591,35 @@ export const useAppStore = create<AppState>((set, get) => ({
       setRows
     );
 
+    const prevTier = getEloTier(settings.elo);
     const { nextElo, delta } = calculateNextElo(settings.elo, {
       sessionsThisWeek: weeklyDoneCount + 1,
       weeklyGoal: settings.weeklyGoal,
       plannedBreak: settings.readiness === 'protect',
       prHit: setsCompleted >= 3,
     });
+    const nextTier = getEloTier(nextElo);
     await settingsRepo.set('elo', nextElo);
     await settingsRepo.set('eloDelta', settings.eloDelta + delta);
     await settingsRepo.set('xp', settings.xp + 60);
 
-    set({ liveSession: null });
+    set({ liveSession: null, inGrindZone: false });
     await refreshData();
+    if (nextTier.stage > prevTier.stage) {
+      get().enqueueCelebration({
+        kind: 'level_up',
+        title: `Tier Up: ${nextTier.name}`,
+        xp: 60,
+        stickerId: 'crew-crown',
+      });
+    } else {
+      get().enqueueCelebration({
+        kind: 'xp',
+        title: 'Workout Complete',
+        xp: 60,
+        stickerId: 'lifting-bear',
+      });
+    }
     return {
       id: sessionId,
       title: liveSession.title,

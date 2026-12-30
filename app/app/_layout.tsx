@@ -21,10 +21,13 @@ import {
 } from '@expo-google-fonts/jetbrains-mono';
 import { COLORS } from '../src/theme';
 import { useAppStore } from '../src/store/useAppStore';
+import { CelebrationOverlay } from '../src/components/CelebrationOverlay';
 
 export default function RootLayout() {
   const ready = useAppStore((s) => s.ready);
   const initApp = useAppStore((s) => s.initApp);
+  const activeCelebration = useAppStore((s) => s.activeCelebration);
+  const dismissCelebration = useAppStore((s) => s.dismissCelebration);
 
   const [fontsLoaded] = useFonts({
     SpaceGrotesk_600SemiBold,
@@ -57,7 +60,7 @@ export default function RootLayout() {
   }
 
   return (
-    <GestureHandlerRootView style={{ flex: 1, backgroundColor: '#041616' }}>
+    <GestureHandlerRootView style={{ flex: 1, backgroundColor: COLORS.bg }}>
       <SafeAreaProvider>
         <StatusBar style="light" />
         <View
@@ -70,9 +73,10 @@ export default function RootLayout() {
           <Stack
             screenOptions={{
               headerShown: false,
-              contentStyle: { backgroundColor: COLORS.abyssalTeal },
+              contentStyle: { backgroundColor: COLORS.bg },
             }}
           />
+          <CelebrationOverlay event={activeCelebration} onDone={dismissCelebration} />
         </View>
       </SafeAreaProvider>
     </GestureHandlerRootView>

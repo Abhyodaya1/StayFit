@@ -21,6 +21,16 @@ export function resolveFontFamily(choice: string, bold = false): string {
       return bold ? FONT_FAMILIES.interSemiBold : FONT_FAMILIES.interMedium;
     case 'DM Sans':
       return bold ? FONT_FAMILIES.interMedium : FONT_FAMILIES.interRegular;
+    case 'Poppins':
+      return bold ? FONT_FAMILIES.spaceGroteskBold : FONT_FAMILIES.interSemiBold;
+    case 'Nunito':
+      return bold ? FONT_FAMILIES.interSemiBold : FONT_FAMILIES.interRegular;
+    case 'Rubik':
+      return bold ? FONT_FAMILIES.spaceGroteskSemiBold : FONT_FAMILIES.interMedium;
+    case 'Oswald':
+      return bold ? FONT_FAMILIES.spaceGroteskBold : FONT_FAMILIES.spaceGroteskSemiBold;
+    case 'Russo One':
+      return FONT_FAMILIES.spaceGroteskBold;
     case 'Inter':
     default:
       return bold ? FONT_FAMILIES.interSemiBold : FONT_FAMILIES.interRegular;

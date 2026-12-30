@@ -7,7 +7,17 @@ export type GoalMode = 'cut' | 'bulk' | 'maintain' | 'protect';
 export type PulseAudience = 'Anonymous' | 'Crew' | 'My Gym' | 'Everyone';
 export type PulseReaction = 'Respect' | 'Inspired' | 'Felt that';
 export type TodayBlockId = 'elo_pill' | 'session_hero' | 'readiness_pill' | 'crew_strip' | 'music_strip';
-export type FontChoice = 'Inter' | 'Space Grotesk' | 'Plus Jakarta Sans' | 'JetBrains Mono' | 'DM Sans';
+export type FontChoice =
+  | 'Inter'
+  | 'Space Grotesk'
+  | 'Plus Jakarta Sans'
+  | 'JetBrains Mono'
+  | 'DM Sans'
+  | 'Poppins'
+  | 'Nunito'
+  | 'Rubik'
+  | 'Oswald'
+  | 'Russo One';
 
 export interface Exercise {
   id: string;
@@ -141,10 +151,14 @@ export interface GymPoolMemberRow {
 }
 
 export interface AppearancePrefs {
-  preset: 'Volt' | 'Champagne' | 'Monochrome' | 'Signal Mint' | 'Custom';
+  preset: 'Lime' | 'Volt' | 'Champagne' | 'Monochrome' | 'Signal Mint' | 'Custom';
   bgColor: string;
   textColor: string;
   accentColor: string;
+  limeColor: string;
+  orchidColor: string;
+  lavenderColor: string;
+  deepPurpleColor: string;
   headingFont: FontChoice;
   bodyFont: FontChoice;
   numericFont: FontChoice;
@@ -152,6 +166,10 @@ export interface AppearancePrefs {
   grindShowAnimation: boolean;
   grindShowTimerBar: boolean;
   grindShowMusicPill: boolean;
+  showXpStrip: boolean;
+  showStreak: boolean;
+  showStickers: boolean;
+  showCelebrations: boolean;
   hidePulseTab: boolean;
   hideProgressTab: boolean;
 }

@@ -1,13 +1,13 @@
 import React from 'react';
 import { StyleProp, StyleSheet, Text, TextStyle, TouchableOpacity, View, ViewStyle } from 'react-native';
 import * as Haptics from 'expo-haptics';
-import { COLORS, RADII, TYPOGRAPHY } from '../../theme';
-import { useThemeColors } from '../../theme/colors';
+import { RADII, TYPOGRAPHY, useThemeColors } from '../../theme';
 
 interface GlassPillProps {
   label?: string;
   children?: React.ReactNode;
   active?: boolean;
+  tone?: 'lime' | 'orchid' | 'lavender';
   onPress?: () => void;
   style?: StyleProp<ViewStyle>;
   textStyle?: StyleProp<TextStyle>;
@@ -18,12 +18,20 @@ export function GlassPill({
   label,
   children,
   active = false,
+  tone = 'lime',
   onPress,
   style,
   textStyle,
   icon,
 }: GlassPillProps) {
-  const { accent, onAccent, text } = useThemeColors();
+  const colors = useThemeColors();
+  const activeBg =
+    tone === 'orchid'
+      ? colors.orchid
+      : tone === 'lavender'
+      ? colors.lavender
+      : colors.lime;
+  const activeFg = colors.deepPurple;
 
   const content = children ?? (
     <View style={styles.row}>
@@ -32,7 +40,7 @@ export function GlassPill({
         <Text
           style={[
             TYPOGRAPHY.labelSm,
-            { color: active ? onAccent : text },
+            { color: active ? activeFg : colors.text },
             textStyle,
           ]}
         >
@@ -45,8 +53,8 @@ export function GlassPill({
   const containerStyle = [
     styles.base,
     active
-      ? { backgroundColor: accent, borderColor: accent }
-      : styles.idle,
+      ? { backgroundColor: activeBg, borderColor: activeBg }
+      : { backgroundColor: colors.glassPill, borderColor: colors.softEdge },
     style,
   ];
 
@@ -72,14 +80,9 @@ const styles = StyleSheet.create({
   base: {
     borderRadius: RADII.pill,
     borderWidth: 1,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  idle: {
-    backgroundColor: COLORS.glassPill,
-    borderColor: COLORS.pillBorder,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    alignSelf: 'flex-start',
   },
   row: {
     flexDirection: 'row',

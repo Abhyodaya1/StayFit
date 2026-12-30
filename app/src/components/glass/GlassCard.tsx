@@ -1,8 +1,8 @@
 import React from 'react';
 import { StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
-import { COLORS, RADII } from '../../theme';
+import { COLORS, RADII, useThemeColors } from '../../theme';
 
-export type GlassVariant = 'resting' | 'elevated' | 'neutral';
+export type GlassVariant = 'resting' | 'elevated' | 'neutral' | 'lavender';
 
 interface GlassCardProps {
   children: React.ReactNode;
@@ -11,45 +11,41 @@ interface GlassCardProps {
 }
 
 /**
- * A4. Soft Borderless Glass Pass:
- * Resting rgba(247,249,251,0.045), Elevated 0.08, soft 1px rgba(238,238,238,0.09) edge.
+ * Radius 24 dark cards (#1C1822) or Lavender (#D9C8FF) secondary highlight cards.
+ * No heavy borders; soft 1px top-left edge.
  */
 export function GlassCard({ children, variant = 'resting', style }: GlassCardProps) {
-  const variantStyle =
-    variant === 'elevated'
-      ? styles.elevated
+  const colors = useThemeColors();
+
+  const variantStyle: ViewStyle =
+    variant === 'lavender'
+      ? {
+          backgroundColor: colors.lavender,
+          borderColor: colors.lavender,
+        }
+      : variant === 'elevated'
+      ? {
+          backgroundColor: colors.card,
+          borderColor: colors.elevatedEdge,
+        }
       : variant === 'neutral'
-      ? styles.neutral
-      : styles.resting;
+      ? {
+          backgroundColor: colors.glassNeutral,
+          borderColor: COLORS.neutralBorder,
+          borderRadius: RADII.md,
+        }
+      : {
+          backgroundColor: colors.card,
+          borderColor: colors.softEdge,
+        };
 
   return <View style={[styles.base, variantStyle, style]}>{children}</View>;
 }
 
 const styles = StyleSheet.create({
   base: {
-    borderRadius: RADII.lg,
+    borderRadius: 24,
     borderWidth: 1,
     overflow: 'hidden',
-  },
-  resting: {
-    backgroundColor: COLORS.glassResting,
-    borderColor: COLORS.glassBorderResting,
-    borderTopColor: COLORS.glassBorderTopLeft,
-    borderLeftColor: COLORS.glassBorderTopLeft,
-    borderBottomColor: COLORS.glassBorderBottomRight,
-    borderRightColor: COLORS.glassBorderBottomRight,
-  },
-  elevated: {
-    backgroundColor: COLORS.glassElevated,
-    borderColor: COLORS.glassBorderElevated,
-    borderTopColor: COLORS.glassBorderTopLeft,
-    borderLeftColor: COLORS.glassBorderTopLeft,
-    borderBottomColor: COLORS.glassBorderBottomRight,
-    borderRightColor: COLORS.glassBorderBottomRight,
-  },
-  neutral: {
-    backgroundColor: COLORS.glassBlankNeutral,
-    borderColor: COLORS.neutralBorder,
-    borderRadius: RADII.md,
   },
 });
