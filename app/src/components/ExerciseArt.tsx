@@ -19,14 +19,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { Dumbbell } from 'lucide-react-native';
 import { COLORS, RADII, useThemeColors } from '../theme';
-
-interface ArtEntry {
-  viewBox: string;
-  frames: string[];
-}
-
-// eslint-disable-next-line @typescript-eslint/no-var-requires
-const ART_MAP = require('../data/exerciseArt.json') as Record<string, ArtEntry>;
+import { useExerciseArtEntry } from './ExerciseArt.data';
 
 /**
  * Animated vector exercise demo ported from GymMane's assets/art/*.txt
@@ -46,7 +39,7 @@ export function ExerciseArt({
 }) {
   const { accent } = useThemeColors();
   const activeColor = muted ? COLORS.softWhite : accent;
-  const entry = slug ? ART_MAP[slug] : undefined;
+  const entry = useExerciseArtEntry(slug);
   const frames = entry?.frames;
   const viewBox = entry?.viewBox || '0 0 1024 1024';
 
