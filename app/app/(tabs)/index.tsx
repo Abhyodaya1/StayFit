@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Image, Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { LinearGradient } from 'expo-linear-gradient';
 import {
   Play,
   Pause,
@@ -11,7 +12,6 @@ import {
   Check,
   MapPin,
   Dumbbell,
-  Accessibility,
   MessageSquare,
   X,
   Zap,
@@ -27,7 +27,6 @@ import {
 import { CrewStatusStrip } from '../../src/components/CrewStatusStrip';
 import {
   ScaleInCircle,
-  StreakFirePulse,
   SweepingProgressRing,
 } from '../../src/components/GamificationEffects';
 import { Rise } from '../../src/components/Rise';
@@ -47,7 +46,7 @@ const READINESS_OPTIONS: { id: ReadinessMode; label: string }[] = [
 export default function TodayScreen() {
   const router = useRouter();
   const colors = useThemeColors();
-  const { pagePadding, cardPadding, cardGap, isCompact } = useResponsive();
+  const { width, pagePadding, cardPadding, cardGap, isCompact } = useResponsive();
   const {
     settings,
     appearance,
@@ -88,6 +87,7 @@ export default function TodayScreen() {
   const doneDays = Math.min(settings.weeklyGoal, weeklyDoneCount);
   const currentJam = CREW_JAMS_PLAYLIST[jamIdx % CREW_JAMS_PLAYLIST.length];
   const visibleBlocks = (appearance.todayBlocks || []).filter((b) => b.visible);
+  const isVisible = (id: string) => visibleBlocks.some((b) => b.id === id);
 
   const toggleSelectCrew = (id: string) => {
     setSelectedCrewIds((prev) =>
@@ -129,422 +129,478 @@ export default function TodayScreen() {
     }
   };
 
-  const isVisible = (id: string) => visibleBlocks.some((b) => b.id === id);
+  // Hero carousel geometry: peek next card 20pt from right when >1 routine exists
+  const containerW = Math.min(width, 440);
+  const contentW = containerW - pagePadding * 2;
+  const hasMultipleRoutines = routines.length > 1;
+  const heroCardW = hasMultipleRoutines ? contentW - 30 : contentW;
+
+  const renderHeroCard = (rt: typeof routines[number], idx: number) => {
+    const isPrimary = idx === 0;
+    const moveCount = isPrimary ? todayExercises.length || rt.exerciseIds.length : rt.exerciseIds.length;
+    return (
+      <View
+        key={rt.id}
+        style={[
+          styles.heroOuter,
+          { width: heroCardW, marginTop: 12 },
+        ]}
+      >
+        {/* Inner clipped gradient card */}
+        <View style={styles.heroClip}>
+          <LinearGradient
+            colors={[colors.accentStart, colors.accentEnd]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={StyleSheet.absoluteFill}
+          />
+          {/* Dark scrim behind light text on pink/coral gradient */}
+          <LinearGradient
+            pointerEvents="none"
+            colors={[colors.heroScrimTop, colors.heroScrimBottom]}
+            start={{ x: 0.5, y: 0 }}
+            end={{ x: 0.5, y: 1 }}
+            style={StyleSheet.absoluteFill}
+          />
+
+          <View style={styles.heroBody}>
+            {isPrimary && isVisible('readiness_pill') && (
+              <View style={styles.segmentWrap}>
+                {READINESS_OPTIONS.map((opt) => {
+                  const active = settings.readiness === opt.id;
+                  return (
+                    <TouchableOpacity
+                      key={opt.id}
+                      activeOpacity={0.85}
+                      onPress={() => setReadiness(opt.id)}
+                      style={[
+                        styles.segmentBtn,
+                        {
+                          backgroundColor: active
+                            ? colors.text
+                            : 'rgba(14, 16, 18, 0.38)',
+                        },
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          TYPOGRAPHY.labelSm,
+                          { color: active ? colors.bg : colors.text },
+                        ]}
+                      >
+                        {opt.label}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            )}
+
+            <View style={{ gap: SPACING.xs }}>
+              <Text
+                style={[
+                  isCompact ? TYPOGRAPHY.displayLgMobile : TYPOGRAPHY.displayLg,
+                  { color: colors.text },
+                ]}
+                numberOfLines={1}
+              >
+                {rt.name}
+              </Text>
+              <Text style={[TYPOGRAPHY.bodyMd, { color: colors.text, opacity: 0.88 }]}>
+                {rt.muscles.join(', ')} · {moveCount} moves · {activePlace?.name || 'Local Gym'}
+              </Text>
+            </View>
+
+            <View style={styles.heroActions}>
+              {isPrimary ? (
+                <>
+                  <TouchableOpacity
+                    activeOpacity={0.86}
+                    onPress={() => router.push('/(tabs)/train')}
+                    style={[styles.heroPrimaryBtn, { backgroundColor: colors.text }]}
+                  >
+                    <Play size={15} color={colors.bg} fill={colors.bg} />
+                    <Text style={[TYPOGRAPHY.labelLg, { color: colors.bg }]}>
+                      Start Workout
+                    </Text>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    activeOpacity={0.85}
+                    onPress={() => {
+                      if (todayExercises.length > 0) {
+                        startLiveSession(rt.name, todayExercises, rt.id);
+                        router.push('/session?grind=1');
+                      } else {
+                        router.push('/(tabs)/train');
+                      }
+                    }}
+                    style={[styles.heroSecondaryBtn, { backgroundColor: 'rgba(14, 16, 18, 0.45)' }]}
+                  >
+                    <Zap size={14} color={colors.text} />
+                    <Text style={[TYPOGRAPHY.labelMd, { color: colors.text }]}>Grind</Text>
+                  </TouchableOpacity>
+                </>
+              ) : (
+                <TouchableOpacity
+                  activeOpacity={0.85}
+                  onPress={async () => {
+                    const list = await exerciseRepo.getByIds(rt.exerciseIds);
+                    if (list.length > 0) {
+                      startLiveSession(rt.name, list, rt.id);
+                      router.push('/session');
+                    }
+                  }}
+                  style={[styles.heroSecondaryBtn, { backgroundColor: 'rgba(14, 16, 18, 0.45)' }]}
+                >
+                  <Play size={14} color={colors.text} />
+                  <Text style={[TYPOGRAPHY.labelMd, { color: colors.text }]}>Preview</Text>
+                </TouchableOpacity>
+              )}
+            </View>
+          </View>
+        </View>
+
+        {/* OVERLAP 1: Solid Lime progress badge straddling top-right edge (outside overflow-hidden) */}
+        {isPrimary && (
+          <TouchableOpacity
+            activeOpacity={0.88}
+            onPress={() => router.push('/awards')}
+            style={[
+              styles.limeOverlapBadge,
+              { backgroundColor: colors.progressLime },
+            ]}
+          >
+            <Text style={[TYPOGRAPHY.labelSm, TYPOGRAPHY.tabular, { color: colors.onProgressLime }]}>
+              {doneDays} / {settings.weeklyGoal} wk
+            </Text>
+          </TouchableOpacity>
+        )}
+      </View>
+    );
+  };
 
   return (
     <GlassCanvas>
       <SafeAreaView style={{ flex: 1 }} edges={['top']}>
         <ScrollView
           contentContainerStyle={{
-            paddingHorizontal: pagePadding,
-            paddingTop: 12,
+            paddingTop: SPACING.md,
             paddingBottom: 112,
-            gap: cardGap,
           }}
           showsVerticalScrollIndicator={false}
         >
-          {/* Header with Glass Surface + Orchid Streak Pill + Staggered Circular Buttons */}
-          <Rise index={0}>
-            <GlassSurface style={styles.headerGlass}>
-              <View style={styles.rowGap8}>
-                <Text
-                  style={[
-                    isCompact ? TYPOGRAPHY.displayLgMobile : TYPOGRAPHY.headlineLg,
-                    { color: colors.text },
-                  ]}
-                >
-                  Today
-                </Text>
-                {appearance.showStreak !== false && (
-                  <GlassPill
-                    label={`${settings.streakDays}d`}
-                    icon={
-                      <StreakFirePulse>
-                        <Flame size={12} color={colors.accentStart} />
-                      </StreakFirePulse>
-                    }
-                    onPress={() => router.push('/awards')}
-                  />
-                )}
-                <GlassPill
-                  label={activePlace?.name || 'Local Gym'}
-                  icon={<MapPin size={12} color={colors.muted} />}
-                  onPress={() => router.push('/places')}
-                />
-              </View>
-
-              <View style={styles.rowGap8}>
-                <ScaleInCircle index={0}>
-                  <TouchableOpacity
-                    onPress={() => router.push('/personalize')}
+          {/* Header (Floating Glass + Quiet Secondary Controls) */}
+          <View style={{ paddingHorizontal: pagePadding, gap: cardGap }}>
+            <Rise index={0}>
+              <GlassSurface style={styles.headerGlass}>
+                <View style={styles.rowGap8}>
+                  <Text
                     style={[
-                      styles.iconCircle,
-                      { backgroundColor: colors.card, borderColor: colors.softEdge },
+                      isCompact ? TYPOGRAPHY.headlineLg : TYPOGRAPHY.displayLgMobile,
+                      { color: colors.text },
                     ]}
                   >
-                    <SlidersHorizontal size={16} color={colors.text} />
-                  </TouchableOpacity>
-                </ScaleInCircle>
-                <ScaleInCircle index={1}>
-                  <TouchableOpacity
-                    onPress={() => router.push('/profile')}
-                    style={[styles.avatarHeader, { borderColor: colors.lavender }]}
-                  >
-                    <Image source={CREW_IMAGES.maya} style={styles.avatarHeaderImg} />
-                  </TouchableOpacity>
-                </ScaleInCircle>
-              </View>
-            </GlassSurface>
-          </Rise>
+                    Today
+                  </Text>
+                  <GlassPill
+                    label={activePlace?.name || 'Local Gym'}
+                    icon={<MapPin size={12} color={colors.muted} />}
+                    onPress={() => router.push('/places')}
+                  />
+                </View>
 
-          {/* Gamification Status Strip + Particle Burst */}
-          {isVisible('elo_pill') && appearance.showXpStrip !== false && (
-            <Rise index={1}>
-              <CrewStatusStrip rightLabel="Alex pushed you" />
-            </Rise>
-          )}
-
-          {/* Hero Session Card (Single Lime Focal Point: Start Workout) */}
-          {isVisible('session_hero') && (
-            <Rise index={2}>
-              <GlassCard variant="elevated" style={{ padding: cardPadding, gap: 14 }}>
-                {isVisible('readiness_pill') && (
-                  <View style={styles.rowBetween}>
-                    <View
-                      style={[
-                        styles.segmentWrap,
-                        { backgroundColor: colors.glassNeutral, borderColor: colors.softEdge },
-                      ]}
-                    >
-                      {READINESS_OPTIONS.map((opt) => {
-                        const active = settings.readiness === opt.id;
-                        return (
-                          <TouchableOpacity
-                            key={opt.id}
-                            activeOpacity={0.85}
-                            onPress={() => setReadiness(opt.id)}
-                            style={[
-                              styles.segmentBtn,
-                              {
-                                backgroundColor: active ? colors.lavender : 'transparent',
-                              },
-                            ]}
-                          >
-                            <Text
-                              style={[
-                                TYPOGRAPHY.labelSm,
-                                { color: active ? colors.deepPurple : colors.muted },
-                              ]}
-                            >
-                              {opt.label}
-                            </Text>
-                          </TouchableOpacity>
-                        );
-                      })}
-                    </View>
-                    <Text style={[TYPOGRAPHY.labelSm, { color: colors.lavender }]}>
-                      ROTATION A
-                    </Text>
-                  </View>
-                )}
-
-                <View style={styles.rowBetween}>
-                  <View style={{ flex: 1, gap: 4 }}>
-                    <Text style={[TYPOGRAPHY.headlineLg, { color: colors.text }]}>
-                      {nextRoutine?.name || 'Push A'}{' '}
-                      <Text style={[TYPOGRAPHY.tabular, { color: colors.muted, fontWeight: '500' }]}>
-                        35 min · {todayExercises.length || 3} moves
-                      </Text>
-                    </Text>
-                    <Text style={[TYPOGRAPHY.bodyMd, { color: colors.muted }]}>
-                      {(nextRoutine?.muscles || ['Chest', 'Shoulders', 'Triceps']).join(', ')} ·{' '}
-                      {activePlace?.name || 'Local Gym'}
-                    </Text>
-                  </View>
-                  <ScaleInCircle index={2}>
+                <View style={styles.rowGap8}>
+                  <ScaleInCircle index={0}>
                     <TouchableOpacity
-                      onPress={() => router.push('/(tabs)/train')}
-                      style={[
-                        styles.bodyIconBtn,
-                        { backgroundColor: colors.glassNeutral, borderColor: colors.softEdge },
-                      ]}
+                      onPress={() => router.push('/personalize')}
+                      style={[styles.iconCircle, { backgroundColor: colors.raisedSurface }]}
                     >
-                      <Accessibility size={18} color={colors.lavender} />
+                      <SlidersHorizontal size={16} color={colors.muted} />
+                    </TouchableOpacity>
+                  </ScaleInCircle>
+                  <ScaleInCircle index={1}>
+                    <TouchableOpacity
+                      onPress={() => router.push('/profile')}
+                      style={styles.avatarHeader}
+                    >
+                      <Image source={CREW_IMAGES.maya} style={styles.avatarHeaderImg} />
                     </TouchableOpacity>
                   </ScaleInCircle>
                 </View>
+              </GlassSurface>
+            </Rise>
 
-                <View style={{ gap: 8 }}>
-                  <GlassButton
-                    label="Start Workout"
-                    variant="primary"
-                    icon={<Play size={15} color={colors.deepPurple} fill={colors.deepPurple} />}
-                    onPress={() => router.push('/(tabs)/train')}
-                  />
-                  <GlassButton
-                    label="Grind Zone"
-                    variant="secondary"
-                    icon={<Zap size={15} color={colors.accentStart} />}
-                    onPress={() => {
-                      if (todayExercises.length > 0) {
-                        startLiveSession(
-                          nextRoutine?.name || 'Push A',
-                          todayExercises,
-                          nextRoutine?.id || null
-                        );
-                        router.push('/session?grind=1');
-                      } else {
-                        router.push('/(tabs)/train');
-                      }
-                    }}
-                  />
+            {isVisible('elo_pill') && appearance.showXpStrip !== false && (
+              <Rise index={1}>
+                <CrewStatusStrip rightLabel="Alex pushed you" />
+              </Rise>
+            )}
+          </View>
+
+          {/* LEVEL 1 ATTENTION: Hero Card(s) with 20pt side peek if >1 routine */}
+          {isVisible('session_hero') && routines.length > 0 && (
+            <Rise index={2}>
+              {hasMultipleRoutines ? (
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  decelerationRate="fast"
+                  snapToInterval={heroCardW + 10}
+                  contentContainerStyle={{
+                    paddingHorizontal: pagePadding,
+                    gap: 10,
+                  }}
+                >
+                  {routines.slice(0, 3).map((rt, idx) => renderHeroCard(rt, idx))}
+                </ScrollView>
+              ) : (
+                <View style={{ paddingHorizontal: pagePadding }}>
+                  {renderHeroCard(routines[0], 0)}
                 </View>
-              </GlassCard>
+              )}
             </Rise>
           )}
 
-          {/* Your Crew: Sweeping Progress Rings + Orchid Push + Zero-Red Week Dots */}
-          {isVisible('crew_strip') && (
-            <Rise index={3}>
-              <GlassCard style={{ padding: cardPadding, gap: 14 }}>
-                <View style={styles.rowBetween}>
-                  <View style={styles.rowGap8}>
-                    <Text style={[TYPOGRAPHY.titleLg, { color: colors.text }]}>Your Crew</Text>
-                    <Text style={[TYPOGRAPHY.labelMd, TYPOGRAPHY.tabular, { color: colors.lavender }]}>
-                      {doneDays} / {settings.weeklyGoal}
-                    </Text>
-                  </View>
-                  <GlassPill label="Select All" onPress={handleSelectAllCrew} />
-                </View>
-
-                <View style={styles.crewGrid}>
-                  {crew.map((member, idx) => {
-                    const avatarSrc =
-                      CREW_IMAGES[member.avatarKey as keyof typeof CREW_IMAGES] || CREW_IMAGES.alex;
-                    const selected = selectedCrewIds.includes(member.id);
-                    const onTrack = member.sessionsDone >= member.weeklyGoal;
-                    const ringRatio = member.sessionsDone / Math.max(1, member.weeklyGoal);
-                    const ringColor = selected
-                      ? colors.lime
-                      : onTrack
-                      ? colors.orchid
-                      : colors.lavender;
-
-                    return (
-                      <TouchableOpacity
-                        key={member.id}
-                        activeOpacity={0.85}
-                        onPress={() => toggleSelectCrew(member.id)}
-                        style={styles.crewMember}
+          {/* OVERLAP 2: List panel sliding 24pt up over the bottom of the hero, radius 28 */}
+          <View
+            style={[
+              styles.listPanel,
+              {
+                backgroundColor: colors.bg,
+                paddingHorizontal: pagePadding,
+                gap: cardGap,
+                marginTop: isVisible('session_hero') ? -24 : cardGap,
+              },
+            ]}
+          >
+            {/* LEVEL 2 ATTENTION: Progress Rings (Lime ONLY for progress) & Crew */}
+            {isVisible('crew_strip') && (
+              <Rise index={3}>
+                <GlassCard style={{ padding: cardPadding, gap: SPACING.md }}>
+                  <View style={styles.rowBetween}>
+                    <View style={styles.rowGap8}>
+                      <Text style={[TYPOGRAPHY.titleMd, { color: colors.text }]}>Your Crew</Text>
+                      <Text
+                        style={[
+                          TYPOGRAPHY.labelMd,
+                          TYPOGRAPHY.tabular,
+                          { color: colors.progressLime },
+                        ]}
                       >
-                        <ScaleInCircle index={idx + 3}>
-                          <SweepingProgressRing
-                            size={58}
-                            strokeWidth={2.8}
-                            progress={ringRatio}
-                            color={ringColor}
-                          >
-                            <Image source={avatarSrc} style={styles.crewAvatar} />
-                          </SweepingProgressRing>
-                        </ScaleInCircle>
-                        <Text style={[TYPOGRAPHY.labelMd, { color: colors.text }]}>
-                          {member.name}
-                        </Text>
-                        <Text
-                          style={[
-                            TYPOGRAPHY.labelSm,
-                            TYPOGRAPHY.tabular,
-                            { color: member.cheered ? colors.orchid : colors.muted },
-                          ]}
-                        >
-                          {member.cheered ? 'Pushed ✓' : `${member.sessionsDone}/${member.weeklyGoal}`}
-                        </Text>
-                      </TouchableOpacity>
-                    );
-                  })}
-                </View>
+                        {doneDays} / {settings.weeklyGoal}
+                      </Text>
+                    </View>
+                    <GlassPill label="Select All" onPress={handleSelectAllCrew} />
+                  </View>
 
-                <View style={styles.crewActionRow}>
-                  <TouchableOpacity
-                    onPress={() => handleCrewAction('push')}
-                    activeOpacity={0.85}
-                    style={[
-                      styles.crewActionBtn,
-                      {
-                        backgroundColor: colors.raisedSurface,
-                        opacity: canCrewPush ? 1 : 0.55,
-                      },
-                    ]}
-                  >
-                    <Flame size={13} color={canCrewPush ? colors.accentStart : colors.muted} />
-                    <Text
+                  <View style={styles.crewGrid}>
+                    {crew.map((member, idx) => {
+                      const avatarSrc =
+                        CREW_IMAGES[member.avatarKey as keyof typeof CREW_IMAGES] || CREW_IMAGES.alex;
+                      const selected = selectedCrewIds.includes(member.id);
+                      const ringRatio = member.sessionsDone / Math.max(1, member.weeklyGoal);
+
+                      return (
+                        <TouchableOpacity
+                          key={member.id}
+                          activeOpacity={0.85}
+                          onPress={() => toggleSelectCrew(member.id)}
+                          style={styles.crewMember}
+                        >
+                          <ScaleInCircle index={idx}>
+                            <SweepingProgressRing
+                              size={56}
+                              strokeWidth={3}
+                              progress={ringRatio}
+                              color={colors.progressLime}
+                            >
+                              <Image
+                                source={avatarSrc}
+                                style={[
+                                  styles.crewAvatar,
+                                  selected && { borderWidth: 2, borderColor: colors.text },
+                                ]}
+                              />
+                            </SweepingProgressRing>
+                          </ScaleInCircle>
+                          <Text style={[TYPOGRAPHY.labelMd, { color: colors.text }]}>
+                            {member.name}
+                          </Text>
+                          <Text
+                            style={[
+                              TYPOGRAPHY.bodySm,
+                              TYPOGRAPHY.tabular,
+                              { color: member.cheered ? colors.progressLime : colors.muted },
+                            ]}
+                          >
+                            {member.cheered
+                              ? 'Pushed'
+                              : `${member.sessionsDone}/${member.weeklyGoal}`}
+                          </Text>
+                        </TouchableOpacity>
+                      );
+                    })}
+                  </View>
+
+                  <View style={styles.crewActionRow}>
+                    <TouchableOpacity
+                      onPress={() => handleCrewAction('push')}
+                      activeOpacity={0.85}
                       style={[
-                        TYPOGRAPHY.labelSm,
-                        { color: canCrewPush ? colors.text : colors.muted },
+                        styles.crewActionBtn,
+                        {
+                          backgroundColor: colors.raisedSurface,
+                          opacity: canCrewPush ? 1 : 0.5,
+                        },
                       ]}
                     >
-                      Push (1/d)
+                      <Flame size={13} color={colors.muted} />
+                      <Text style={[TYPOGRAPHY.labelSm, { color: colors.text }]}>Push (1/d)</Text>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
+                      onPress={() => handleCrewAction('gym')}
+                      activeOpacity={0.85}
+                      style={[
+                        styles.crewActionBtn,
+                        {
+                          backgroundColor: colors.raisedSurface,
+                          opacity: isAtGym ? 1 : 0.5,
+                        },
+                      ]}
+                    >
+                      <Dumbbell size={13} color={colors.muted} />
+                      <Text style={[TYPOGRAPHY.labelSm, { color: colors.text }]}>Come to Gym</Text>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
+                      onPress={() => handleCrewAction('note')}
+                      activeOpacity={0.85}
+                      style={[styles.crewActionBtn, { backgroundColor: colors.raisedSurface }]}
+                    >
+                      <MessageSquare size={13} color={colors.muted} />
+                      <Text style={[TYPOGRAPHY.labelSm, { color: colors.text }]}>Note</Text>
+                    </TouchableOpacity>
+                  </View>
+
+                  {gateHint && (
+                    <Text style={[TYPOGRAPHY.bodySm, { color: colors.muted, textAlign: 'center' }]}>
+                      {gateHint}
                     </Text>
-                  </TouchableOpacity>
+                  )}
 
-                  <TouchableOpacity
-                    onPress={() => handleCrewAction('gym')}
-                    activeOpacity={0.85}
-                    style={[
-                      styles.crewActionBtn,
-                      {
-                        backgroundColor: colors.glassNeutral,
-                        borderColor: colors.softEdge,
-                        borderWidth: 1,
-                        opacity: isAtGym ? 1 : 0.55,
-                      },
-                    ]}
-                  >
-                    <Dumbbell size={13} color={colors.lavender} />
-                    <Text style={[TYPOGRAPHY.labelSm, { color: colors.text }]}>Come to Gym</Text>
-                  </TouchableOpacity>
-
-                  <TouchableOpacity
-                    onPress={() => handleCrewAction('note')}
-                    activeOpacity={0.85}
-                    style={[
-                      styles.crewActionBtn,
-                      {
-                        backgroundColor: colors.glassNeutral,
-                        borderColor: colors.softEdge,
-                        borderWidth: 1,
-                      },
-                    ]}
-                  >
-                    <MessageSquare size={13} color={colors.lavender} />
-                    <Text style={[TYPOGRAPHY.labelSm, { color: colors.text }]}>Note</Text>
-                  </TouchableOpacity>
-                </View>
-
-                {gateHint && (
-                  <Text style={[TYPOGRAPHY.bodySm, { color: colors.orchid, textAlign: 'center' }]}>
-                    {gateHint}
-                  </Text>
-                )}
-
-                <View style={[styles.weekRow, { borderTopColor: colors.softEdge }]}>
-                  {WEEK_DAYS.map((day, idx) => {
-                    const done = idx < weeklyDoneCount;
-                    const isToday = idx === 4 && !done;
-                    return (
-                      <View key={idx} style={styles.dayCol}>
-                        <Text style={[TYPOGRAPHY.labelSm, { color: colors.muted }]}>{day}</Text>
-                        <ScaleInCircle index={idx}>
+                  {/* Weekly Progress Dots (Lime ONLY for completed progress) */}
+                  <View style={[styles.weekRow, { borderTopColor: colors.softEdge }]}>
+                    {WEEK_DAYS.map((day, idx) => {
+                      const done = idx < weeklyDoneCount;
+                      const isToday = idx === 4 && !done;
+                      return (
+                        <View key={idx} style={styles.dayCol}>
+                          <Text style={[TYPOGRAPHY.bodySm, { color: colors.muted }]}>{day}</Text>
                           <View
                             style={[
                               styles.dayDot,
                               {
-                                backgroundColor: done ? colors.lime : colors.glassNeutral,
-                                borderColor: done
-                                  ? colors.lime
-                                  : isToday
-                                  ? colors.lavender
-                                  : colors.softEdge,
+                                backgroundColor: done
+                                  ? colors.progressLime
+                                  : colors.glassNeutral,
                               },
                             ]}
                           >
                             {done ? (
-                              <Check size={13} color={colors.deepPurple} strokeWidth={3} />
+                              <Check size={13} color={colors.onProgressLime} strokeWidth={3} />
                             ) : (
                               <Text
                                 style={[
                                   TYPOGRAPHY.labelSm,
-                                  { color: isToday ? colors.lavender : colors.muted },
+                                  { color: isToday ? colors.text : colors.muted },
                                 ]}
                               >
                                 {isToday ? '5' : '·'}
                               </Text>
                             )}
                           </View>
-                        </ScaleInCircle>
-                      </View>
-                    );
-                  })}
-                </View>
-              </GlassCard>
-            </Rise>
-          )}
+                        </View>
+                      );
+                    })}
+                  </View>
+                </GlassCard>
+              </Rise>
+            )}
 
-          {/* Crew Jams Mini-Player */}
-          {isVisible('music_strip') && (
-            <Rise index={4}>
-              <GlassCard
-                style={{
-                  minHeight: 56,
-                  paddingHorizontal: 14,
-                  paddingVertical: 10,
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: 10,
-                }}
-              >
-                <ScaleInCircle index={0}>
+            {/* LEVEL 3 ATTENTION: Crew Jams (Smaller, darker, muted text) */}
+            {isVisible('music_strip') && (
+              <Rise index={4}>
+                <GlassCard
+                  style={{
+                    minHeight: 54,
+                    paddingHorizontal: SPACING.md,
+                    paddingVertical: SPACING.sm,
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: SPACING.sm,
+                  }}
+                >
                   <TouchableOpacity
                     onPress={toggleJamPlay}
-                    style={[styles.playCircle, { backgroundColor: colors.lavender }]}
+                    style={[styles.playCircle, { backgroundColor: colors.raisedSurface }]}
                   >
                     {jamPlaying ? (
-                      <Pause size={14} color={colors.deepPurple} />
+                      <Pause size={14} color={colors.muted} />
                     ) : (
-                      <Play size={14} color={colors.deepPurple} />
+                      <Play size={14} color={colors.muted} />
                     )}
                   </TouchableOpacity>
-                </ScaleInCircle>
 
-                <View style={{ flex: 1 }}>
-                  <Text style={[TYPOGRAPHY.labelMd, { color: colors.text }]} numberOfLines={1}>
-                    {currentJam.title}
-                  </Text>
-                  <Text style={[TYPOGRAPHY.bodySm, { color: colors.muted }]} numberOfLines={1}>
-                    Crew Jams · {currentJam.bpm} BPM
-                  </Text>
-                </View>
-
-                <View style={styles.rowGap8}>
-                  <TouchableOpacity onPress={nextJam} style={styles.nextBtn}>
-                    <SkipForward size={15} color={colors.muted} />
-                  </TouchableOpacity>
-                  <GlassPill
-                    label={shareJam ? 'Shared' : 'Share'}
-                    active={shareJam}
-                    tone="lavender"
-                    onPress={() => setShareJam((v) => !v)}
-                  />
-                </View>
-              </GlassCard>
-            </Rise>
-          )}
-
-          {/* Recent Sessions (Lavender stats accents) */}
-          <Rise index={5}>
-            <GlassCard style={{ padding: cardPadding, gap: 12 }}>
-              {recentSessions.slice(0, 3).map((sess, i) => (
-                <View
-                  key={sess.id}
-                  style={[
-                    styles.recentRow,
-                    i > 0 && { borderTopWidth: 1, borderTopColor: colors.softEdge, paddingTop: 12 },
-                  ]}
-                >
                   <View style={{ flex: 1 }}>
-                    <Text style={[TYPOGRAPHY.titleMd, { color: colors.text }]}>{sess.title}</Text>
-                    <Text style={[TYPOGRAPHY.bodySm, TYPOGRAPHY.tabular, { color: colors.muted }]}>
-                      {new Date(sess.dateIso).toLocaleDateString()} · {sess.setsCompleted} sets
+                    <Text style={[TYPOGRAPHY.bodyMd, { color: colors.text }]} numberOfLines={1}>
+                      {currentJam.title}
+                    </Text>
+                    <Text style={[TYPOGRAPHY.bodySm, { color: colors.muted }]} numberOfLines={1}>
+                      Crew Jams · {currentJam.bpm} BPM
                     </Text>
                   </View>
-                  <Text style={[TYPOGRAPHY.monoMd, TYPOGRAPHY.tabular, { color: colors.lavender }]}>
-                    {Math.round(sess.totalVolumeKg).toLocaleString()} {settings.unit}
-                  </Text>
-                </View>
-              ))}
-            </GlassCard>
-          </Rise>
+
+                  <View style={styles.rowGap8}>
+                    <TouchableOpacity onPress={nextJam} style={styles.nextBtn}>
+                      <SkipForward size={14} color={colors.muted} />
+                    </TouchableOpacity>
+                    <GlassPill
+                      label={shareJam ? 'Shared' : 'Share'}
+                      onPress={() => setShareJam((v) => !v)}
+                    />
+                  </View>
+                </GlassCard>
+              </Rise>
+            )}
+
+            {/* LEVEL 3 ATTENTION: Recent Sessions (Smaller, darker, muted) */}
+            <Rise index={5}>
+              <GlassCard style={{ padding: cardPadding, gap: SPACING.md }}>
+                {recentSessions.slice(0, 3).map((sess, i) => (
+                  <View
+                    key={sess.id}
+                    style={[
+                      styles.recentRow,
+                      i > 0 && { borderTopWidth: 0.5, borderTopColor: colors.softEdge, paddingTop: SPACING.md },
+                    ]}
+                  >
+                    <View style={{ flex: 1 }}>
+                      <Text style={[TYPOGRAPHY.bodyMd, { color: colors.text }]}>{sess.title}</Text>
+                      <Text style={[TYPOGRAPHY.bodySm, TYPOGRAPHY.tabular, { color: colors.muted }]}>
+                        {new Date(sess.dateIso).toLocaleDateString()} · {sess.setsCompleted} sets
+                      </Text>
+                    </View>
+                    <Text style={[TYPOGRAPHY.monoSm, TYPOGRAPHY.tabular, { color: colors.muted }]}>
+                      {Math.round(sess.totalVolumeKg).toLocaleString()} {settings.unit}
+                    </Text>
+                  </View>
+                ))}
+              </GlassCard>
+            </Rise>
+          </View>
         </ScrollView>
 
         {/* Send Note Glass Sheet Modal */}
@@ -571,18 +627,16 @@ export default function TodayScreen() {
               <TextInput
                 value={noteText}
                 onChangeText={setNoteText}
-                placeholder="e.g. Hitting chest at 6 PM, join in!"
+                placeholder="e.g. Hitting chest at 6 PM"
                 placeholderTextColor={colors.muted}
                 multiline
                 style={[
                   TYPOGRAPHY.bodyMd,
                   {
                     color: colors.text,
-                    backgroundColor: colors.card,
-                    borderColor: colors.softEdge,
-                    borderWidth: 1,
+                    backgroundColor: colors.surface,
                     borderRadius: RADII.md,
-                    padding: 12,
+                    padding: SPACING.md,
                     minHeight: 84,
                     textAlignVertical: 'top',
                   },
@@ -590,7 +644,6 @@ export default function TodayScreen() {
               />
               <GlassButton
                 label="Send Note (+10 XP)"
-                variant="orchid"
                 onPress={async () => {
                   const targetId = selectedCrewIds[0] || crew[0]?.id;
                   if (targetId && noteText.trim()) {
@@ -616,51 +669,97 @@ const styles = StyleSheet.create({
     paddingVertical: SPACING.sm,
     borderRadius: RADII.lg,
   },
-  rowGap8: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  rowGap8: { flexDirection: 'row', alignItems: 'center', gap: SPACING.sm },
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   iconCircle: {
-    width: 38,
-    height: 38,
+    width: 36,
+    height: 36,
     borderRadius: RADII.pill,
-    borderWidth: 0.5,
     alignItems: 'center',
     justifyContent: 'center',
   },
   avatarHeader: {
-    width: 38,
-    height: 38,
+    width: 36,
+    height: 36,
     borderRadius: RADII.pill,
-    borderWidth: 1.5,
     overflow: 'hidden',
   },
   avatarHeaderImg: { width: '100%', height: '100%' },
+  heroOuter: {
+    position: 'relative',
+  },
+  heroClip: {
+    borderRadius: RADII.lg,
+    overflow: 'hidden',
+  },
+  heroBody: {
+    padding: SPACING.lg,
+    paddingBottom: 40, // Matches 24pt list overlap so nothing is hidden
+    gap: SPACING.md,
+  },
+  limeOverlapBadge: {
+    position: 'absolute',
+    top: -12,
+    right: 16,
+    zIndex: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: RADII.md,
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.35,
+    shadowRadius: 8,
+    elevation: 6,
+  },
   segmentWrap: {
     flexDirection: 'row',
+    alignSelf: 'flex-start',
     borderRadius: RADII.md,
-    padding: 3,
-    gap: 2,
+    gap: 4,
   },
   segmentBtn: {
     paddingHorizontal: 10,
-    paddingVertical: 6,
+    paddingVertical: 5,
     borderRadius: RADII.sm,
   },
-  bodyIconBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: RADII.pill,
-    borderWidth: 0.5,
+  heroActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING.sm,
+    marginTop: SPACING.xs,
+  },
+  heroPrimaryBtn: {
+    flex: 1,
+    height: 46,
+    borderRadius: RADII.md,
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    gap: SPACING.sm,
+  },
+  heroSecondaryBtn: {
+    height: 46,
+    paddingHorizontal: 14,
+    borderRadius: RADII.md,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+  },
+  listPanel: {
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
+    paddingTop: SPACING.lg,
+    zIndex: 5,
   },
   crewGrid: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    gap: 8,
+    gap: SPACING.sm,
   },
   crewMember: { alignItems: 'center', gap: 5, flex: 1 },
-  crewAvatar: { width: 48, height: 48, borderRadius: RADII.pill },
-  crewActionRow: { flexDirection: 'row', gap: 8 },
+  crewAvatar: { width: 46, height: 46, borderRadius: RADII.pill },
+  crewActionRow: { flexDirection: 'row', gap: SPACING.sm },
   crewActionBtn: {
     flex: 1,
     height: 36,
@@ -673,21 +772,20 @@ const styles = StyleSheet.create({
   weekRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingTop: 12,
-    borderTopWidth: 1,
+    paddingTop: SPACING.md,
+    borderTopWidth: 0.5,
   },
   dayCol: { alignItems: 'center', gap: 6 },
   dayDot: {
-    width: 32,
-    height: 32,
+    width: 30,
+    height: 30,
     borderRadius: RADII.pill,
-    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
   playCircle: {
-    width: 36,
-    height: 36,
+    width: 34,
+    height: 34,
     borderRadius: RADII.pill,
     alignItems: 'center',
     justifyContent: 'center',

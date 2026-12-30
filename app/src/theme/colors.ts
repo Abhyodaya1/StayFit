@@ -33,6 +33,12 @@ export const COLORS = {
   champagneGold: '#FF6A3D',
   softWhite: '#F4F1EA',
 
+  // Progress-only Lime & Hero Dark Scrim
+  progressLime: '#C8F542',
+  onProgressLime: '#0E1012',
+  heroScrimTop: 'rgba(14, 16, 18, 0.16)',
+  heroScrimBottom: 'rgba(14, 16, 18, 0.78)',
+
   // Surface luminance & Glass Fallbacks
   cardTopLuminance: 'rgba(244, 241, 234, 0.045)',
   cardBottomLuminance: 'rgba(14, 16, 18, 0.00)',
@@ -105,6 +111,10 @@ export function useThemeColors() {
     onLime: getContrastText(accentStart),
     onOrchid: COLORS.onGradient,
     onLavender: COLORS.onGradient,
+    progressLime: COLORS.progressLime,
+    onProgressLime: COLORS.onProgressLime,
+    heroScrimTop: COLORS.heroScrimTop,
+    heroScrimBottom: COLORS.heroScrimBottom,
     glassResting: COLORS.surface,
     glassElevated: COLORS.raisedSurface,
     glassActiveTab: COLORS.glassActiveTab,
