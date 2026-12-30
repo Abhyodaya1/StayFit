@@ -3,9 +3,10 @@ import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-nati
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArrowLeft, Star } from 'lucide-react-native';
-import { COLORS, TYPOGRAPHY, useResponsive } from '../../src/theme';
+import { COLORS, TYPOGRAPHY, useResponsive, useThemeColors } from '../../src/theme';
 import { GlassCanvas, GlassCard, GlassPill } from '../../src/components/glass';
 import { ExerciseArt } from '../../src/components/ExerciseArt';
+import { AnimatedTag, CheckmarkDraw } from '../../src/components/motion';
 import { exerciseRepo, workoutRepo } from '../../src/db/repos';
 import { useAppStore } from '../../src/store/useAppStore';
 import { Exercise } from '../../src/types/models';
@@ -13,6 +14,7 @@ import { Exercise } from '../../src/types/models';
 export default function ExerciseDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
+  const colors = useThemeColors();
   const { pagePadding, cardPadding, cardGap } = useResponsive();
   const { settings, startLiveSession } = useAppStore();
 
@@ -42,11 +44,12 @@ export default function ExerciseDetailScreen() {
             <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
               <ArrowLeft size={18} color={COLORS.softWhite} />
             </TouchableOpacity>
-            <View style={{ flex: 1 }}>
-              <Text style={[TYPOGRAPHY.labelSm, { color: COLORS.champagneGold }]}>
-                {exercise.primary.toUpperCase()} · {exercise.equipment.toUpperCase()}
-              </Text>
-              <Text style={[TYPOGRAPHY.headlineMd, { color: COLORS.softWhite }]} numberOfLines={1}>
+            <View style={{ flex: 1, gap: 4 }}>
+              <AnimatedTag
+                label={`${exercise.primary.toUpperCase()} · ${exercise.equipment.toUpperCase()}`}
+                variant="dark"
+              />
+              <Text style={[TYPOGRAPHY.headlineMd, { color: colors.text }]} numberOfLines={1}>
                 {exercise.name}
               </Text>
             </View>
@@ -71,12 +74,16 @@ export default function ExerciseDetailScreen() {
                   const next = await exerciseRepo.toggleFavorite(exercise.id);
                   setExercise({ ...exercise, isFavorite: next });
                 }}
+                style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}
               >
-                <Star
-                  size={18}
-                  color={exercise.isFavorite ? COLORS.champagneGold : COLORS.mutedText}
-                  fill={exercise.isFavorite ? COLORS.champagneGold : 'none'}
-                />
+                {exercise.isFavorite ? (
+                  <>
+                    <Text style={[TYPOGRAPHY.labelSm, { color: colors.accent }]}>Saved</Text>
+                    <CheckmarkDraw checked={exercise.isFavorite} size={16} color={colors.accent} />
+                  </>
+                ) : (
+                  <Star size={18} color={colors.muted} fill="none" />
+                )}
               </TouchableOpacity>
             </View>
           </GlassCard>

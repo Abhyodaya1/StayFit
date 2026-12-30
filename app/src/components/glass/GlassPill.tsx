@@ -1,6 +1,5 @@
 import React from 'react';
 import { Platform, StyleProp, StyleSheet, Text, TextStyle, TouchableOpacity, View, ViewStyle } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
 import { RADII, TYPOGRAPHY, useThemeColors } from '../../theme';
 
@@ -33,7 +32,7 @@ export function GlassPill({
         <Text
           style={[
             TYPOGRAPHY.labelSm,
-            { color: active ? colors.onGradient : colors.text },
+            { color: active ? colors.onAccent : colors.text },
             textStyle,
           ]}
         >
@@ -43,17 +42,14 @@ export function GlassPill({
     </View>
   );
 
-  const pillNode = active ? (
-    <LinearGradient
-      colors={[colors.accentStart, colors.accentEnd]}
-      start={{ x: 0, y: 0.5 }}
-      end={{ x: 1, y: 0.5 }}
-      style={[styles.base, style]}
+  const pillNode = (
+    <View
+      style={[
+        styles.base,
+        { backgroundColor: active ? colors.accent : colors.raisedSurface },
+        style,
+      ]}
     >
-      {content}
-    </LinearGradient>
-  ) : (
-    <View style={[styles.base, { backgroundColor: colors.raisedSurface }, style]}>
       {content}
     </View>
   );
@@ -83,9 +79,9 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
   },
   base: {
-    borderRadius: RADII.md,
-    paddingHorizontal: 12,
-    paddingVertical: 7,
+    borderRadius: RADII.pill,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
   },
   row: {
     flexDirection: 'row',

@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArrowLeft } from 'lucide-react-native';
 import { COLORS, TYPOGRAPHY, useResponsive } from '../src/theme';
 import { GlassCanvas, GlassCard, GlassPill } from '../src/components/glass';
+import { AnimatedTag, TextDecode } from '../src/components/motion';
 import { BodyMap, MuscleGroup } from '../src/components/BodyMap';
 import { progressRepo } from '../src/db/repos';
 import { useAppStore } from '../src/store/useAppStore';
@@ -42,9 +43,11 @@ export default function MuscleTimelineScreen() {
               <ArrowLeft size={18} color={COLORS.softWhite} />
             </TouchableOpacity>
             <View>
-              <Text style={[TYPOGRAPHY.headlineMd, { color: COLORS.softWhite }]}>
-                Muscle Timeline
-              </Text>
+              <TextDecode
+                text="Muscle Timeline"
+                style={TYPOGRAPHY.headlineMd}
+                color={COLORS.softWhite}
+              />
               <Text style={[TYPOGRAPHY.bodySm, { color: COLORS.mutedText }]}>
                 Built from your logged sets
               </Text>
@@ -53,7 +56,7 @@ export default function MuscleTimelineScreen() {
 
           <View style={styles.rangeRow}>
             {([15, 30, 60, 90] as const).map((d) => (
-              <GlassPill
+              <AnimatedTag
                 key={d}
                 label={`${d}d`}
                 active={days === d}
@@ -94,9 +97,9 @@ export default function MuscleTimelineScreen() {
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   backBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     backgroundColor: COLORS.glassPill,
     borderWidth: 1,
     borderColor: COLORS.pillBorder,

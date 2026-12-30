@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArrowLeft, CheckCircle2, Plus, Target, Trophy, User, Zap } from 'lucide-react-native';
 import { RADII, TYPOGRAPHY, useResponsive, useThemeColors } from '../src/theme';
 import { GlassButton, GlassCanvas, GlassCard, GlassPill } from '../src/components/glass';
+import { AnimatedTag, NumberOdometer, TextDecode } from '../src/components/motion';
 import { useAppStore } from '../src/store/useAppStore';
 import { getEloSubdivision, getEloTier } from '../src/utils/elo';
 import { progressRepo } from '../src/db/repos';
@@ -81,7 +82,7 @@ export default function ProfileScreen() {
             >
               <ArrowLeft size={18} color={colors.text} />
             </TouchableOpacity>
-            <Text style={[TYPOGRAPHY.headlineMd, { color: colors.text }]}>Account</Text>
+            <TextDecode text="Account" style={TYPOGRAPHY.headlineMd} color={colors.text} />
             <View style={{ width: 40 }} />
           </View>
 
@@ -100,9 +101,11 @@ export default function ProfileScreen() {
                 </Text>
               </View>
               <View style={{ alignItems: 'flex-end' }}>
-                <Text style={[TYPOGRAPHY.monoLg, TYPOGRAPHY.tabular, { color: colors.accent }]}>
-                  {settings.elo.toLocaleString()}
-                </Text>
+                <NumberOdometer
+                  value={settings.elo}
+                  style={TYPOGRAPHY.monoLg}
+                  color={colors.accent}
+                />
                 <Text style={[TYPOGRAPHY.labelSm, { color: colors.muted }]}>
                   ELO RANK
                 </Text>
@@ -110,26 +113,26 @@ export default function ProfileScreen() {
             </View>
 
             <View style={styles.chipRow}>
-              <GlassPill
+              <AnimatedTag
                 label={`${settings.streakDays}d Streak · #3 Crew`}
                 active
                 onPress={() => router.push('/awards')}
               />
-              <GlassPill label="Visible to Crew" />
-              <GlassPill label="Gold Tier" />
+              <AnimatedTag label="Visible to Crew" variant="dark" />
+              <AnimatedTag label="Gold Tier" variant="dark" />
             </View>
 
             <View style={styles.prGrid}>
               <View style={[styles.prCell, { backgroundColor: colors.glassResting, borderColor: colors.softEdge }]}>
-                <Text style={[TYPOGRAPHY.monoLg, { color: colors.text }]}>23</Text>
+                <NumberOdometer value={23} style={TYPOGRAPHY.monoLg} color={colors.text} />
                 <Text style={[TYPOGRAPHY.labelSm, { color: colors.muted }]}>Sessions</Text>
               </View>
               <View style={[styles.prCell, { backgroundColor: colors.glassResting, borderColor: colors.softEdge }]}>
-                <Text style={[TYPOGRAPHY.monoLg, { color: colors.text }]}>{settings.streakDays}d</Text>
+                <NumberOdometer value={settings.streakDays} suffix="d" style={TYPOGRAPHY.monoLg} color={colors.text} />
                 <Text style={[TYPOGRAPHY.labelSm, { color: colors.muted }]}>Streak</Text>
               </View>
               <View style={[styles.prCell, { backgroundColor: colors.glassResting, borderColor: colors.softEdge }]}>
-                <Text style={[TYPOGRAPHY.monoLg, { color: colors.text }]}>6</Text>
+                <NumberOdometer value={6} style={TYPOGRAPHY.monoLg} color={colors.text} />
                 <Text style={[TYPOGRAPHY.labelSm, { color: colors.muted }]}>Crew</Text>
               </View>
             </View>

@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArrowLeft } from 'lucide-react-native';
 import { COLORS, TYPOGRAPHY, useResponsive } from '../src/theme';
 import { GlassButton, GlassCanvas, GlassCard, GlassPill } from '../src/components/glass';
+import { AnimatedTag, NumberOdometer, TextDecode } from '../src/components/motion';
 import { progressRepo } from '../src/db/repos';
 import { BodyMeasureRow } from '../src/types/models';
 
@@ -65,9 +66,11 @@ export default function MeasuresScreen() {
               <ArrowLeft size={18} color={COLORS.softWhite} />
             </TouchableOpacity>
             <View>
-              <Text style={[TYPOGRAPHY.headlineMd, { color: COLORS.softWhite }]}>
-                Body Measurements
-              </Text>
+              <TextDecode
+                text="Body Measurements"
+                style={TYPOGRAPHY.headlineMd}
+                color={COLORS.softWhite}
+              />
               <Text style={[TYPOGRAPHY.bodySm, { color: COLORS.mutedText }]}>
                 12 metrics · Left/Right supported
               </Text>
@@ -76,7 +79,7 @@ export default function MeasuresScreen() {
 
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
             {MEASURE_KEYS.map((k) => (
-              <GlassPill
+              <AnimatedTag
                 key={k}
                 label={k.charAt(0).toUpperCase() + k.slice(1)}
                 active={selectedKey === k}
@@ -92,7 +95,7 @@ export default function MeasuresScreen() {
                   <Text style={[TYPOGRAPHY.bodyMd, { color: COLORS.softWhite }]}>Left</Text>
                   <View style={styles.stepper}>
                     <GlassPill label="-" onPress={() => setLeftVal((v) => Math.max(0, Number((v - 0.5).toFixed(1))))} />
-                    <Text style={[TYPOGRAPHY.monoMd, { color: COLORS.champagneGold }]}>{leftVal}</Text>
+                    <NumberOdometer value={leftVal} style={TYPOGRAPHY.monoMd} color={COLORS.champagneGold} />
                     <GlassPill label="+" onPress={() => setLeftVal((v) => Number((v + 0.5).toFixed(1)))} />
                   </View>
                 </View>
@@ -100,7 +103,7 @@ export default function MeasuresScreen() {
                   <Text style={[TYPOGRAPHY.bodyMd, { color: COLORS.softWhite }]}>Right</Text>
                   <View style={styles.stepper}>
                     <GlassPill label="-" onPress={() => setRightVal((v) => Math.max(0, Number((v - 0.5).toFixed(1))))} />
-                    <Text style={[TYPOGRAPHY.monoMd, { color: COLORS.champagneGold }]}>{rightVal}</Text>
+                    <NumberOdometer value={rightVal} style={TYPOGRAPHY.monoMd} color={COLORS.champagneGold} />
                     <GlassPill label="+" onPress={() => setRightVal((v) => Number((v + 0.5).toFixed(1)))} />
                   </View>
                 </View>
@@ -112,7 +115,7 @@ export default function MeasuresScreen() {
                 </Text>
                 <View style={styles.stepper}>
                   <GlassPill label="-" onPress={() => setVal((v) => Math.max(0, Number((v - 0.2).toFixed(1))))} />
-                  <Text style={[TYPOGRAPHY.monoMd, { color: COLORS.champagneGold }]}>{val}</Text>
+                  <NumberOdometer value={val} style={TYPOGRAPHY.monoMd} color={COLORS.champagneGold} />
                   <GlassPill label="+" onPress={() => setVal((v) => Number((v + 0.2).toFixed(1)))} />
                 </View>
               </View>
@@ -143,9 +146,9 @@ export default function MeasuresScreen() {
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   backBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     backgroundColor: COLORS.glassPill,
     borderWidth: 1,
     borderColor: COLORS.pillBorder,

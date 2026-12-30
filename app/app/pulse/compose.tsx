@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { X } from 'lucide-react-native';
 import { RADII, TYPOGRAPHY, useResponsive, useThemeColors } from '../../src/theme';
 import { GlassButton, GlassCanvas, GlassCard, GlassPill } from '../../src/components/glass';
+import { AnimatedTag, TextDecode } from '../../src/components/motion';
 import { useAppStore } from '../../src/store/useAppStore';
 import { PulseAudience } from '../../src/types/models';
 

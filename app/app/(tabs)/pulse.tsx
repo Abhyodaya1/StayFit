@@ -20,9 +20,10 @@ import {
   Zap,
 } from 'lucide-react-native';
 import { RADII, TYPOGRAPHY, useResponsive, useThemeColors } from '../../src/theme';
-import { GlassCanvas, GlassCard, GlassPill } from '../../src/components/glass';
+import { GlassButton, GlassCanvas, GlassCard, GlassPill } from '../../src/components/glass';
 import { CrewStatusStrip } from '../../src/components/CrewStatusStrip';
 import { Rise } from '../../src/components/Rise';
+import { AnimatedTag, DepthCarousel, PaperFoldItem, TextDecode } from '../../src/components/motion';
 import { useAppStore } from '../../src/store/useAppStore';
 import { PulseAudience, PulseReaction } from '../../src/types/models';
 import { CREW_IMAGES } from '../../src/utils/media';
@@ -70,6 +71,8 @@ export default function PulseScreen() {
   const [audienceFilter, setAudienceFilter] = useState<'all' | PulseAudience>('all');
   const [openCommentsId, setOpenCommentsId] = useState<string | null>(null);
   const [commentText, setCommentText] = useState('');
+  const [dismissedPostIds, setDismissedPostIds] = useState<string[]>([]);
+  const [postsLimit, setPostsLimit] = useState(8);
 
   const filteredPosts = pulsePosts.filter((p) => {
     if (viewMode === 'reels' && p.kind !== 'reel') return false;
@@ -98,6 +101,14 @@ export default function PulseScreen() {
         >
           {/* Header */}
           <Rise index={0}>
+            <View style={{ marginBottom: 2 }}>
+              <TextDecode
+                text={viewMode === 'feed' ? 'Pulse Feed' : 'Pulse Reels'}
+                triggerKey={viewMode}
+                style={TYPOGRAPHY.headlineLg}
+                color={colors.text}
+              />
+            </View>
             <View style={styles.header}>
               <GlassCard style={{ padding: 4, flex: 1, maxWidth: 185 }}>
                 <View style={styles.rowGap6}>
@@ -161,7 +172,7 @@ export default function PulseScreen() {
                 { id: 'Anonymous', label: 'Anonymous' },
               ] as const
             ).map((f) => (
-              <GlassPill
+              <AnimatedTag
                 key={f.id}
                 label={f.label}
                 active={audienceFilter === f.id}
@@ -225,20 +236,23 @@ export default function PulseScreen() {
                     Simple Fuel Ideas
                   </Text>
                 </View>
-                <ScrollView
-                  horizontal
-                  showsHorizontalScrollIndicator={false}
-                  contentContainerStyle={{ gap: 10 }}
-                >
-                  {FUEL_IDEAS.map((idea) => (
-                    <GlassCard key={idea.id} style={{ width: 215, padding: 14, gap: 4 }}>
-                      <Text style={[TYPOGRAPHY.labelMd, { color: colors.accent }]}>
-                        {idea.title}
-                      </Text>
-                      <Text style={[TYPOGRAPHY.bodySm, { color: colors.muted }]}>{idea.sub}</Text>
-                    </GlassCard>
-                  ))}
-                </ScrollView>
+                <View style={{ marginHorizontal: -pagePadding }}>
+                  <DepthCarousel
+                    data={FUEL_IDEAS}
+                    itemWidth={224}
+                    gap={10}
+                    sidePadding={pagePadding}
+                    keyExtractor={(idea) => idea.id}
+                    renderItem={(idea) => (
+                      <GlassCard style={{ padding: 14, gap: 4 }}>
+                        <Text style={[TYPOGRAPHY.labelMd, { color: colors.accent }]}>
+                          {idea.title}
+                        </Text>
+                        <Text style={[TYPOGRAPHY.bodySm, { color: colors.muted }]}>{idea.sub}</Text>
+                      </GlassCard>
+                    )}
+                  />
+                </View>
               </View>
             </Rise>
           )}
@@ -255,31 +269,45 @@ export default function PulseScreen() {
               </Text>
             </GlassCard>
           ) : (
-            filteredPosts.map((post, idx) => {
-              const postComments = pulseComments.filter((c) => c.postId === post.id);
-              const commentsOpen = openCommentsId === post.id;
-              const mediaSrc = post.mediaKey
-                ? CREW_IMAGES[post.mediaKey as keyof typeof CREW_IMAGES]
-                : null;
-              const reelHeight = Math.min(420, Math.round((width - pagePadding * 2) * 1.15));
+            filteredPosts
+              .filter((p) => !dismissedPostIds.includes(p.id))
+              .slice(0, postsLimit)
+              .map((post, idx) => {
+                const postComments = pulseComments.filter((c) => c.postId === post.id);
+                const commentsOpen = openCommentsId === post.id;
+                const mediaSrc = post.mediaKey
+                  ? CREW_IMAGES[post.mediaKey as keyof typeof CREW_IMAGES]
+                  : null;
+                const reelHeight = Math.min(420, Math.round((width - pagePadding * 2) * 1.15));
 
-              return (
-                <Rise key={post.id} index={idx + 3}>
-                  <GlassCard variant="elevated" style={{ padding: cardPadding, gap: 12 }}>
-                    <View style={styles.rowBetween}>
-                      <View>
-                        <Text style={[TYPOGRAPHY.titleMd, { color: colors.text }]}>
-                          {post.audience === 'Anonymous' ? 'Anonymous Lifter' : post.authorAlias}
-                        </Text>
-                        <Text style={[TYPOGRAPHY.bodySm, { color: colors.muted }]}>
-                          {post.placeName} · {post.timeAgo}
-                        </Text>
-                      </View>
-                      <GlassPill
-                        label={`${post.tag} · ${post.audience.toUpperCase()}`}
-                        active={post.audience === 'Crew'}
-                      />
-                    </View>
+                return (
+                  <Rise key={post.id} index={idx + 3}>
+                    <GlassCard variant="elevated" style={{ padding: cardPadding, gap: 12 }}>
+                      <PaperFoldItem
+                        isFavorited={post.isSaved}
+                        favoriteLabel="Saved"
+                        onToggleFavorite={() => toggleSavePulsePost(post.id)}
+                        onDismiss={() =>
+                          setDismissedPostIds((prev) =>
+                            prev.includes(post.id) ? prev : [...prev, post.id]
+                          )
+                        }
+                      >
+                        <View style={styles.rowBetween}>
+                          <View>
+                            <Text style={[TYPOGRAPHY.titleMd, { color: colors.text }]}>
+                              {post.audience === 'Anonymous' ? 'Anonymous Lifter' : post.authorAlias}
+                            </Text>
+                            <Text style={[TYPOGRAPHY.bodySm, { color: colors.muted }]}>
+                              {post.placeName} · {post.timeAgo}
+                            </Text>
+                          </View>
+                          <AnimatedTag
+                            label={`${post.tag} · ${post.audience.toUpperCase()}`}
+                            active={post.audience === 'Crew'}
+                          />
+                        </View>
+                      </PaperFoldItem>
 
                     {mediaSrc && (
                       <View
@@ -396,6 +424,13 @@ export default function PulseScreen() {
                 </Rise>
               );
             })
+          )}
+          {filteredPosts.filter((p) => !dismissedPostIds.includes(p.id)).length > postsLimit && (
+            <GlassButton
+              label="Load More Posts"
+              variant="secondary"
+              onPress={() => setPostsLimit((c) => c + 8)}
+            />
           )}
         </ScrollView>
       </SafeAreaView>

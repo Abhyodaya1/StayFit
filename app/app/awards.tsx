@@ -6,6 +6,7 @@ import { ArrowLeft, Award, Flame, Lock, Trophy } from 'lucide-react-native';
 import { RADII, TYPOGRAPHY, useResponsive, useThemeColors } from '../src/theme';
 import { GlassCanvas, GlassCard, GlassPill } from '../src/components/glass';
 import { DieCutSticker, StickerId } from '../src/components/Stickers';
+import { DepthCarousel, TextDecode } from '../src/components/motion';
 import { useAppStore } from '../src/store/useAppStore';
 
 export default function AwardsScreen() {
@@ -14,6 +15,7 @@ export default function AwardsScreen() {
   const { pagePadding, cardPadding, cardGap } = useResponsive();
   const { recentSessions, settings, appearance, triggerYoke } = useAppStore();
 
+  const totalSets = recentSessions.reduce((a, s) => a + s.setsCompleted, 0);
   const stickerBook: { id: StickerId; label: string; unlocked: boolean; tilt: number }[] = [
     { id: 'lifting-bear', label: 'Lifting Bear', unlocked: recentSessions.length >= 1, tilt: -6 },
     { id: 'streak-flame', label: 'Streak Flame', unlocked: settings.streakDays >= 7, tilt: 5 },
@@ -23,7 +25,6 @@ export default function AwardsScreen() {
     { id: 'hundred-club', label: '100 Club', unlocked: recentSessions.length >= 100, tilt: 4 },
   ];
 
-  const totalSets = recentSessions.reduce((a, s) => a + s.setsCompleted, 0);
   const medals = [
     {
       id: 'first',
@@ -90,7 +91,7 @@ export default function AwardsScreen() {
               <ArrowLeft size={18} color={colors.text} />
             </TouchableOpacity>
             <View>
-              <Text style={[TYPOGRAPHY.headlineMd, { color: colors.text }]}>Medals</Text>
+              <TextDecode text="Medals" style={TYPOGRAPHY.headlineMd} color={colors.text} />
               <Text style={[TYPOGRAPHY.bodySm, { color: colors.muted }]}>
                 {medals.filter((m) => m.unlocked).length} / {medals.length} unlocked
               </Text>
@@ -183,16 +184,30 @@ export default function AwardsScreen() {
           </View>
 
           {appearance.showStickers !== false && (
-            <GlassCard style={{ padding: cardPadding, gap: 14 }}>
-              <View style={styles.rowBetween}>
+            <GlassCard style={{ paddingVertical: cardPadding, gap: 14 }}>
+              <View style={[styles.rowBetween, { paddingHorizontal: cardPadding }]}>
                 <Text style={[TYPOGRAPHY.titleLg, { color: colors.text }]}>Sticker Book</Text>
                 <Text style={[TYPOGRAPHY.labelSm, { color: colors.lavender }]}>
                   {stickerBook.filter((s) => s.unlocked).length} / {stickerBook.length} collected
                 </Text>
               </View>
-              <View style={styles.stickerGrid}>
-                {stickerBook.map((st) => (
-                  <View key={st.id} style={styles.stickerCell}>
+              <DepthCarousel
+                data={stickerBook}
+                itemWidth={132}
+                gap={10}
+                sidePadding={cardPadding}
+                keyExtractor={(st) => st.id}
+                renderItem={(st) => (
+                  <View
+                    style={[
+                      styles.stickerCell,
+                      {
+                        backgroundColor: colors.glassNeutral,
+                        borderRadius: RADII.lg,
+                        paddingVertical: 14,
+                      },
+                    ]}
+                  >
                     <DieCutSticker
                       id={st.id}
                       size={86}
@@ -201,8 +216,8 @@ export default function AwardsScreen() {
                       label={st.label}
                     />
                   </View>
-                ))}
-              </View>
+                )}
+              />
             </GlassCard>
           )}
         </ScrollView>
@@ -216,9 +231,9 @@ const styles = StyleSheet.create({
   rowGap6: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   backBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',

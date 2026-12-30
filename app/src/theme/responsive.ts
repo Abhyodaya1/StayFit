@@ -14,15 +14,13 @@ export const SPACING = {
   xxl: 32,
 } as const;
 
-/**
- * Radii strictly aligned to: cards 14, buttons 10, sheets 24
- */
 export const RADII = {
   xs: 6,
   sm: 10,
-  md: 10,
-  lg: 14,
-  xl: 14,
+  md: 12,
+  lg: 20,
+  xl: 24,
+  hero: 24,
   sheet: 24,
   pill: 9999,
 } as const;
@@ -41,8 +39,8 @@ export function useResponsive() {
   };
 
   const pagePadding = SPACING.lg; // 16
-  const cardPadding = SPACING.lg; // 16
-  const cardGap = SPACING.md; // 12
+  const cardPadding = 14; // tight 14px inner card rhythm
+  const cardGap = 10; // tight 10px section rhythm
 
   return {
     width,

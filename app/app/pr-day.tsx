@@ -6,6 +6,7 @@ import { ArrowLeft, Lock, Trophy, Users, Video } from 'lucide-react-native';
 import { RADII, TYPOGRAPHY, useResponsive, useThemeColors } from '../src/theme';
 import { GlassButton, GlassCanvas, GlassCard, GlassPill } from '../src/components/glass';
 import { CrewStatusStrip } from '../src/components/CrewStatusStrip';
+import { NumberOdometer, TextDecode } from '../src/components/motion';
 import { useAppStore } from '../src/store/useAppStore';
 
 const LIFTS = [
@@ -83,7 +84,7 @@ export default function PrDayScreen() {
             >
               <ArrowLeft size={18} color={colors.text} />
             </TouchableOpacity>
-            <Text style={[TYPOGRAPHY.headlineMd, { color: colors.text }]}>PR Day</Text>
+            <TextDecode text="PR Day" style={TYPOGRAPHY.headlineMd} color={colors.text} />
             <GlassPill label="1RM Attempt" />
           </View>
 
@@ -118,15 +119,28 @@ export default function PrDayScreen() {
               ]}
             >
               <View style={{ flex: 1 }}>
-                <Text style={[TYPOGRAPHY.bodySm, { color: colors.muted }]}>
-                  {activeLift.name}
-                </Text>
-                <Text style={[TYPOGRAPHY.displayLgMobile, TYPOGRAPHY.tabular, { color: colors.text }]}>
-                  {targetKg}{' '}
+                {prAchieved ? (
+                  <TextDecode
+                    text="PR UNLOCKED"
+                    triggerKey={prAchieved ? 1 : 0}
+                    style={TYPOGRAPHY.labelSm}
+                    color={colors.accent}
+                  />
+                ) : (
+                  <Text style={[TYPOGRAPHY.bodySm, { color: colors.muted }]}>
+                    {activeLift.name}
+                  </Text>
+                )}
+                <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
+                  <NumberOdometer
+                    value={targetKg}
+                    style={TYPOGRAPHY.displayLgMobile}
+                    color={colors.text}
+                  />
                   <Text style={[TYPOGRAPHY.titleMd, { color: colors.muted }]}>
                     {settings.unit} × {reps}
                   </Text>
-                </Text>
+                </View>
               </View>
 
               <View style={{ gap: 8 }}>

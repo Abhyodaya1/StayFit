@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
+  FlatList,
   Modal,
   ScrollView,
   StyleSheet,
@@ -8,6 +9,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import Animated, { FadeInDown, useReducedMotion } from 'react-native-reanimated';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
@@ -26,6 +28,13 @@ import { GlassButton, GlassCanvas, GlassCard, GlassPill } from '../../src/compon
 import { BodyMap, MuscleGroup } from '../../src/components/BodyMap';
 import { CrewStatusStrip } from '../../src/components/CrewStatusStrip';
 import { Rise } from '../../src/components/Rise';
+import {
+  AnimatedTag,
+  DepthCarousel,
+  NumberOdometer,
+  PaperFoldItem,
+  TextDecode,
+} from '../../src/components/motion';
 import { exerciseRepo } from '../../src/db/repos';
 import { useAppStore } from '../../src/store/useAppStore';
 import { Exercise, GoalMode } from '../../src/types/models';
@@ -88,6 +97,10 @@ export default function TrainScreen() {
   const [pickerResults, setPickerResults] = useState<Exercise[]>([]);
 
   // Library state
+  const reducedMotion = useReducedMotion();
+  const [dismissedLibIds, setDismissedLibIds] = useState<string[]>([]);
+  const [libVisibleCount, setLibVisibleCount] = useState(10);
+  const [pickerVisibleCount, setPickerVisibleCount] = useState(12);
   const [query, setQuery] = useState('');
   const [libMuscle, setLibMuscle] = useState('All');
   const [libExercises, setLibExercises] = useState<Exercise[]>([]);
@@ -185,6 +198,26 @@ export default function TrainScreen() {
         >
           {/* Top Segmented Header */}
           <Rise index={0}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
+              <TextDecode
+                text={
+                  section === 'bodymap'
+                    ? 'Train · Body Map'
+                    : section === 'library'
+                    ? 'Exercise Library'
+                    : 'Routines & Plans'
+                }
+                triggerKey={section}
+                style={TYPOGRAPHY.headlineLg}
+                color={colors.text}
+              />
+              <NumberOdometer
+                value={equipCount}
+                suffix=" gear"
+                style={TYPOGRAPHY.labelSm}
+                color={colors.accent}
+              />
+            </View>
             <View style={styles.header}>
               <View
                 style={[
@@ -582,25 +615,24 @@ export default function TrainScreen() {
                           },
                         ]}
                       >
-                        <TouchableOpacity
-                          onPress={() => router.push(`/exercise/${ex.id}`)}
-                          style={{ flex: 1 }}
-                        >
-                          <Text style={[TYPOGRAPHY.titleMd, { color: colors.text }]}>
-                            {ex.name}
-                          </Text>
-                          <Text style={[TYPOGRAPHY.bodySm, { color: colors.muted }]}>
-                            {ex.equipment} · {ex.primary}
-                          </Text>
-                        </TouchableOpacity>
-                        <TouchableOpacity
-                          onPress={() =>
+                        <PaperFoldItem
+                          onDismiss={() =>
                             setSuggested((prev) => prev.filter((item) => item.id !== ex.id))
                           }
-                          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                          style={{ flex: 1 }}
                         >
-                          <X size={16} color={colors.muted} />
-                        </TouchableOpacity>
+                          <TouchableOpacity
+                            onPress={() => router.push(`/exercise/${ex.id}`)}
+                            style={{ flex: 1 }}
+                          >
+                            <Text style={[TYPOGRAPHY.titleMd, { color: colors.text }]}>
+                              {ex.name}
+                            </Text>
+                            <Text style={[TYPOGRAPHY.bodySm, { color: colors.muted }]}>
+                              {ex.equipment} · {ex.primary}
+                            </Text>
+                          </TouchableOpacity>
+                        </PaperFoldItem>
                       </View>
                     ))}
                   </View>
@@ -646,6 +678,7 @@ export default function TrainScreen() {
                 <View style={styles.rowGap8}>
                   <Search size={18} color={colors.muted} />
                   <TextInput
+                    nativeID="library-search"
                     value={query}
                     onChangeText={setQuery}
                     placeholder="Search exercises or gear"
@@ -661,7 +694,7 @@ export default function TrainScreen() {
                 contentContainerStyle={{ gap: 8 }}
               >
                 {LIB_MUSCLES.map((m) => (
-                  <GlassPill
+                  <AnimatedTag
                     key={m}
                     label={m.charAt(0).toUpperCase() + m.slice(1)}
                     active={libMuscle === m}
@@ -670,60 +703,137 @@ export default function TrainScreen() {
                 ))}
               </ScrollView>
 
+              {libExercises.filter((e) => !dismissedLibIds.includes(e.id)).length > 1 && (
+                <View style={{ marginHorizontal: -pagePadding, gap: 6 }}>
+                  <Text
+                    style={[
+                      TYPOGRAPHY.labelSm,
+                      { color: colors.muted, paddingHorizontal: pagePadding },
+                    ]}
+                  >
+                    FEATURED EXERCISES
+                  </Text>
+                  <DepthCarousel
+                    data={libExercises.filter((e) => !dismissedLibIds.includes(e.id)).slice(0, 6)}
+                    itemWidth={228}
+                    gap={10}
+                    sidePadding={pagePadding}
+                    keyExtractor={(ex) => `spot-${ex.id}`}
+                    renderItem={(ex) => (
+                      <TouchableOpacity
+                        activeOpacity={0.88}
+                        onPress={() => router.push(`/exercise/${ex.id}`)}
+                      >
+                        <GlassCard variant="elevated" style={{ padding: 14, gap: 8 }}>
+                          <AnimatedTag label={ex.equipment} variant="dark" />
+                          <Text
+                            numberOfLines={2}
+                            style={[TYPOGRAPHY.titleMd, { color: colors.text }]}
+                          >
+                            {ex.name}
+                          </Text>
+                          <Text style={[TYPOGRAPHY.bodySm, { color: colors.muted }]}>
+                            {ex.primary} · {ex.difficulty}
+                          </Text>
+                        </GlassCard>
+                      </TouchableOpacity>
+                    )}
+                  />
+                </View>
+              )}
+
               <View style={{ gap: 10 }}>
-                {libExercises.map((ex) => (
-                  <GlassCard key={ex.id} style={{ padding: 14 }}>
-                    <TouchableOpacity
-                      onPress={() => router.push(`/exercise/${ex.id}`)}
-                      activeOpacity={0.85}
-                      style={styles.rowBetween}
+                {libExercises
+                  .filter((e) => !dismissedLibIds.includes(e.id))
+                  .slice(0, libVisibleCount)
+                  .map((ex, idx) => (
+                    <Animated.View
+                      key={ex.id}
+                      entering={reducedMotion ? undefined : FadeInDown.delay(Math.min(idx % 10, 6) * 28).duration(240)}
                     >
-                      <View style={{ flex: 1 }}>
-                        <Text style={[TYPOGRAPHY.titleMd, { color: colors.text }]}>{ex.name}</Text>
-                        <Text style={[TYPOGRAPHY.bodySm, { color: colors.muted }]}>
-                          {ex.primary} · {ex.equipment} · {ex.difficulty}
-                        </Text>
-                      </View>
-                      <View style={styles.rowGap8}>
-                        <TouchableOpacity
-                          onPress={() => handleToggleFav(ex.id)}
-                          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                      <GlassCard style={{ padding: 14 }}>
+                        <PaperFoldItem
+                          isFavorited={ex.isFavorite}
+                          favoriteLabel="Added to Favorites"
+                          onToggleFavorite={() => handleToggleFav(ex.id)}
+                          onDismiss={() =>
+                            setDismissedLibIds((prev) =>
+                              prev.includes(ex.id) ? prev : [...prev, ex.id]
+                            )
+                          }
                         >
-                          <Star
-                            size={18}
-                            color={ex.isFavorite ? colors.accent : colors.muted}
-                            fill={ex.isFavorite ? colors.accent : 'transparent'}
-                          />
-                        </TouchableOpacity>
-                        <ChevronRight size={18} color={colors.muted} />
-                      </View>
-                    </TouchableOpacity>
-                  </GlassCard>
-                ))}
+                          <TouchableOpacity
+                            onPress={() => router.push(`/exercise/${ex.id}`)}
+                            activeOpacity={0.85}
+                            style={styles.rowBetween}
+                          >
+                            <View style={{ flex: 1 }}>
+                              <Text style={[TYPOGRAPHY.titleMd, { color: colors.text }]}>
+                                {ex.name}
+                              </Text>
+                              <Text style={[TYPOGRAPHY.bodySm, { color: colors.muted }]}>
+                                {ex.primary} · {ex.equipment} · {ex.difficulty}
+                              </Text>
+                            </View>
+                            <ChevronRight size={18} color={colors.muted} />
+                          </TouchableOpacity>
+                        </PaperFoldItem>
+                      </GlassCard>
+                    </Animated.View>
+                  ))}
+                {libExercises.filter((e) => !dismissedLibIds.includes(e.id)).length > libVisibleCount && (
+                  <GlassButton
+                    label={`Load More (${libExercises.filter((e) => !dismissedLibIds.includes(e.id)).length - libVisibleCount} left)`}
+                    variant="secondary"
+                    onPress={() => setLibVisibleCount((c) => c + 10)}
+                  />
+                )}
               </View>
             </>
           )}
 
           {section === 'routines' && (
             <>
-              {routines.map((rt) => (
-                <GlassCard key={rt.id} variant="elevated" style={{ padding: cardPadding, gap: 10 }}>
-                  <View style={styles.rowBetween}>
-                    <View style={{ flex: 1 }}>
-                      <Text style={[TYPOGRAPHY.titleLg, { color: colors.text }]}>{rt.name}</Text>
-                      <Text style={[TYPOGRAPHY.bodySm, { color: colors.muted }]}>
-                        {rt.exerciseIds.length} exercises · {rt.muscles.join(', ')}
-                      </Text>
-                    </View>
-                    <GlassPill
-                      label="Start"
-                      active
-                      icon={<Play size={12} color={colors.onAccent} fill={colors.onAccent} />}
-                      onPress={() => handleStartRoutine(rt.name, rt.exerciseIds, rt.id)}
-                    />
-                  </View>
-                </GlassCard>
-              ))}
+              {routines.length > 0 && (
+                <View style={{ marginHorizontal: -pagePadding }}>
+                  <DepthCarousel
+                    data={routines}
+                    itemWidth={268}
+                    gap={10}
+                    sidePadding={pagePadding}
+                    keyExtractor={(rt) => rt.id}
+                    renderItem={(rt) => (
+                      <GlassCard variant="elevated" style={{ padding: cardPadding, gap: 10 }}>
+                        <View style={styles.rowBetween}>
+                          <Text
+                            numberOfLines={1}
+                            style={[TYPOGRAPHY.titleLg, { color: colors.text, flex: 1 }]}
+                          >
+                            {rt.name}
+                          </Text>
+                          <NumberOdometer
+                            value={rt.exerciseIds.length}
+                            suffix=" moves"
+                            style={TYPOGRAPHY.labelSm}
+                            color={colors.accent}
+                          />
+                        </View>
+                        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                          {rt.muscles.slice(0, 3).map((m) => (
+                            <AnimatedTag key={m} label={m} variant="dark" />
+                          ))}
+                        </View>
+                        <GlassPill
+                          label="Start"
+                          active
+                          icon={<Play size={12} color={colors.onAccent} fill={colors.onAccent} />}
+                          onPress={() => handleStartRoutine(rt.name, rt.exerciseIds, rt.id)}
+                        />
+                      </GlassCard>
+                    )}
+                  />
+                </View>
+              )}
 
               <GlassButton
                 label="Manage All Routines"
@@ -799,13 +909,23 @@ export default function TrainScreen() {
                 </ScrollView>
               )}
 
-              <ScrollView
+              <FlatList
+                data={pickerResults.slice(0, pickerVisibleCount)}
+                keyExtractor={(item) => item.id}
                 style={{ maxHeight: pickerExpandAll ? 380 : 250 }}
                 contentContainerStyle={{ gap: 8 }}
-              >
-                {pickerResults.slice(0, pickerExpandAll ? 120 : 30).map((ex) => (
+                initialNumToRender={10}
+                maxToRenderPerBatch={10}
+                windowSize={5}
+                removeClippedSubviews
+                onEndReachedThreshold={0.4}
+                onEndReached={() => {
+                  if (pickerVisibleCount < pickerResults.length) {
+                    setPickerVisibleCount((c) => c + 12);
+                  }
+                }}
+                renderItem={({ item: ex }) => (
                   <TouchableOpacity
-                    key={ex.id}
                     onPress={() => {
                       setSuggested((prev) =>
                         prev.some((x) => x.id === ex.id) ? prev : [...prev, ex]
@@ -825,8 +945,8 @@ export default function TrainScreen() {
                     </View>
                     <Plus size={16} color={colors.accent} />
                   </TouchableOpacity>
-                ))}
-              </ScrollView>
+                )}
+              />
 
               <View style={{ gap: 8 }}>
                 {!pickerExpandAll ? (

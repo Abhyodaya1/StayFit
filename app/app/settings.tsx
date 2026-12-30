@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { ScrollView, Share, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArrowLeft, RefreshCw, Share2 } from 'lucide-react-native';
 import { COLORS, TYPOGRAPHY, useResponsive } from '../src/theme';
 import { GlassButton, GlassCanvas, GlassCard, GlassPill } from '../src/components/glass';
+import { AccordionGroup, AnimatedTag, NumberOdometer, TextDecode, useInkThemeWipe } from '../src/components/motion';
 import { settingsRepo } from '../src/db/repos';
 import { useAppStore } from '../src/store/useAppStore';
 
@@ -12,8 +13,11 @@ export default function SettingsScreen() {
   const router = useRouter();
   const { pagePadding, cardPadding, cardGap } = useResponsive();
   const { settings, updateSetting, resetDemoData } = useAppStore();
+  const { triggerInkWipe } = useInkThemeWipe();
+  const lightToggleRef = useRef<View | null>(null);
   const [exportPreview, setExportPreview] = useState<string | null>(null);
   const [resetDone, setResetDone] = useState(false);
+  const [openGroup, setOpenGroup] = useState<'training' | 'data' | null>('training');
 
   const handlePreviewExport = async () => {
     const json = await settingsRepo.exportJson();
@@ -43,17 +47,22 @@ export default function SettingsScreen() {
               <ArrowLeft size={18} color={COLORS.softWhite} />
             </TouchableOpacity>
             <View>
-              <Text style={[TYPOGRAPHY.headlineMd, { color: COLORS.softWhite }]}>Settings</Text>
+              <TextDecode text="Settings" style={TYPOGRAPHY.headlineMd} color={COLORS.softWhite} />
               <Text style={[TYPOGRAPHY.bodySm, { color: COLORS.mutedText }]}>
                 100% offline SQLite storage
               </Text>
             </View>
           </View>
 
-          <GlassCard style={{ padding: cardPadding, gap: 14 }}>
+          <AccordionGroup
+            title="Training Defaults"
+            summary={`${settings.unit.toUpperCase()} · ${settings.weeklyGoal} days/wk`}
+            isOpen={openGroup === 'training'}
+            onToggle={() => setOpenGroup((g) => (g === 'training' ? null : 'training'))}
+          >
             <View style={styles.rowBetween}>
               <Text style={[TYPOGRAPHY.titleMd, { color: COLORS.softWhite }]}>Weight Unit</Text>
-              <GlassPill
+              <AnimatedTag
                 label={settings.unit.toUpperCase()}
                 active
                 onPress={() => updateSetting('unit', settings.unit === 'kg' ? 'lb' : 'kg')}
@@ -67,9 +76,12 @@ export default function SettingsScreen() {
                   label="-"
                   onPress={() => updateSetting('weeklyGoal', Math.max(1, settings.weeklyGoal - 1))}
                 />
-                <Text style={[TYPOGRAPHY.monoMd, { color: COLORS.champagneGold }]}>
-                  {settings.weeklyGoal} days
-                </Text>
+                <NumberOdometer
+                  value={settings.weeklyGoal}
+                  suffix=" days"
+                  style={TYPOGRAPHY.monoMd}
+                  color={COLORS.champagneGold}
+                />
                 <GlassPill
                   label="+"
                   onPress={() => updateSetting('weeklyGoal', Math.min(7, settings.weeklyGoal + 1))}
@@ -81,11 +93,19 @@ export default function SettingsScreen() {
               <Text style={[TYPOGRAPHY.titleMd, { color: COLORS.softWhite }]}>
                 Light / Deload Mode
               </Text>
-              <GlassPill
-                label={settings.lightSession ? 'ON' : 'OFF'}
-                active={settings.lightSession}
-                onPress={() => updateSetting('lightSession', !settings.lightSession)}
-              />
+              <View ref={lightToggleRef} collapsable={false}>
+                <AnimatedTag
+                  label={settings.lightSession ? 'ON' : 'OFF'}
+                  active={settings.lightSession}
+                  onPress={() =>
+                    triggerInkWipe(
+                      lightToggleRef,
+                      settings.lightSession ? COLORS.bg : COLORS.accent,
+                      () => updateSetting('lightSession', !settings.lightSession)
+                    )
+                  }
+                />
+              </View>
             </View>
 
             <View style={styles.rowBetween}>
@@ -98,20 +118,27 @@ export default function SettingsScreen() {
                 onPress={() => updateSetting('screenFlash', !settings.screenFlash)}
               />
             </View>
-          </GlassCard>
+          </AccordionGroup>
 
-          <GlassButton
-            label="Export JSON / CSV Backup"
-            icon={<Share2 size={16} color={COLORS.abyssalTeal} />}
-            onPress={handlePreviewExport}
-          />
+          <AccordionGroup
+            title="Data & Backup"
+            summary="Offline SQLite export & demo reset"
+            isOpen={openGroup === 'data'}
+            onToggle={() => setOpenGroup((g) => (g === 'data' ? null : 'data'))}
+          >
+            <GlassButton
+              label="Export JSON / CSV Backup"
+              icon={<Share2 size={16} color={COLORS.abyssalTeal} />}
+              onPress={handlePreviewExport}
+            />
 
-          <GlassButton
-            label={resetDone ? 'Demo Data Reset ✓' : 'Reset Demo Data'}
-            variant="secondary"
-            icon={<RefreshCw size={16} color={COLORS.champagneGold} />}
-            onPress={handleReset}
-          />
+            <GlassButton
+              label={resetDone ? 'Demo Data Reset ✓' : 'Reset Demo Data'}
+              variant="secondary"
+              icon={<RefreshCw size={16} color={COLORS.champagneGold} />}
+              onPress={handleReset}
+            />
+          </AccordionGroup>
 
           {exportPreview && (
             <GlassCard variant="neutral" style={{ padding: 12 }}>
@@ -127,9 +154,9 @@ export default function SettingsScreen() {
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   backBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     backgroundColor: COLORS.glassPill,
     borderWidth: 1,
     borderColor: COLORS.pillBorder,

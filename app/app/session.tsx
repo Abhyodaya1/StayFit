@@ -27,6 +27,7 @@ import { GlassButton, GlassCanvas, GlassCard, GlassPill } from '../src/component
 import { CrewStatusStrip } from '../src/components/CrewStatusStrip';
 import { ExerciseArt } from '../src/components/ExerciseArt';
 import { RestGlow } from '../src/components/RestGlow';
+import { CheckmarkDraw, TextDecode } from '../src/components/motion';
 import { exerciseRepo } from '../src/db/repos';
 import { useAppStore } from '../src/store/useAppStore';
 import { SetKind, WorkoutSessionRow } from '../src/types/models';
@@ -299,9 +300,17 @@ export default function LiveSessionScreen() {
               label={formatClock(elapsedSec)}
               textStyle={TYPOGRAPHY.monoSm}
             />
-            <Text style={[TYPOGRAPHY.labelSm, { color: colors.muted }]}>
-              EXERCISE {exIdx + 1} / {liveSession.exercises.length}
-            </Text>
+            <View style={{ alignItems: 'center', gap: 2 }}>
+              <TextDecode
+                text="GRIND ZONE"
+                triggerKey={grindZone ? 1 : 0}
+                style={TYPOGRAPHY.labelSm}
+                color={colors.accent}
+              />
+              <Text style={[TYPOGRAPHY.labelSm, { color: colors.muted }]}>
+                EXERCISE {exIdx + 1} / {liveSession.exercises.length}
+              </Text>
+            </View>
             <GlassPill
               label="Exit"
               icon={<Eye size={13} color={colors.muted} />}
@@ -796,10 +805,17 @@ export default function LiveSessionScreen() {
                     >
                       {st.half && !st.done ? (
                         <Text style={[TYPOGRAPHY.monoSm, { color: colors.lime }]}>L</Text>
+                      ) : st.done ? (
+                        <CheckmarkDraw
+                          checked={st.done}
+                          size={16}
+                          color={colors.deepPurple}
+                          strokeWidth={3}
+                        />
                       ) : (
                         <Check
                           size={16}
-                          color={st.done ? colors.deepPurple : colors.muted}
+                          color={colors.muted}
                           strokeWidth={3}
                         />
                       )}

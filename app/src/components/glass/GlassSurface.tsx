@@ -27,12 +27,12 @@ interface GlassSurfaceProps {
 }
 
 /**
- * Floating glass layer (tab bar, sheets, header buttons):
- * - Reduce Transparency: solid #181B1F
- * - iOS 26+: GlassView (after checking isLiquidGlassAvailable() & isGlassEffectAPIAvailable())
+ * Floating glass layer (tab bar, top circular icon buttons, filter pill strip, sheets):
+ * - Reduce Transparency: solid #0E1410
+ * - iOS 26+: GlassView (after checking BOTH isLiquidGlassAvailable() & isGlassEffectAPIAvailable())
  * - Older iOS & Android: BlurView
- * - Web: translucent surface fallback
- * Never sets opacity < 1 on GlassView.
+ * - Web: translucent fallback rgba(14, 20, 16, 0.72)
+ * Never sets opacity < 1 on GlassView or its parent views.
  */
 export function GlassSurface({
   children,
@@ -64,7 +64,7 @@ export function GlassSurface({
       <View
         style={[
           styles.base,
-          { backgroundColor: colors.surface },
+          { backgroundColor: colors.surface, borderColor: colors.softEdge, borderWidth: 0.5 },
           style,
         ]}
       >
@@ -79,12 +79,13 @@ export function GlassSurface({
     Boolean(GlassViewComp) &&
     typeof checkLiquidGlass === 'function' &&
     checkLiquidGlass() &&
-    (typeof checkGlassApi !== 'function' || checkGlassApi());
+    typeof checkGlassApi === 'function' &&
+    checkGlassApi();
 
   if (canUseLiquidGlass) {
     return (
       <GlassViewComp
-        style={[styles.base, style]}
+        style={[styles.base, { borderColor: colors.softEdge, borderWidth: 0.5 }, style]}
         glassEffectStyle="regular"
         tintColor={tintColor}
       >
@@ -101,7 +102,11 @@ export function GlassSurface({
         experimentalBlurMethod="dimezisBlurView"
         style={[
           styles.base,
-          { backgroundColor: colors.glassFallback },
+          {
+            backgroundColor: colors.glassFallback,
+            borderColor: colors.softEdge,
+            borderWidth: 0.5,
+          },
           style,
         ]}
       >

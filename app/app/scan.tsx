@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Camera, Check, Sparkles, X } from 'lucide-react-native';
 import { RADII, TYPOGRAPHY, useResponsive, useThemeColors } from '../src/theme';
 import { GlassButton, GlassCanvas, GlassCard, GlassPill } from '../src/components/glass';
+import { AnimatedTag, TextDecode } from '../src/components/motion';
 import { useAppStore } from '../src/store/useAppStore';
 import { CREW_IMAGES } from '../src/utils/media';
 
@@ -54,9 +55,12 @@ export default function EquipmentScanModal() {
               <Text style={[TYPOGRAPHY.labelSm, { color: colors.muted }]}>
                 OFFLINE DEMO CLASSIFIER
               </Text>
-              <Text style={[TYPOGRAPHY.headlineLg, { color: colors.text }]}>
-                Gear Unlocked
-              </Text>
+              <TextDecode
+                text={scanning ? 'Scanning Rack...' : 'Gear Unlocked'}
+                triggerKey={scanning ? 1 : detected.length}
+                style={TYPOGRAPHY.headlineLg}
+                color={colors.text}
+              />
             </View>
             <TouchableOpacity
               onPress={() => router.back()}

@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArrowLeft } from 'lucide-react-native';
 import { COLORS, TYPOGRAPHY, useResponsive } from '../../src/theme';
 import { GlassCanvas, GlassCard, GlassPill } from '../../src/components/glass';
+import { AnimatedTag, NumberOdometer, TextDecode } from '../../src/components/motion';
 
 const TOOLS = [
   { id: 'rm', name: '1RM (Epley)', group: 'Strength' },
@@ -78,9 +79,11 @@ export default function ToolsScreen() {
               <ArrowLeft size={18} color={COLORS.softWhite} />
             </TouchableOpacity>
             <View>
-              <Text style={[TYPOGRAPHY.headlineMd, { color: COLORS.softWhite }]}>
-                12 Calculators
-              </Text>
+              <TextDecode
+                text="12 Calculators"
+                style={TYPOGRAPHY.headlineMd}
+                color={COLORS.softWhite}
+              />
               <Text style={[TYPOGRAPHY.bodySm, { color: COLORS.mutedText }]}>
                 Strength, body &amp; daily targets
               </Text>
@@ -88,16 +91,19 @@ export default function ToolsScreen() {
           </View>
 
           <GlassCard variant="elevated" style={{ padding: cardPadding, gap: 12 }}>
-            <Text style={[TYPOGRAPHY.labelSm, { color: COLORS.champagneGold }]}>
-              {TOOLS.find((t) => t.id === activeId)?.name.toUpperCase()}
-            </Text>
+            <TextDecode
+              text={TOOLS.find((t) => t.id === activeId)?.name.toUpperCase() || 'CALCULATOR'}
+              triggerKey={activeId}
+              style={TYPOGRAPHY.labelSm}
+              color={COLORS.champagneGold}
+            />
             <Text style={[TYPOGRAPHY.monoLg, { color: COLORS.softWhite }]}>{renderResult()}</Text>
 
             <View style={styles.rowBetween}>
               <Text style={[TYPOGRAPHY.bodyMd, { color: COLORS.mutedText }]}>Lift Weight (kg)</Text>
               <View style={styles.stepper}>
                 <GlassPill label="-" onPress={() => setWeight((w) => Math.max(0, w - 2.5))} />
-                <Text style={[TYPOGRAPHY.monoMd, { color: COLORS.softWhite }]}>{weight}</Text>
+                <NumberOdometer value={weight} style={TYPOGRAPHY.monoMd} color={COLORS.softWhite} />
                 <GlassPill label="+" onPress={() => setWeight((w) => w + 2.5)} />
               </View>
             </View>
@@ -106,7 +112,7 @@ export default function ToolsScreen() {
               <Text style={[TYPOGRAPHY.bodyMd, { color: COLORS.mutedText }]}>Reps</Text>
               <View style={styles.stepper}>
                 <GlassPill label="-" onPress={() => setReps((r) => Math.max(1, r - 1))} />
-                <Text style={[TYPOGRAPHY.monoMd, { color: COLORS.softWhite }]}>{reps}</Text>
+                <NumberOdometer value={reps} style={TYPOGRAPHY.monoMd} color={COLORS.softWhite} />
                 <GlassPill label="+" onPress={() => setReps((r) => Math.min(30, r + 1))} />
               </View>
             </View>
@@ -115,7 +121,7 @@ export default function ToolsScreen() {
               <Text style={[TYPOGRAPHY.bodyMd, { color: COLORS.mutedText }]}>Body Weight (kg)</Text>
               <View style={styles.stepper}>
                 <GlassPill label="-" onPress={() => setBw((w) => Math.max(30, w - 1))} />
-                <Text style={[TYPOGRAPHY.monoMd, { color: COLORS.softWhite }]}>{bw}</Text>
+                <NumberOdometer value={bw} style={TYPOGRAPHY.monoMd} color={COLORS.softWhite} />
                 <GlassPill label="+" onPress={() => setBw((w) => w + 1)} />
               </View>
             </View>
@@ -150,9 +156,9 @@ export default function ToolsScreen() {
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   backBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     backgroundColor: COLORS.glassPill,
     borderWidth: 1,
     borderColor: COLORS.pillBorder,

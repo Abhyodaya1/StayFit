@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArrowLeft, Pin } from 'lucide-react-native';
 import { COLORS, RADII, TYPOGRAPHY, useResponsive } from '../../src/theme';
 import { GlassButton, GlassCanvas, GlassCard, GlassPill } from '../../src/components/glass';
+import { AnimatedTag, PaperFoldItem, TextDecode } from '../../src/components/motion';
 import { progressRepo } from '../../src/db/repos';
 import { JournalNoteRow, NoteKind } from '../../src/types/models';
 
@@ -14,6 +15,8 @@ export default function JournalScreen() {
   const router = useRouter();
   const { pagePadding, cardPadding, cardGap } = useResponsive();
   const [notes, setNotes] = useState<JournalNoteRow[]>([]);
+  const [dismissedNoteIds, setDismissedNoteIds] = useState<string[]>([]);
+  const [notesLimit, setNotesLimit] = useState(8);
   const [kind, setKind] = useState<NoteKind>('note');
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
@@ -47,9 +50,11 @@ export default function JournalScreen() {
               <ArrowLeft size={18} color={COLORS.softWhite} />
             </TouchableOpacity>
             <View>
-              <Text style={[TYPOGRAPHY.headlineMd, { color: COLORS.softWhite }]}>
-                Training Journal
-              </Text>
+              <TextDecode
+                text="Training Journal"
+                style={TYPOGRAPHY.headlineMd}
+                color={COLORS.softWhite}
+              />
               <Text style={[TYPOGRAPHY.bodySm, { color: COLORS.mutedText }]}>
                 Offline form cues &amp; session notes
               </Text>
@@ -57,9 +62,9 @@ export default function JournalScreen() {
           </View>
 
           <GlassCard style={{ padding: cardPadding, gap: 10 }}>
-            <View style={{ flexDirection: 'row', gap: 8 }}>
+            <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
               {KINDS.map((k) => (
-                <GlassPill
+                <AnimatedTag
                   key={k}
                   label={k.toUpperCase()}
                   active={kind === k}
@@ -68,45 +73,86 @@ export default function JournalScreen() {
               ))}
             </View>
             <TextInput
+              nativeID="journal-title"
               value={title}
               onChangeText={setTitle}
               placeholder="Title..."
-              placeholderTextColor={COLORS.mutedText}
-              style={styles.input}
+              placeholderTextColor="#A4AEA5"
+              style={[
+                TYPOGRAPHY.bodyMd,
+                {
+                  color: '#F4F7F2',
+                  backgroundColor: '#151F16',
+                  borderWidth: 1,
+                  borderColor: 'rgba(244, 247, 242, 0.16)',
+                  borderRadius: RADII.md,
+                  paddingHorizontal: 14,
+                  paddingVertical: 12,
+                },
+              ]}
             />
             <TextInput
+              nativeID="journal-body"
               value={body}
               onChangeText={setBody}
               placeholder="Form cue, plan, or milestone..."
-              placeholderTextColor={COLORS.mutedText}
+              placeholderTextColor="#A4AEA5"
               multiline
-              style={[styles.input, { minHeight: 68 }]}
+              style={[
+                TYPOGRAPHY.bodyMd,
+                {
+                  color: '#F4F7F2',
+                  backgroundColor: '#151F16',
+                  borderWidth: 1,
+                  borderColor: 'rgba(244, 247, 242, 0.16)',
+                  borderRadius: RADII.md,
+                  paddingHorizontal: 14,
+                  paddingVertical: 12,
+                  minHeight: 82,
+                  textAlignVertical: 'top',
+                },
+              ]}
             />
             <GlassButton label="Save Note" onPress={handleAdd} />
           </GlassCard>
 
-          {notes.map((n) => (
-            <GlassCard key={n.id} style={{ padding: cardPadding, gap: 6 }}>
-              <View style={styles.rowBetween}>
-                <GlassPill label={n.kind.toUpperCase()} />
-                <TouchableOpacity
-                  onPress={async () => {
+          {notes
+            .filter((n) => !dismissedNoteIds.includes(n.id))
+            .slice(0, notesLimit)
+            .map((n) => (
+              <GlassCard key={n.id} style={{ padding: cardPadding, gap: 6 }}>
+                <PaperFoldItem
+                  isFavorited={n.pinned}
+                  favoriteLabel="Pinned"
+                  onToggleFavorite={async () => {
                     await progressRepo.togglePinNote(n.id);
                     load();
                   }}
+                  onDismiss={() =>
+                    setDismissedNoteIds((prev) => (prev.includes(n.id) ? prev : [...prev, n.id]))
+                  }
                 >
-                  <Pin
-                    size={16}
-                    color={n.pinned ? COLORS.champagneGold : COLORS.mutedText}
-                  />
-                </TouchableOpacity>
-              </View>
-              <Text style={[TYPOGRAPHY.titleMd, { color: COLORS.softWhite }]}>{n.title}</Text>
-              {n.body ? (
-                <Text style={[TYPOGRAPHY.bodySm, { color: COLORS.mutedText }]}>{n.body}</Text>
-              ) : null}
-            </GlassCard>
-          ))}
+                  <View style={{ gap: 4 }}>
+                    <AnimatedTag label={n.kind.toUpperCase()} variant="dark" />
+                    <Text style={[TYPOGRAPHY.titleMd, { color: COLORS.softWhite }]}>
+                      {n.title}
+                    </Text>
+                    {n.body ? (
+                      <Text style={[TYPOGRAPHY.bodySm, { color: COLORS.mutedText }]}>
+                        {n.body}
+                      </Text>
+                    ) : null}
+                  </View>
+                </PaperFoldItem>
+              </GlassCard>
+            ))}
+          {notes.filter((n) => !dismissedNoteIds.includes(n.id)).length > notesLimit && (
+            <GlassButton
+              label="Show More Notes"
+              variant="secondary"
+              onPress={() => setNotesLimit((c) => c + 8)}
+            />
+          )}
         </ScrollView>
       </SafeAreaView>
     </GlassCanvas>
@@ -116,9 +162,9 @@ export default function JournalScreen() {
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   backBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     backgroundColor: COLORS.glassPill,
     borderWidth: 1,
     borderColor: COLORS.pillBorder,

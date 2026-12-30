@@ -1,63 +1,73 @@
 import { useAppStore } from '../store/useAppStore';
 
 /**
- * Central Design Tokens for Crew
- * - Background: #0E1012 | Surface: #181B1F | Raised: #22262B
- * - Text: #F4F1EA | Muted: #9A9FA8
- * - Accent Gradient: #FF6A3D -> #FF3D6E (horizontal), #0E1012 text/icons on gradient
+ * Central Design Tokens for Crew — Dark-Green & Electric Lime Bento Glassmorphism
+ * - App background: #050706
+ * - Top radial glow: #101A10
+ * - Card gradient surface: #0E1410 -> #151F16
+ * - Electric lime accent: #B7FF00 (text & icons on lime ALWAYS #050706)
+ * - Main text: #F4F7F2 | Secondary / muted text: #A4AEA5
  * - Zero-Red Rule: missed/rest days remain calm neutral
  */
 export const COLORS = {
-  // Core Surface & Text
-  bg: '#0E1012',
-  surface: '#181B1F',
-  raisedSurface: '#22262B',
-  card: '#181B1F',
-  text: '#F4F1EA',
-  mutedText: '#9A9FA8',
+  // Exact Default Mode Palette
+  bg: '#050706',
+  topGlow: '#101A10',
+  surface: '#0E1410',
+  surfaceEnd: '#151F16',
+  raisedSurface: '#151F16',
+  card: '#0E1410',
+  text: '#F4F7F2',
+  mutedText: '#A4AEA5',
 
-  // Horizontal Accent Gradient
-  accentStart: '#FF6A3D',
-  accentEnd: '#FF3D6E',
-  onGradient: '#0E1012',
+  // Electric Lime Accent & Contrast
+  accent: '#B7FF00',
+  accentStart: '#B7FF00',
+  accentEnd: '#B7FF00',
+  onLime: '#050706',
+  onGradient: '#050706',
+  lightTile: '#F4F7F2',
+  onLightTile: '#050706',
 
   // Semantic accents mapped cleanly to the token system
-  lime: '#FF6A3D',
-  orchid: '#FF3D6E',
-  lavender: '#F4F1EA',
-  deepPurple: '#0E1012',
+  lime: '#B7FF00',
+  orchid: '#B7FF00',
+  lavender: '#F4F7F2',
+  deepPurple: '#050706',
 
   // Compatibility aliases
-  abyssalTeal: '#0E1012',
-  charcoalOlive: '#181B1F',
-  champagneGold: '#FF6A3D',
-  softWhite: '#F4F1EA',
+  abyssalTeal: '#050706',
+  charcoalOlive: '#0E1410',
+  champagneGold: '#B7FF00',
+  softWhite: '#F4F7F2',
 
-  // Progress-only Lime & Hero Dark Scrim
-  progressLime: '#C8F542',
-  onProgressLime: '#0E1012',
-  heroScrimTop: 'rgba(14, 16, 18, 0.16)',
-  heroScrimBottom: 'rgba(14, 16, 18, 0.78)',
+  // Progress & Hero Scrim
+  progressLime: '#B7FF00',
+  onProgressLime: '#050706',
+  heroScrimTop: 'rgba(5, 7, 6, 0.00)',
+  heroScrimBottom: 'rgba(5, 7, 6, 0.00)',
 
   // Surface luminance & Glass Fallbacks
-  cardTopLuminance: 'rgba(244, 241, 234, 0.045)',
-  cardBottomLuminance: 'rgba(14, 16, 18, 0.00)',
-  glassResting: '#181B1F',
-  glassElevated: '#22262B',
-  glassActiveTab: 'rgba(255, 106, 61, 0.16)',
-  glassBlankNeutral: 'rgba(244, 241, 234, 0.05)',
-  glassPill: '#22262B',
-  glassFallback: 'rgba(24, 27, 31, 0.82)',
-  headerGlowStart: 'rgba(255, 106, 61, 0.22)',
-  headerGlowEnd: 'rgba(255, 61, 110, 0.00)',
+  cardTopLuminance: 'rgba(244, 247, 242, 0.04)',
+  cardBottomLuminance: 'rgba(5, 7, 6, 0.00)',
+  glassResting: '#0E1410',
+  glassElevated: '#151F16',
+  glassActiveTab: 'rgba(183, 255, 0, 0.16)',
+  glassBlankNeutral: 'rgba(244, 247, 242, 0.05)',
+  glassPill: 'rgba(14, 20, 16, 0.72)',
+  glassFallback: 'rgba(14, 20, 16, 0.72)',
+  headerGlowStart: 'rgba(16, 26, 16, 0.95)',
+  headerGlowLime: 'rgba(183, 255, 0, 0.08)',
+  headerGlowEnd: 'rgba(5, 7, 6, 0.00)',
+  ambientLine: 'rgba(244, 247, 242, 0.09)',
 
-  // Specular highlights (used only on glass layers, never on solid cards)
-  glassBorderTopLeft: 'rgba(244, 241, 234, 0.10)',
-  glassBorderBottomRight: 'rgba(244, 241, 234, 0.02)',
-  glassBorderResting: 'rgba(244, 241, 234, 0.08)',
-  glassBorderElevated: 'rgba(244, 241, 234, 0.12)',
-  pillBorder: 'rgba(244, 241, 234, 0.08)',
-  neutralBorder: 'rgba(244, 241, 234, 0.06)',
+  // Specular hairline edges (strictly on glass layers)
+  glassBorderTopLeft: 'rgba(244, 247, 242, 0.10)',
+  glassBorderBottomRight: 'rgba(244, 247, 242, 0.02)',
+  glassBorderResting: 'rgba(244, 247, 242, 0.08)',
+  glassBorderElevated: 'rgba(244, 247, 242, 0.12)',
+  pillBorder: 'rgba(244, 247, 242, 0.08)',
+  neutralBorder: 'rgba(244, 247, 242, 0.06)',
   blurIntensity: 32,
 } as const;
 
@@ -67,60 +77,72 @@ export const ACCENT_GRADIENT = {
   end: { x: 1, y: 0.5 },
 } as const;
 
+export const CARD_GRADIENT = {
+  colors: [COLORS.surface, COLORS.surfaceEnd] as [string, string],
+  start: { x: 0.5, y: 0 },
+  end: { x: 0.5, y: 1 },
+} as const;
+
 export const THEME_PRESETS = {
-  Lime: { bgColor: '#0E1012', textColor: '#F4F1EA', accentColor: '#FF6A3D' },
-  Volt: { bgColor: '#0E1012', textColor: '#F4F1EA', accentColor: '#FCE554' },
-  Champagne: { bgColor: '#0E1012', textColor: '#F4F1EA', accentColor: '#E4DCAD' },
-  Monochrome: { bgColor: '#0E1012', textColor: '#F4F1EA', accentColor: '#F4F1EA' },
-  'Signal Mint': { bgColor: '#0E1012', textColor: '#F4F1EA', accentColor: '#4ADE80' },
+  Lime: { bgColor: '#050706', textColor: '#F4F7F2', accentColor: '#B7FF00' },
+  Volt: { bgColor: '#050706', textColor: '#F4F7F2', accentColor: '#FCE554' },
+  Champagne: { bgColor: '#050706', textColor: '#F4F7F2', accentColor: '#E4DCAD' },
+  Monochrome: { bgColor: '#050706', textColor: '#F4F7F2', accentColor: '#F4F7F2' },
+  'Signal Mint': { bgColor: '#050706', textColor: '#F4F7F2', accentColor: '#4ADE80' },
 } as const;
 
 export function getContrastText(hex?: string | null): string {
-  if (!hex || typeof hex !== 'string') return COLORS.onGradient;
+  if (!hex || typeof hex !== 'string') return COLORS.onLime;
   const clean = hex.replace('#', '');
-  if (clean.length !== 6) return COLORS.onGradient;
+  if (clean.length !== 6) return COLORS.onLime;
   const r = parseInt(clean.slice(0, 2), 16);
   const g = parseInt(clean.slice(2, 4), 16);
   const b = parseInt(clean.slice(4, 6), 16);
   const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-  return luminance > 0.42 ? '#0E1012' : '#F4F1EA';
+  return luminance > 0.42 ? '#050706' : '#F4F7F2';
 }
 
 export function useThemeColors() {
   const appearance = useAppStore((s) => s.appearance);
-  const accentStart = appearance.limeColor || appearance.accentColor || COLORS.accentStart;
-  const accentEnd = appearance.orchidColor || COLORS.accentEnd;
+  const accent = appearance.limeColor || appearance.accentColor || COLORS.accent;
   const bg = appearance.bgColor || COLORS.bg;
   const text = appearance.textColor || COLORS.text;
+  const onAccent = getContrastText(accent);
+
   return {
     bg,
+    topGlow: COLORS.topGlow,
     surface: COLORS.surface,
+    surfaceEnd: COLORS.surfaceEnd,
     raisedSurface: COLORS.raisedSurface,
     card: COLORS.surface,
     text,
     muted: COLORS.mutedText,
-    accentStart,
-    accentEnd,
-    onGradient: COLORS.onGradient,
-    accent: accentStart,
-    lime: accentStart,
-    orchid: accentEnd,
+    lightTile: COLORS.lightTile,
+    onLightTile: COLORS.onLightTile,
+    accentStart: accent,
+    accentEnd: accent,
+    onGradient: onAccent,
+    accent,
+    lime: accent,
+    orchid: accent,
     lavender: COLORS.lavender,
-    deepPurple: COLORS.onGradient,
-    onAccent: getContrastText(accentStart),
-    onLime: getContrastText(accentStart),
-    onOrchid: COLORS.onGradient,
-    onLavender: COLORS.onGradient,
-    progressLime: COLORS.progressLime,
-    onProgressLime: COLORS.onProgressLime,
+    deepPurple: onAccent,
+    onAccent,
+    onLime: onAccent,
+    onOrchid: onAccent,
+    onLavender: COLORS.onLightTile,
+    progressLime: accent,
+    onProgressLime: onAccent,
     heroScrimTop: COLORS.heroScrimTop,
     heroScrimBottom: COLORS.heroScrimBottom,
     glassResting: COLORS.surface,
     glassElevated: COLORS.raisedSurface,
     glassActiveTab: COLORS.glassActiveTab,
     glassNeutral: COLORS.glassBlankNeutral,
-    glassPill: COLORS.raisedSurface,
+    glassPill: COLORS.glassPill,
     glassFallback: COLORS.glassFallback,
+    ambientLine: COLORS.ambientLine,
     softEdge: COLORS.glassBorderResting,
     elevatedEdge: COLORS.glassBorderElevated,
     blurIntensity: COLORS.blurIntensity,

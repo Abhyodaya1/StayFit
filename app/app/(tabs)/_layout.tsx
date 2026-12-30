@@ -1,13 +1,13 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Tabs, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { LinearGradient } from 'expo-linear-gradient';
 import Animated, {
+  Easing,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
-  withSpring,
+  withTiming,
 } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 import { Home, Dumbbell, Zap, BarChart2 } from 'lucide-react-native';
@@ -22,13 +22,74 @@ const TAB_ITEMS = [
   { name: 'progress', label: 'Progress', Icon: BarChart2 },
 ] as const;
 
+function AnimatedTabItem({
+  label,
+  Icon,
+  focused,
+  onPress,
+}: {
+  label: string;
+  Icon: typeof Home;
+  focused: boolean;
+  onPress: () => void;
+}) {
+  const colors = useThemeColors();
+  const reducedMotion = useReducedMotion();
+  const progress = useSharedValue(focused ? 1 : 0);
+
+  useEffect(() => {
+    progress.value = reducedMotion
+      ? focused ? 1 : 0
+      : withTiming(focused ? 1 : 0, {
+          duration: 380,
+          easing: Easing.bezier(0.22, 1, 0.36, 1),
+        });
+  }, [focused, reducedMotion]);
+
+  const containerAnimStyle = useAnimatedStyle(() => ({
+    flexGrow: 1 + progress.value * 0.85,
+  }));
+
+  const fg = focused ? colors.onAccent : colors.muted;
+
+  return (
+    <Animated.View style={[styles.tabSlot, containerAnimStyle]}>
+      <TouchableOpacity
+        activeOpacity={0.85}
+        onPress={onPress}
+        accessibilityRole="tab"
+        accessibilityState={{ selected: focused }}
+        accessibilityLabel={label}
+        style={[
+          styles.tabBtn,
+          focused && { backgroundColor: colors.accent },
+        ]}
+      >
+        <Icon size={18} color={fg} strokeWidth={focused ? 2.3 : 1.9} />
+        {focused && (
+          <Text
+            numberOfLines={1}
+            style={[
+              TYPOGRAPHY.labelSm,
+              {
+                color: fg,
+                fontSize: 12,
+                lineHeight: 14,
+              },
+            ]}
+          >
+            {label}
+          </Text>
+        )}
+      </TouchableOpacity>
+    </Animated.View>
+  );
+}
+
 function FloatingGlassTabBar({ state, navigation }: any) {
   const insets = useSafeAreaInsets();
-  const colors = useThemeColors();
   const router = useRouter();
-  const reducedMotion = useReducedMotion();
   const { appearance } = useAppStore();
-  const [barWidth, setBarWidth] = useState(0);
 
   const visibleTabs = TAB_ITEMS.filter((item) => {
     if (item.name === 'pulse' && appearance.hidePulseTab) return false;
@@ -37,28 +98,6 @@ function FloatingGlassTabBar({ state, navigation }: any) {
   });
 
   const activeRouteName = state.routes[state.index]?.name;
-  const activeIdx = Math.max(
-    0,
-    visibleTabs.findIndex((t) => t.name === activeRouteName)
-  );
-
-  const tabWidth = barWidth > 0 ? (barWidth - 10) / Math.max(1, visibleTabs.length) : 0;
-  const slideX = useSharedValue(0);
-
-  useEffect(() => {
-    if (tabWidth > 0) {
-      slideX.value = reducedMotion
-        ? activeIdx * tabWidth
-        : withSpring(activeIdx * tabWidth, {
-            damping: 22,
-            stiffness: 240,
-          });
-    }
-  }, [activeIdx, tabWidth, reducedMotion]);
-
-  const indicatorAnimStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: slideX.value }],
-  }));
 
   return (
     <View
@@ -68,36 +107,16 @@ function FloatingGlassTabBar({ state, navigation }: any) {
         { bottom: Math.max(SPACING.md, insets.bottom + SPACING.sm) },
       ]}
     >
-      <GlassSurface style={styles.bar} intensity={38}>
-        <View
-          onLayout={(e) => setBarWidth(e.nativeEvent.layout.width)}
-          style={styles.innerRow}
-        >
-          {tabWidth > 0 && (
-            <Animated.View
-              pointerEvents="none"
-              style={[
-                styles.activeIndicator,
-                { width: tabWidth },
-                indicatorAnimStyle,
-              ]}
-            >
-              <LinearGradient
-                colors={[colors.accentStart, colors.accentEnd]}
-                start={{ x: 0, y: 0.5 }}
-                end={{ x: 1, y: 0.5 }}
-                style={StyleSheet.absoluteFill}
-              />
-            </Animated.View>
-          )}
-
+      <GlassSurface style={styles.bar} intensity={36}>
+        <View style={styles.innerRow}>
           {visibleTabs.map(({ name, label, Icon }) => {
             const focused = activeRouteName === name;
-            const fg = focused ? colors.onGradient : colors.muted;
             return (
-              <TouchableOpacity
+              <AnimatedTabItem
                 key={name}
-                activeOpacity={0.82}
+                label={label}
+                Icon={Icon}
+                focused={focused}
                 onPress={() => {
                   if (Platform.OS !== 'web') {
                     Haptics.selectionAsync().catch(() => {});
@@ -108,22 +127,7 @@ function FloatingGlassTabBar({ state, navigation }: any) {
                     router.navigate((name === 'index' ? '/(tabs)' : `/(tabs)/${name}`) as any);
                   }
                 }}
-                style={styles.tabBtn}
-              >
-                <Icon size={18} color={fg} />
-                <Text
-                  style={[
-                    TYPOGRAPHY.labelSm,
-                    {
-                      fontSize: 12,
-                      lineHeight: 14,
-                      color: fg,
-                    },
-                  ]}
-                >
-                  {label}
-                </Text>
-              </TouchableOpacity>
+              />
             );
           })}
         </View>
@@ -170,30 +174,28 @@ const styles = StyleSheet.create({
   },
   bar: {
     width: '100%',
-    height: 64,
-    borderRadius: RADII.lg,
+    height: 62,
+    borderRadius: RADII.pill,
   },
   innerRow: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 5,
-    position: 'relative',
+    padding: 6,
+    gap: 6,
   },
-  activeIndicator: {
-    position: 'absolute',
-    top: 5,
-    bottom: 5,
-    left: 5,
-    borderRadius: RADII.md,
-    overflow: 'hidden',
+  tabSlot: {
+    flex: 1,
+    height: '100%',
   },
   tabBtn: {
     flex: 1,
-    height: '100%',
+    minHeight: 48,
+    borderRadius: RADII.pill,
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 3,
-    zIndex: 1,
+    gap: 6,
+    paddingHorizontal: 12,
   },
 });

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   Platform,
   ScrollView,
@@ -33,6 +33,7 @@ import {
 } from '../src/theme';
 import { GlassButton, GlassCanvas, GlassCard, GlassPill } from '../src/components/glass';
 import { DieCutSticker } from '../src/components/Stickers';
+import { AccordionGroup, DragLiftCard, TextDecode, useInkThemeWipe } from '../src/components/motion';
 import { useAppStore } from '../src/store/useAppStore';
 import { DEFAULT_APPEARANCE } from '../src/db/repos';
 import { AppearancePrefs, FontChoice, TodayBlockId } from '../src/types/models';
@@ -58,7 +59,7 @@ const BLOCK_LABELS: Record<TodayBlockId, string> = {
   music_strip: 'Crew Jams Mini-Player',
 };
 
-const LIME_SWATCHES = ['#C8F542', '#FCE554', '#4ADE80', '#A3E635', '#34D399', '#FACC15'];
+const LIME_SWATCHES = ['#B7FF00', '#C8F542', '#FCE554', '#4ADE80', '#A3E635', '#34D399'];
 const ORCHID_SWATCHES = ['#E86BE0', '#F472B6', '#C084FC', '#FB7185', '#E879F9', '#D946EF'];
 const LAVENDER_SWATCHES = ['#D9C8FF', '#C4B5FD', '#A5B4FC', '#E9D5FF', '#BAE6FD', '#DDD6FE'];
 const DEEP_PURPLE_SWATCHES = ['#2A0750', '#1E1B4B', '#3B0764', '#0F172A', '#18181B', '#000000'];
@@ -84,10 +85,15 @@ export default function PersonalizeStudioScreen() {
   const colors = useThemeColors();
   const { pagePadding, cardPadding, cardGap } = useResponsive();
   const { appearance, saveAppearance, resetAppearance } = useAppStore();
+  const { triggerInkWipe } = useInkThemeWipe();
+  const presetRefs = useRef<Record<string, View | null>>({});
+  const resetBtnRef = useRef<View | null>(null);
 
   const [draft, setDraft] = useState<AppearancePrefs>({ ...DEFAULT_APPEARANCE, ...appearance });
   const [undoStack, setUndoStack] = useState<AppearancePrefs[]>([]);
   const [activeTile, setActiveTile] = useState<ColorTileKey | null>('limeColor');
+  const [openSection, setOpenSection] = useState<'theme' | 'typography' | 'layout' | 'toggles' | null>('theme');
+  const [openFontRole, setOpenFontRole] = useState<'heading' | 'body' | 'numeric' | null>('heading');
 
   const updateDraft = (updater: (prev: AppearancePrefs) => AppearancePrefs) => {
     setDraft((prev) => {
@@ -105,17 +111,30 @@ export default function PersonalizeStudioScreen() {
 
   const applyPreset = (key: keyof typeof THEME_PRESETS) => {
     const p = THEME_PRESETS[key];
-    updateDraft((d) => ({
-      ...d,
-      preset: key as AppearancePrefs['preset'],
-      bgColor: p.bgColor,
-      textColor: p.textColor,
-      accentColor: p.accentColor,
-      limeColor: p.accentColor,
-      orchidColor: DEFAULT_APPEARANCE.orchidColor,
-      lavenderColor: DEFAULT_APPEARANCE.lavenderColor,
-      deepPurpleColor: DEFAULT_APPEARANCE.deepPurpleColor,
-    }));
+    const refObj = { current: presetRefs.current[key] || null };
+    triggerInkWipe(refObj, p.accentColor, () => {
+      updateDraft((d) => ({
+        ...d,
+        preset: key as AppearancePrefs['preset'],
+        bgColor: p.bgColor,
+        textColor: p.textColor,
+        accentColor: p.accentColor,
+        limeColor: p.accentColor,
+        orchidColor: DEFAULT_APPEARANCE.orchidColor,
+        lavenderColor: DEFAULT_APPEARANCE.lavenderColor,
+        deepPurpleColor: DEFAULT_APPEARANCE.deepPurpleColor,
+      }));
+    });
+  };
+
+  const reorderBlock = (fromIdx: number, toIdx: number) => {
+    if (fromIdx === toIdx) return;
+    updateDraft((d) => {
+      const copy = [...d.todayBlocks];
+      const [item] = copy.splice(fromIdx, 1);
+      copy.splice(toIdx, 0, item);
+      return { ...d, todayBlocks: copy };
+    });
   };
 
   const moveBlock = (idx: number, dir: -1 | 1) => {
@@ -145,9 +164,11 @@ export default function PersonalizeStudioScreen() {
   };
 
   const handleReset = async () => {
-    await resetAppearance();
-    setDraft(DEFAULT_APPEARANCE);
-    setUndoStack([]);
+    triggerInkWipe(resetBtnRef, DEFAULT_APPEARANCE.bgColor, async () => {
+      await resetAppearance();
+      setDraft(DEFAULT_APPEARANCE);
+      setUndoStack([]);
+    });
   };
 
   const previewOnLime = getContrastText(draft.limeColor);
@@ -248,9 +269,11 @@ export default function PersonalizeStudioScreen() {
             >
               <ArrowLeft size={18} color={colors.text} />
             </TouchableOpacity>
-            <Text style={[TYPOGRAPHY.headlineMd, { color: colors.text }]}>
-              Appearance Studio
-            </Text>
+            <TextDecode
+              text="Appearance Studio"
+              style={TYPOGRAPHY.headlineMd}
+              color={colors.text}
+            />
             <View style={styles.rowGap8}>
               <TouchableOpacity
                 onPress={handleUndo}
@@ -267,12 +290,14 @@ export default function PersonalizeStudioScreen() {
               >
                 <Undo2 size={17} color={colors.text} />
               </TouchableOpacity>
-              <TouchableOpacity
-                onPress={handleReset}
-                style={[styles.iconBtn, { backgroundColor: '#1C1822', borderColor: colors.softEdge, borderWidth: 1 }]}
-              >
-                <RotateCcw size={17} color="#F7F9FB" />
-              </TouchableOpacity>
+              <View ref={resetBtnRef} collapsable={false}>
+                <TouchableOpacity
+                  onPress={handleReset}
+                  style={[styles.iconBtn, { backgroundColor: colors.surface, borderColor: colors.softEdge, borderWidth: 1 }]}
+                >
+                  <RotateCcw size={17} color={colors.text} />
+                </TouchableOpacity>
+              </View>
             </View>
           </View>
 
@@ -288,7 +313,7 @@ export default function PersonalizeStudioScreen() {
           >
             {/* Preview XP Strip */}
             {draft.showXpStrip && (
-              <View style={[styles.previewXpStrip, { backgroundColor: '#1C1822', borderColor: colors.softEdge }]}>
+              <View style={[styles.previewXpStrip, { backgroundColor: colors.surface, borderColor: colors.softEdge }]}>
                 <View style={styles.rowGap6}>
                   {draft.showStreak && <Flame size={14} color={draft.orchidColor} />}
                   <Text
@@ -355,29 +380,31 @@ export default function PersonalizeStudioScreen() {
             </View>
           </View>
 
-          {/* Theme Presets */}
-          <GlassCard style={{ padding: cardPadding, gap: 12 }}>
-            <View style={styles.rowGap8}>
-              <Palette size={17} color={colors.lime} />
-              <Text style={[TYPOGRAPHY.titleMd, { color: colors.text }]}>Theme Presets</Text>
-            </View>
+          {/* 1. Color Theme Accordion (Presets + Palette Tiles) */}
+          <AccordionGroup
+            title="Color Theme"
+            summary={`${draft.preset} · ${draft.limeColor}`}
+            isOpen={openSection === 'theme'}
+            onToggle={() => setOpenSection((s) => (s === 'theme' ? null : 'theme'))}
+            icon={<Palette size={17} color={colors.lime} />}
+          >
             <View style={styles.chipRow}>
               {(Object.keys(THEME_PRESETS) as (keyof typeof THEME_PRESETS)[]).map((k) => (
-                <GlassPill
+                <View
                   key={k}
-                  label={k}
-                  active={draft.preset === k}
-                  onPress={() => applyPreset(k)}
-                />
+                  ref={(el) => {
+                    presetRefs.current[k] = el;
+                  }}
+                  collapsable={false}
+                >
+                  <GlassPill
+                    label={k}
+                    active={draft.preset === k}
+                    onPress={() => applyPreset(k)}
+                  />
+                </View>
               ))}
             </View>
-          </GlassCard>
-
-          {/* Four Color Tiles + Background & Text Pickers */}
-          <GlassCard style={{ padding: cardPadding, gap: 14 }}>
-            <Text style={[TYPOGRAPHY.titleMd, { color: colors.text }]}>
-              Palette Tiles (Tap to Customize)
-            </Text>
 
             <View style={styles.tileGrid}>
               {COLOR_TILES.map((tile) => {
@@ -459,7 +486,7 @@ export default function PersonalizeStudioScreen() {
                         value={
                           /^#[0-9A-Fa-f]{6}$/.test(draft[activeTileMeta.key])
                             ? draft[activeTileMeta.key]
-                            : '#C8F542'
+                            : '#B7FF00'
                         }
                         onChange={(e: any) => {
                           const hex = e.target.value.toUpperCase();
@@ -489,7 +516,7 @@ export default function PersonalizeStudioScreen() {
                           preset: 'Custom',
                         }))
                       }
-                      placeholder="#C8F542"
+                      placeholder="#B7FF00"
                       placeholderTextColor={colors.muted}
                       style={[
                         TYPOGRAPHY.monoSm,
@@ -526,81 +553,120 @@ export default function PersonalizeStudioScreen() {
                 </View>
               </View>
             )}
-          </GlassCard>
+          </AccordionGroup>
 
-          {/* All 10 Font Choices (Heading, Body, Numeric) */}
-          <GlassCard style={{ padding: cardPadding, gap: 16 }}>
-            <Text style={[TYPOGRAPHY.titleMd, { color: colors.text }]}>
-              Typography (Heading · Body · Numeric)
-            </Text>
-            {renderFontSelector(
-              'HEADING FONT',
-              draft.headingFont,
-              (f) => updateDraft((d) => ({ ...d, headingFont: f })),
-              true
-            )}
-            {renderFontSelector(
-              'BODY / UI FONT',
-              draft.bodyFont,
-              (f) => updateDraft((d) => ({ ...d, bodyFont: f })),
-              false
-            )}
-            {renderFontSelector(
-              'NUMERIC / TABULAR FONT',
-              draft.numericFont,
-              (f) => updateDraft((d) => ({ ...d, numericFont: f })),
-              true,
-              true
-            )}
-          </GlassCard>
+          {/* 2. Typography / Fonts Accordion (Nested Single-Field Font Groups) */}
+          <AccordionGroup
+            title="Typography / Fonts"
+            summary={`${draft.headingFont} · ${draft.bodyFont} · ${draft.numericFont}`}
+            isOpen={openSection === 'typography'}
+            onToggle={() => setOpenSection((s) => (s === 'typography' ? null : 'typography'))}
+          >
+            <AccordionGroup
+              title="Heading Font"
+              summary={draft.headingFont}
+              isOpen={openFontRole === 'heading'}
+              onToggle={() => setOpenFontRole((r) => (r === 'heading' ? null : 'heading'))}
+            >
+              {renderFontSelector(
+                'HEADING FONT',
+                draft.headingFont,
+                (f) => updateDraft((d) => ({ ...d, headingFont: f })),
+                true
+              )}
+            </AccordionGroup>
 
-          {/* Extended Layout & Feature Visibility Builder */}
-          <GlassCard style={{ padding: cardPadding, gap: 12 }}>
-            <Text style={[TYPOGRAPHY.titleMd, { color: colors.text }]}>
-              Layout & Feature Toggles
-            </Text>
-            <Text style={[TYPOGRAPHY.bodySm, { color: colors.muted }]}>
-              Show, hide, or reorder Today blocks. Today & Train stay locked.
-            </Text>
+            <AccordionGroup
+              title="Body / UI Font"
+              summary={draft.bodyFont}
+              isOpen={openFontRole === 'body'}
+              onToggle={() => setOpenFontRole((r) => (r === 'body' ? null : 'body'))}
+            >
+              {renderFontSelector(
+                'BODY / UI FONT',
+                draft.bodyFont,
+                (f) => updateDraft((d) => ({ ...d, bodyFont: f })),
+                false
+              )}
+            </AccordionGroup>
+
+            <AccordionGroup
+              title="Numeric / Tabular Font"
+              summary={draft.numericFont}
+              isOpen={openFontRole === 'numeric'}
+              onToggle={() => setOpenFontRole((r) => (r === 'numeric' ? null : 'numeric'))}
+            >
+              {renderFontSelector(
+                'NUMERIC / TABULAR FONT',
+                draft.numericFont,
+                (f) => updateDraft((d) => ({ ...d, numericFont: f })),
+                true,
+                true
+              )}
+            </AccordionGroup>
+          </AccordionGroup>
+
+          {/* 3. Today Layout Blocks Accordion */}
+          <AccordionGroup
+            title="Today Layout Blocks"
+            summary={`${draft.todayBlocks.filter((b) => b.visible).length} of ${draft.todayBlocks.length} visible · Drag to reorder`}
+            isOpen={openSection === 'layout'}
+            onToggle={() => setOpenSection((s) => (s === 'layout' ? null : 'layout'))}
+          >
 
             {draft.todayBlocks.map((block, idx) => {
               const hidden = !block.visible;
               return (
-                <View
+                <DragLiftCard
                   key={block.id}
-                  style={[
-                    styles.blockRow,
-                    { backgroundColor: colors.glassNeutral, borderColor: colors.softEdge },
-                  ]}
+                  index={idx}
+                  itemCount={draft.todayBlocks.length}
+                  onReorder={reorderBlock}
                 >
-                  <Text
+                  <View
                     style={[
-                      TYPOGRAPHY.bodyMd,
-                      { flex: 1, color: hidden ? colors.muted : colors.text },
+                      styles.blockRow,
+                      { backgroundColor: colors.glassNeutral, borderColor: colors.softEdge },
                     ]}
                   >
-                    {BLOCK_LABELS[block.id] || block.label}
-                  </Text>
-                  <TouchableOpacity onPress={() => moveBlock(idx, -1)} style={styles.miniAction}>
-                    <ArrowUp size={15} color={colors.muted} />
-                  </TouchableOpacity>
-                  <TouchableOpacity onPress={() => moveBlock(idx, 1)} style={styles.miniAction}>
-                    <ArrowDown size={15} color={colors.muted} />
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    onPress={() => toggleBlockVisible(block.id)}
-                    style={styles.miniAction}
-                  >
-                    {hidden ? (
-                      <EyeOff size={15} color={colors.muted} />
-                    ) : (
-                      <Eye size={15} color={colors.lime} />
-                    )}
-                  </TouchableOpacity>
-                </View>
+                    <Text
+                      style={[
+                        TYPOGRAPHY.bodyMd,
+                        { flex: 1, color: hidden ? colors.muted : colors.text },
+                      ]}
+                    >
+                      {BLOCK_LABELS[block.id] || block.label}
+                    </Text>
+                    <TouchableOpacity onPress={() => moveBlock(idx, -1)} style={styles.miniAction}>
+                      <ArrowUp size={15} color={colors.muted} />
+                    </TouchableOpacity>
+                    <TouchableOpacity onPress={() => moveBlock(idx, 1)} style={styles.miniAction}>
+                      <ArrowDown size={15} color={colors.muted} />
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      onPress={() => toggleBlockVisible(block.id)}
+                      style={styles.miniAction}
+                    >
+                      {hidden ? (
+                        <EyeOff size={15} color={colors.muted} />
+                      ) : (
+                        <Eye size={15} color={colors.lime} />
+                      )}
+                    </TouchableOpacity>
+                  </View>
+                </DragLiftCard>
               );
             })}
 
+          </AccordionGroup>
+
+          {/* 4. Motion & Visibility Toggles Accordion */}
+          <AccordionGroup
+            title="Motion & Visibility"
+            summary={`XP ${draft.showXpStrip ? 'ON' : 'OFF'} · Stickers ${draft.showStickers ? 'ON' : 'OFF'}`}
+            isOpen={openSection === 'toggles'}
+            onToggle={() => setOpenSection((s) => (s === 'toggles' ? null : 'toggles'))}
+          >
             <View style={styles.chipRow}>
               <GlassPill
                 label={draft.showXpStrip ? 'XP Strip: ON' : 'XP Strip: OFF'}
@@ -641,7 +707,7 @@ export default function PersonalizeStudioScreen() {
                 onPress={() => updateDraft((d) => ({ ...d, hideProgressTab: !d.hideProgressTab }))}
               />
             </View>
-          </GlassCard>
+          </AccordionGroup>
 
           {/* Save, Undo, and Readable Reset */}
           <View style={{ gap: 10 }}>

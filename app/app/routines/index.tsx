@@ -3,13 +3,15 @@ import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-nati
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArrowLeft, Play } from 'lucide-react-native';
-import { COLORS, TYPOGRAPHY, useResponsive } from '../../src/theme';
+import { COLORS, TYPOGRAPHY, useResponsive, useThemeColors } from '../../src/theme';
 import { GlassCanvas, GlassCard, GlassPill } from '../../src/components/glass';
+import { AnimatedTag, DepthCarousel, NumberOdometer, TextDecode } from '../../src/components/motion';
 import { useAppStore } from '../../src/store/useAppStore';
 import { exerciseRepo } from '../../src/db/repos';
 
 export default function RoutinesScreen() {
   const router = useRouter();
+  const colors = useThemeColors();
   const { pagePadding, cardPadding, cardGap } = useResponsive();
   const { routines, startLiveSession } = useAppStore();
 
@@ -35,14 +37,57 @@ export default function RoutinesScreen() {
               <ArrowLeft size={18} color={COLORS.softWhite} />
             </TouchableOpacity>
             <View>
-              <Text style={[TYPOGRAPHY.headlineMd, { color: COLORS.softWhite }]}>
-                Routines &amp; Plans
-              </Text>
+              <TextDecode
+                text="Routines & Plans"
+                style={TYPOGRAPHY.headlineMd}
+                color={COLORS.softWhite}
+              />
               <Text style={[TYPOGRAPHY.bodySm, { color: COLORS.mutedText }]}>
                 PPL &amp; Upper/Lower rotations
               </Text>
             </View>
           </View>
+
+          {routines.length > 1 && (
+            <View style={{ marginHorizontal: -pagePadding }}>
+              <DepthCarousel
+                data={routines}
+                itemWidth={268}
+                gap={10}
+                sidePadding={pagePadding}
+                keyExtractor={(rot) => `deck-${rot.id}`}
+                renderItem={(rot) => (
+                  <GlassCard variant="elevated" style={{ padding: cardPadding, gap: 10 }}>
+                    <View style={styles.rowBetween}>
+                      <Text
+                        numberOfLines={1}
+                        style={[TYPOGRAPHY.titleLg, { color: colors.text, flex: 1 }]}
+                      >
+                        {rot.name}
+                      </Text>
+                      <NumberOdometer
+                        value={rot.exerciseIds.length}
+                        suffix=" moves"
+                        style={TYPOGRAPHY.labelSm}
+                        color={colors.accent}
+                      />
+                    </View>
+                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                      {rot.muscles.slice(0, 3).map((m) => (
+                        <AnimatedTag key={m} label={m} variant="dark" />
+                      ))}
+                    </View>
+                    <GlassPill
+                      label="Start"
+                      active
+                      icon={<Play size={12} color={colors.onAccent} fill={colors.onAccent} />}
+                      onPress={() => handleStartRoutine(rot.id, rot.name, rot.exerciseIds)}
+                    />
+                  </GlassCard>
+                )}
+              />
+            </View>
+          )}
 
           {routines.map((rot) => (
             <GlassCard key={rot.id} style={{ padding: cardPadding, gap: 10 }}>
@@ -71,9 +116,9 @@ export default function RoutinesScreen() {
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   backBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     backgroundColor: COLORS.glassPill,
     borderWidth: 1,
     borderColor: COLORS.pillBorder,
