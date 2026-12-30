@@ -277,7 +277,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 14,
     paddingVertical: 7,
-    borderRadius: RADII.pill,
+    borderRadius: RADII.md,
   },
   toastPill: {
     flexDirection: 'row',
@@ -285,19 +285,19 @@ const styles = StyleSheet.create({
     gap: 10,
     paddingHorizontal: 14,
     paddingVertical: 10,
-    borderRadius: RADII.pill,
-    borderWidth: 1.5,
+    borderRadius: RADII.lg,
+    borderWidth: 0.75,
   },
   toastBadge: {
     width: 26,
     height: 26,
-    borderRadius: 13,
+    borderRadius: RADII.sm,
     alignItems: 'center',
     justifyContent: 'center',
   },
   xpMini: {
     paddingHorizontal: 9,
     paddingVertical: 4,
-    borderRadius: RADII.pill,
+    borderRadius: RADII.sm,
   },
 });

@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleProp, StyleSheet, Text, TouchableOpacity, ViewStyle } from 'react-native';
+import { Platform, StyleProp, StyleSheet, Text, TouchableOpacity, ViewStyle } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { RADII, TYPOGRAPHY, useThemeColors } from '../../theme';
 
@@ -29,15 +29,17 @@ export function GlassButton({
       ? colors.lavender
       : variant === 'primary'
       ? colors.lime
-      : colors.card;
+      : colors.glassElevated;
   const fg = isSolid ? colors.deepPurple : colors.text;
 
   return (
     <TouchableOpacity
       onPress={() => {
-        Haptics.impactAsync(
-          isSolid ? Haptics.ImpactFeedbackStyle.Medium : Haptics.ImpactFeedbackStyle.Light
-        ).catch(() => {});
+        if (Platform.OS !== 'web') {
+          Haptics.impactAsync(
+            isSolid ? Haptics.ImpactFeedbackStyle.Medium : Haptics.ImpactFeedbackStyle.Light
+          ).catch(() => {});
+        }
         onPress();
       }}
       disabled={disabled}
@@ -46,8 +48,8 @@ export function GlassButton({
         styles.base,
         {
           backgroundColor: bg,
-          borderColor: isSolid ? bg : colors.softEdge,
-          borderWidth: isSolid ? 0 : 1,
+          borderColor: isSolid ? 'transparent' : colors.softEdge,
+          borderWidth: isSolid ? 0 : 0.75,
         },
         disabled && styles.disabled,
         style,
@@ -61,9 +63,9 @@ export function GlassButton({
 
 const styles = StyleSheet.create({
   base: {
-    height: 48,
-    borderRadius: RADII.pill,
-    paddingHorizontal: 20,
+    height: 46,
+    borderRadius: RADII.md,
+    paddingHorizontal: 18,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

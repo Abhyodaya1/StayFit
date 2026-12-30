@@ -281,7 +281,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 14,
     borderRadius: RADII.lg,
-    borderWidth: 1,
     gap: 12,
   },
   stepperRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
@@ -295,7 +294,7 @@ const styles = StyleSheet.create({
   prCardPreview: {
     padding: 16,
     borderRadius: RADII.lg,
-    borderWidth: 1,
+    borderWidth: 0.5,
     gap: 6,
   },
   uploadRow: {
@@ -304,6 +303,5 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     padding: 12,
     borderRadius: RADII.md,
-    borderWidth: 1,
   },
 });

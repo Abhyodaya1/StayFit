@@ -92,7 +92,7 @@ export default function ProgressDashboardScreen() {
             <View style={styles.header}>
               <View>
                 <Text style={[TYPOGRAPHY.labelSm, { color: colors.muted }]}>
-                  ANALYTICS · POSITIVE-ONLY
+                  ANALYTICS
                 </Text>
                 <Text style={[TYPOGRAPHY.headlineLg, { color: colors.text }]}>Progress</Text>
               </View>
@@ -394,9 +394,9 @@ const styles = StyleSheet.create({
   },
   tierRow: { flexDirection: 'row', gap: 6 },
   tierCol: { flex: 1, alignItems: 'center', gap: 5 },
-  tierBar: { width: '100%', height: 6, borderRadius: RADII.pill },
+  tierBar: { width: '100%', height: 6, borderRadius: RADII.xs },
   heatRow: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  heatCell: { flex: 1, aspectRatio: 1, borderRadius: 5 },
+  heatCell: { flex: 1, aspectRatio: 1, borderRadius: 4 },
   monthRow: { flexDirection: 'row', justifyContent: 'space-between', paddingLeft: 18 },
   legendRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   legendDot: { width: 8, height: 8, borderRadius: 3 },

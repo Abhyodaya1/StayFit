@@ -90,7 +90,7 @@ export default function EquipmentScanModal() {
               Confirm Available Equipment
             </Text>
             <Text style={[TYPOGRAPHY.bodySm, { color: colors.muted }]}>
-              Tap to toggle detected gear. Train will deterministically filter exercises to match.
+              Tap gear tags to toggle. Train filters exercises to match.
             </Text>
             <View style={styles.chipRow}>
               {ALL_GEAR.map((tag) => (
@@ -129,7 +129,6 @@ const styles = StyleSheet.create({
     height: 220,
     borderRadius: RADII.lg,
     overflow: 'hidden',
-    borderWidth: 1,
     position: 'relative',
   },
   previewImg: { width: '100%', height: '100%' },
@@ -142,7 +141,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: RADII.pill,
+    borderRadius: RADII.sm,
   },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
 });

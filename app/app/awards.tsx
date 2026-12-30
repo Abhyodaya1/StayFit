@@ -229,7 +229,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 10,
     borderRadius: RADII.md,
-    borderWidth: 1,
+    borderWidth: 0.5,
     gap: 8,
   },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, justifyContent: 'space-between' },

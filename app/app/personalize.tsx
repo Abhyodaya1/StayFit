@@ -340,7 +340,7 @@ export default function PersonalizeStudioScreen() {
                     opacity: 0.78,
                   }}
                 >
-                  Live card, font & contrast preview.
+                  Live palette & type preview.
                 </Text>
               </View>
               {draft.showStickers && (
@@ -560,7 +560,7 @@ export default function PersonalizeStudioScreen() {
               Layout & Feature Toggles
             </Text>
             <Text style={[TYPOGRAPHY.bodySm, { color: colors.muted }]}>
-              Hidden items leave no gaps and XP is still earned. Today & Train stay locked.
+              Show, hide, or reorder Today blocks. Today & Train stay locked.
             </Text>
 
             {draft.todayBlocks.map((block, idx) => {
@@ -683,8 +683,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   previewCard: {
-    borderRadius: 24,
-    borderWidth: 1,
+    borderRadius: RADII.xl,
+    borderWidth: 0.75,
     padding: 16,
     gap: 10,
   },
@@ -694,17 +694,16 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 12,
     paddingVertical: 7,
-    borderRadius: RADII.pill,
-    borderWidth: 1,
+    borderRadius: RADII.md,
   },
   previewMiniPill: {
     paddingHorizontal: 9,
     paddingVertical: 4,
-    borderRadius: RADII.pill,
+    borderRadius: RADII.sm,
   },
   previewBtn: {
     height: 42,
-    borderRadius: RADII.pill,
+    borderRadius: RADII.md,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -718,22 +717,22 @@ const styles = StyleSheet.create({
   colorTile: {
     width: '48.5%',
     padding: 12,
-    borderRadius: 18,
+    borderRadius: RADII.lg,
     gap: 2,
   },
   bgTextBtn: {
     flex: 1,
     height: 40,
     borderRadius: RADII.md,
-    borderWidth: 1,
+    borderWidth: 0.5,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 10,
   },
   paletteDrawer: {
     padding: 12,
-    borderRadius: 18,
-    borderWidth: 1,
+    borderRadius: RADII.lg,
+    borderWidth: 0.5,
     gap: 10,
   },
   colorHeaderRow: {
@@ -780,11 +779,11 @@ const styles = StyleSheet.create({
   miniAction: { padding: 4 },
   safeResetBtn: {
     flex: 1,
-    height: 48,
-    borderRadius: RADII.pill,
+    height: 46,
+    borderRadius: RADII.md,
     backgroundColor: '#1C1822',
-    borderWidth: 1,
-    borderColor: 'rgba(238, 238, 238, 0.14)',
+    borderWidth: 0.75,
+    borderColor: 'rgba(255, 255, 255, 0.10)',
     alignItems: 'center',
     justifyContent: 'center',
   },

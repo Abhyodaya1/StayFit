@@ -370,7 +370,7 @@ export default function PulseScreen() {
                           <TextInput
                             value={commentText}
                             onChangeText={setCommentText}
-                            placeholder="Add a supportive note..."
+                            placeholder="Write a reply..."
                             placeholderTextColor={colors.muted}
                             style={[
                               TYPOGRAPHY.bodySm,
@@ -378,7 +378,7 @@ export default function PulseScreen() {
                                 flex: 1,
                                 color: colors.text,
                                 backgroundColor: colors.glassResting,
-                                borderRadius: RADII.pill,
+                                borderRadius: RADII.md,
                                 paddingHorizontal: 12,
                                 height: 36,
                               },
@@ -419,8 +419,8 @@ const styles = StyleSheet.create({
   },
   switchTab: {
     flex: 1,
-    height: 38,
-    borderRadius: RADII.pill,
+    height: 36,
+    borderRadius: RADII.sm,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -430,13 +430,11 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     padding: 12,
     borderRadius: RADII.md,
-    borderWidth: 1,
   },
   mediaBox: {
     width: '100%',
     borderRadius: RADII.lg,
     overflow: 'hidden',
-    borderWidth: 1,
     position: 'relative',
   },
   mediaImg: { width: '100%', height: '100%' },
@@ -449,8 +447,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 10,
     paddingVertical: 6,
-    borderRadius: RADII.pill,
-    borderWidth: 1,
+    borderRadius: RADII.sm,
   },
   commentsBox: {
     borderTopWidth: 1,

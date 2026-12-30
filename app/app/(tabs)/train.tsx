@@ -627,7 +627,7 @@ export default function TrainScreen() {
                   }}
                 />
                 <GlassButton
-                  label="Enter Grind Zone"
+                  label="Grind Zone"
                   variant="secondary"
                   icon={<Zap size={15} color={colors.accent} />}
                   onPress={() => {
@@ -648,7 +648,7 @@ export default function TrainScreen() {
                   <TextInput
                     value={query}
                     onChangeText={setQuery}
-                    placeholder="Search 488 exercises or equipment..."
+                    placeholder="Search exercises or gear"
                     placeholderTextColor={colors.muted}
                     style={[TYPOGRAPHY.bodyMd, { color: colors.text, flex: 1, height: 34 }]}
                   />
@@ -862,15 +862,14 @@ const styles = StyleSheet.create({
   topSegment: {
     flex: 1,
     flexDirection: 'row',
-    borderRadius: RADII.pill,
-    borderWidth: 1,
+    borderRadius: RADII.md,
     padding: 3,
     gap: 2,
   },
   topSegBtn: {
     flex: 1,
     height: 32,
-    borderRadius: RADII.pill,
+    borderRadius: RADII.sm,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -878,22 +877,21 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: RADII.pill,
-    borderWidth: 1,
+    borderWidth: 0.5,
     alignItems: 'center',
     justifyContent: 'center',
   },
   modeBtn: {
     flex: 1,
     height: 36,
-    borderRadius: RADII.pill,
-    borderWidth: 1,
+    borderRadius: RADII.md,
     alignItems: 'center',
     justifyContent: 'center',
   },
   switchTab: {
     flex: 1,
     height: 34,
-    borderRadius: RADII.pill,
+    borderRadius: RADII.sm,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -904,7 +902,6 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     paddingHorizontal: 2,
     borderRadius: RADII.md,
-    borderWidth: 1,
     alignItems: 'center',
     gap: 2,
   },
@@ -914,7 +911,6 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     padding: 12,
     borderRadius: RADII.md,
-    borderWidth: 1,
     gap: 8,
   },
   modalBackdrop: {

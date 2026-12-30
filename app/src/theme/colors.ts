@@ -28,21 +28,23 @@ export const COLORS = {
   champagneGold: '#C8F542',
   softWhite: '#F7F9FB',
 
-  // Glass & Surfaces
-  deepTealContainer: '#1C1822',
-  glassResting: '#1C1822',
-  glassElevated: 'rgba(28, 24, 34, 0.86)',
-  glassBlankNeutral: 'rgba(247, 249, 251, 0.05)',
-  glassPill: 'rgba(28, 24, 34, 0.78)',
-  glassFallback: 'rgba(28, 24, 34, 0.82)',
+  // Glass & Surfaces (Layered Translucency, Zero Heavy Borders)
+  deepTealContainer: 'rgba(28, 24, 34, 0.78)',
+  glassResting: 'rgba(28, 24, 34, 0.72)',
+  glassElevated: 'rgba(38, 33, 48, 0.84)',
+  glassActiveTab: 'rgba(247, 249, 251, 0.14)',
+  glassBlankNeutral: 'rgba(247, 249, 251, 0.045)',
+  glassPill: 'rgba(28, 24, 34, 0.68)',
+  glassFallback: 'rgba(24, 21, 30, 0.84)',
 
-  // Soft Edges
-  glassBorderTopLeft: 'rgba(247, 249, 251, 0.14)',
-  glassBorderBottomRight: 'rgba(238, 238, 238, 0.04)',
-  glassBorderResting: 'rgba(238, 238, 238, 0.09)',
-  glassBorderElevated: 'rgba(217, 200, 255, 0.16)',
-  pillBorder: 'rgba(238, 238, 238, 0.10)',
-  neutralBorder: 'rgba(238, 238, 238, 0.07)',
+  // Razor-thin specular edges only where needed
+  glassBorderTopLeft: 'rgba(255, 255, 255, 0.10)',
+  glassBorderBottomRight: 'rgba(255, 255, 255, 0.03)',
+  glassBorderResting: 'rgba(255, 255, 255, 0.08)',
+  glassBorderElevated: 'rgba(255, 255, 255, 0.10)',
+  pillBorder: 'rgba(255, 255, 255, 0.08)',
+  neutralBorder: 'rgba(255, 255, 255, 0.05)',
+  blurIntensity: 32,
 } as const;
 
 export const THEME_PRESETS = {
@@ -91,10 +93,12 @@ export function useThemeColors() {
     onLavender: getContrastText(lavender),
     glassResting: COLORS.glassResting,
     glassElevated: COLORS.glassElevated,
+    glassActiveTab: COLORS.glassActiveTab,
     glassNeutral: COLORS.glassBlankNeutral,
     glassPill: COLORS.glassPill,
     glassFallback: COLORS.glassFallback,
     softEdge: COLORS.glassBorderResting,
     elevatedEdge: COLORS.glassBorderElevated,
+    blurIntensity: COLORS.blurIntensity,
   };
 }

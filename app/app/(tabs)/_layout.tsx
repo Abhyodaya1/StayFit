@@ -1,8 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Tabs, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import Animated, {
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withSpring,
+} from 'react-native-reanimated';
+import * as Haptics from 'expo-haptics';
 import { Home, Dumbbell, Zap, BarChart2 } from 'lucide-react-native';
 import { RADII, TYPOGRAPHY, useThemeColors } from '../../src/theme';
 import { useAppStore } from '../../src/store/useAppStore';
@@ -15,10 +21,11 @@ const TAB_ITEMS = [
   { name: 'progress', label: 'Progress', Icon: BarChart2 },
 ] as const;
 
-function FloatingPillTabBar({ state, navigation }: any) {
+function FloatingGlassTabBar({ state, navigation }: any) {
   const insets = useSafeAreaInsets();
   const colors = useThemeColors();
   const router = useRouter();
+  const reducedMotion = useReducedMotion();
   const { appearance } = useAppStore();
   const [barWidth, setBarWidth] = useState(0);
 
@@ -34,19 +41,21 @@ function FloatingPillTabBar({ state, navigation }: any) {
     visibleTabs.findIndex((t) => t.name === activeRouteName)
   );
 
-  const tabWidth = barWidth > 0 ? (barWidth - 12) / Math.max(1, visibleTabs.length) : 0;
+  const tabWidth = barWidth > 0 ? (barWidth - 10) / Math.max(1, visibleTabs.length) : 0;
   const slideX = useSharedValue(0);
 
   useEffect(() => {
     if (tabWidth > 0) {
-      slideX.value = withSpring(activeIdx * tabWidth, {
-        damping: 20,
-        stiffness: 220,
-      });
+      slideX.value = reducedMotion
+        ? activeIdx * tabWidth
+        : withSpring(activeIdx * tabWidth, {
+            damping: 22,
+            stiffness: 240,
+          });
     }
-  }, [activeIdx, tabWidth]);
+  }, [activeIdx, tabWidth, reducedMotion]);
 
-  const pillAnimStyle = useAnimatedStyle(() => ({
+  const indicatorAnimStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: slideX.value }],
   }));
 
@@ -58,10 +67,7 @@ function FloatingPillTabBar({ state, navigation }: any) {
         { bottom: Math.max(14, insets.bottom + 8) },
       ]}
     >
-      <GlassSurface
-        style={styles.pill}
-        intensity={32}
-      >
+      <GlassSurface style={styles.bar} intensity={38}>
         <View
           onLayout={(e) => setBarWidth(e.nativeEvent.layout.width)}
           style={styles.innerRow}
@@ -70,31 +76,35 @@ function FloatingPillTabBar({ state, navigation }: any) {
             <Animated.View
               pointerEvents="none"
               style={[
-                styles.activeSlider,
+                styles.activeIndicator,
                 {
                   width: tabWidth,
-                  backgroundColor: colors.lime,
+                  backgroundColor: colors.glassActiveTab,
+                  borderColor: colors.elevatedEdge,
                 },
-                pillAnimStyle,
+                indicatorAnimStyle,
               ]}
             />
           )}
 
           {visibleTabs.map(({ name, label, Icon }) => {
             const focused = activeRouteName === name;
-            const fg = focused ? colors.deepPurple : colors.muted;
+            const fg = focused ? colors.lime : colors.muted;
             return (
               <TouchableOpacity
                 key={name}
-                activeOpacity={0.85}
+                activeOpacity={0.82}
                 onPress={() => {
+                  if (Platform.OS !== 'web') {
+                    Haptics.selectionAsync().catch(() => {});
+                  }
                   if (navigation?.navigate) {
                     navigation.navigate(name);
                   } else {
                     router.navigate((name === 'index' ? '/(tabs)' : `/(tabs)/${name}`) as any);
                   }
                 }}
-                style={styles.tabBtn}
+                style={[styles.tabBtn, { opacity: focused ? 1 : 0.72 }]}
               >
                 <Icon size={19} color={fg} />
                 <Text
@@ -103,7 +113,7 @@ function FloatingPillTabBar({ state, navigation }: any) {
                     {
                       fontSize: 11,
                       lineHeight: 14,
-                      color: fg,
+                      color: focused ? colors.text : colors.muted,
                     },
                   ]}
                 >
@@ -124,7 +134,7 @@ export default function TabsLayout() {
   return (
     <Tabs
       screenOptions={{ headerShown: false }}
-      tabBar={(props) => <FloatingPillTabBar {...props} />}
+      tabBar={(props) => <FloatingGlassTabBar {...props} />}
     >
       <Tabs.Screen name="index" options={{ title: 'Today' }} />
       <Tabs.Screen name="train" options={{ title: 'Train' }} />
@@ -154,24 +164,25 @@ const styles = StyleSheet.create({
     right: 16,
     alignItems: 'center',
   },
-  pill: {
+  bar: {
     width: '100%',
     height: 64,
-    borderRadius: RADII.pill,
+    borderRadius: RADII.xl,
   },
   innerRow: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 6,
+    padding: 5,
     position: 'relative',
   },
-  activeSlider: {
+  activeIndicator: {
     position: 'absolute',
-    top: 6,
-    bottom: 6,
-    left: 6,
-    borderRadius: RADII.pill,
+    top: 5,
+    bottom: 5,
+    left: 5,
+    borderRadius: RADII.md,
+    borderWidth: 0.75,
   },
   tabBtn: {
     flex: 1,

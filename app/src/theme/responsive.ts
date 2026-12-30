@@ -33,9 +33,10 @@ export function useResponsive() {
 }
 
 export const RADII = {
-  sm: 8,
-  md: 16,
-  lg: 24,
-  xl: 28,
+  xs: 6,
+  sm: 6,
+  md: 8,
+  lg: 10,
+  xl: 12,
   pill: 9999,
 } as const;

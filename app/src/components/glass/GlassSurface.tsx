@@ -1,7 +1,7 @@
 import React from 'react';
 import { Platform, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 import { BlurView } from 'expo-blur';
-import { useThemeColors } from '../../theme/colors';
+import { RADII, useThemeColors } from '../../theme';
 
 let GlassViewComp: any = null;
 let checkLiquidGlass: (() => boolean) | null = null;
@@ -27,15 +27,16 @@ interface GlassSurfaceProps {
  * Cross-platform Liquid Glass surface:
  * - iOS 26+: expo-glass-effect (GlassView)
  * - Other iOS & Android: expo-blur (BlurView with experimentalBlurMethod="dimezisBlurView")
- * - Web / fallback: translucent #1C1822 surface
+ * - Web / fallback: translucent surface with backdropFilter blur + razor-thin specular edge
  */
 export function GlassSurface({
   children,
   style,
-  intensity = 28,
+  intensity,
   tintColor,
 }: GlassSurfaceProps) {
   const colors = useThemeColors();
+  const blurAmount = intensity ?? colors.blurIntensity;
   const useLiquid =
     Platform.OS === 'ios' &&
     GlassViewComp &&
@@ -57,7 +58,7 @@ export function GlassSurface({
   if (Platform.OS === 'ios' || Platform.OS === 'android') {
     return (
       <BlurView
-        intensity={intensity}
+        intensity={blurAmount}
         tint="dark"
         experimentalBlurMethod="dimezisBlurView"
         style={[
@@ -82,7 +83,7 @@ export function GlassSurface({
           backgroundColor: colors.glassFallback,
           borderColor: colors.softEdge,
           // @ts-ignore web backdropFilter
-          backdropFilter: 'blur(24px)',
+          backdropFilter: `blur(${blurAmount}px)`,
         },
         style,
       ]}
@@ -94,7 +95,8 @@ export function GlassSurface({
 
 const styles = StyleSheet.create({
   base: {
-    borderWidth: 1,
+    borderRadius: RADII.xl,
+    borderWidth: 0.75,
     overflow: 'hidden',
   },
 });

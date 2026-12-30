@@ -107,7 +107,7 @@ export default function TodayScreen() {
     const targets = selectedCrewIds.length > 0 ? selectedCrewIds : crew.slice(0, 1).map((c) => c.id);
     if (action === 'push') {
       if (!canCrewPush) {
-        setGateHint('Switch Place to Local Gym or start a workout to push Crew.');
+        setGateHint('Check into Local Gym or start a workout to push Crew.');
         setTimeout(() => setGateHint(null), 3000);
         return;
       }
@@ -284,7 +284,7 @@ export default function TodayScreen() {
                     onPress={() => router.push('/(tabs)/train')}
                   />
                   <GlassButton
-                    label="Enter Grind Zone (Focus Mode)"
+                    label="Grind Zone"
                     variant="secondary"
                     icon={<Zap size={15} color={colors.orchid} />}
                     onPress={() => {
@@ -616,7 +616,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 14,
     paddingVertical: 10,
-    borderRadius: 24,
+    borderRadius: RADII.xl,
   },
   rowGap8: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
@@ -624,7 +624,7 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: RADII.pill,
-    borderWidth: 1,
+    borderWidth: 0.5,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -638,21 +638,20 @@ const styles = StyleSheet.create({
   avatarHeaderImg: { width: '100%', height: '100%' },
   segmentWrap: {
     flexDirection: 'row',
-    borderRadius: RADII.pill,
-    borderWidth: 1,
+    borderRadius: RADII.md,
     padding: 3,
     gap: 2,
   },
   segmentBtn: {
     paddingHorizontal: 10,
     paddingVertical: 6,
-    borderRadius: RADII.pill,
+    borderRadius: RADII.sm,
   },
   bodyIconBtn: {
     width: 40,
     height: 40,
     borderRadius: RADII.pill,
-    borderWidth: 1,
+    borderWidth: 0.5,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -667,7 +666,7 @@ const styles = StyleSheet.create({
   crewActionBtn: {
     flex: 1,
     height: 36,
-    borderRadius: RADII.pill,
+    borderRadius: RADII.md,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -710,6 +709,6 @@ const styles = StyleSheet.create({
   modalSheet: {
     padding: 18,
     gap: 12,
-    borderRadius: 24,
+    borderRadius: RADII.xl,
   },
 });

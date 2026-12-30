@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleProp, StyleSheet, Text, TextStyle, TouchableOpacity, View, ViewStyle } from 'react-native';
+import { Platform, StyleProp, StyleSheet, Text, TextStyle, TouchableOpacity, View, ViewStyle } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { RADII, TYPOGRAPHY, useThemeColors } from '../../theme';
 
@@ -53,8 +53,8 @@ export function GlassPill({
   const containerStyle = [
     styles.base,
     active
-      ? { backgroundColor: activeBg, borderColor: activeBg }
-      : { backgroundColor: colors.glassPill, borderColor: colors.softEdge },
+      ? { backgroundColor: activeBg, borderWidth: 0 }
+      : { backgroundColor: colors.glassNeutral, borderColor: colors.softEdge, borderWidth: 0.5 },
     style,
   ];
 
@@ -62,7 +62,9 @@ export function GlassPill({
     return (
       <TouchableOpacity
         onPress={() => {
-          Haptics.selectionAsync().catch(() => {});
+          if (Platform.OS !== 'web') {
+            Haptics.selectionAsync().catch(() => {});
+          }
           onPress();
         }}
         activeOpacity={0.82}
@@ -78,10 +80,9 @@ export function GlassPill({
 
 const styles = StyleSheet.create({
   base: {
-    borderRadius: RADII.pill,
-    borderWidth: 1,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
+    borderRadius: RADII.md,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
     alignSelf: 'flex-start',
   },
   row: {

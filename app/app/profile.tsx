@@ -365,13 +365,12 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: 12,
     borderRadius: RADII.md,
-    borderWidth: 1,
     gap: 4,
   },
   input: {
     height: 40,
     borderRadius: RADII.md,
-    borderWidth: 1,
+    borderWidth: 0.5,
     paddingHorizontal: 12,
   },
   targetRow: {
@@ -379,7 +378,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 12,
     borderRadius: RADII.md,
-    borderWidth: 1,
   },
   actItem: {
     paddingTop: 10,
