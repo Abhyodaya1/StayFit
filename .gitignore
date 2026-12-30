@@ -19,3 +19,11 @@ GymMane/
 crew-rn/
 .claude/
 app/.claude/
+.agents/
+app/.agents/
+.agent/
+app/.agent/
+skills-lock.json
+app/skills-lock.json
+.expo/
+stitch_crew_fitness_app_redesign/
