@@ -131,14 +131,14 @@ Beginners don't quit fitness because they lack willpower; they quit because exis
 | :---: | :---: | :---: |
 | ![Progress](screenshots/07_progress.png) | ![Appearance Studio](screenshots/08_appearance_studio.png) | ![Awards](screenshots/09_awards.png) |
 
-| Account / Profile | My Places | Settings |
+| My Places | Settings | Muscle Timeline |
 | :---: | :---: | :---: |
-| ![Profile](screenshots/profile.png) | ![My Places](screenshots/11_places.png) | ![Settings](screenshots/12_settings.png) |
+| ![My Places](screenshots/11_places.png) | ![Settings](screenshots/12_settings.png) | ![Muscle Timeline](screenshots/13_muscle_timeline.png) |
 
-| Muscle Timeline | Training Journal | 12 Calculators |
+| Training Journal | 12 Calculators | Body Measurements |
 | :---: | :---: | :---: |
-| ![Muscle Timeline](screenshots/13_muscle_timeline.png) | ![Training Journal](screenshots/14_journal.png) | ![12 Calculators](screenshots/15_calculators.png) |
+| ![Training Journal](screenshots/14_journal.png) | ![12 Calculators](screenshots/15_calculators.png) | ![Body Measurements](screenshots/16_measures.png) |
 
-| Body Measurements | Grind Zone | PR Day |
+| Grind Zone | PR Day | |
 | :---: | :---: | :---: |
-| ![Body Measurements](screenshots/16_measures.png) | ![Grind Zone](screenshots/17_grind_zone.png) | ![PR Day](screenshots/18_pr_day.png) |
+| ![Grind Zone](screenshots/17_grind_zone.png) | ![PR Day](screenshots/18_pr_day.png) | |

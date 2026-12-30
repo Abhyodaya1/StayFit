@@ -143,24 +143,28 @@ flowchart TD
 
 ---
 
-## 6. UI Showcase & Screen Gallery
+## 6. UI Showcase & Screen Gallery (`#050706` / `#B7FF00` Build)
 
-### Fresh `#050706` / `#B7FF00` Capture Set (Browser QA Session)
-Captured live from `http://localhost:8081/`:
-- **Session Recordings:**
-  - [recording_4.mp4](file:///C:/Users/ASUS/.gemini/antigravity/brain/6c11db50-ab4b-47cc-81f7-7c70484140b3/recording_4.mp4)
-  - [recording_5.mp4](file:///C:/Users/ASUS/.gemini/antigravity/brain/6c11db50-ab4b-47cc-81f7-7c70484140b3/recording_5.mp4)
-  - [recording_6.mp4](file:///C:/Users/ASUS/.gemini/antigravity/brain/6c11db50-ab4b-47cc-81f7-7c70484140b3/recording_6.mp4)
-- **Key Screens Captured:**
-  - **Today (`/`):** [01_today.png](file:///C:/Users/ASUS/.gemini/antigravity/brain/6c11db50-ab4b-47cc-81f7-7c70484140b3/.system_generated/steps/365/media_0.png) — Bento hero card, 2×2 stat grid with `NumberOdometer`, Crew rings, Crew Jams, and Recent Sessions.
-  - **Train — Body Map (`/train`):** [02_train_bodymap.png](file:///C:/Users/ASUS/.gemini/antigravity/brain/6c11db50-ab4b-47cc-81f7-7c70484140b3/.system_generated/steps/370/media_0.png) — Interactive Front/Back muscle selector + Today's Moves (`PaperFoldItem`).
-  - **Train — Library (`/train`):** [03_train_library.png](file:///C:/Users/ASUS/.gemini/antigravity/brain/6c11db50-ab4b-47cc-81f7-7c70484140b3/.system_generated/steps/374/media_0.png) — Featured Exercises `DepthCarousel` + progressive 488-exercise library.
-  - **Pulse (`/pulse`):** [04_pulse.png](file:///C:/Users/ASUS/.gemini/antigravity/brain/6c11db50-ab4b-47cc-81f7-7c70484140b3/.system_generated/steps/378/media_0.png) — Feed & Reels, audience filters, and Simple Fuel Ideas `DepthCarousel`.
-  - **Progress (`/progress`):** [05_progress.png](file:///C:/Users/ASUS/.gemini/antigravity/brain/6c11db50-ab4b-47cc-81f7-7c70484140b3/.system_generated/steps/382/media_0.png) — Consistency ELO (`Momentum I`), 12-week Active Days matrix, and Bench Est. 1RM SVG curve.
-  - **Appearance Studio (`/personalize`):** [06_personalize.png](file:///C:/Users/ASUS/.gemini/antigravity/brain/6c11db50-ab4b-47cc-81f7-7c70484140b3/.system_generated/steps/391/media_0.png) — Single-field accordions for Color Theme (`InkThemeWipe`), Typography, and `DragLiftCard` Home layout builder.
-  - **Awards & Medals (`/awards`):** [07_awards.png](file:///C:/Users/ASUS/.gemini/antigravity/brain/6c11db50-ab4b-47cc-81f7-7c70484140b3/.system_generated/steps/400/media_0.png) — Crew Ranking, Medals, and Sticker Book `DepthCarousel`.
-  - **Live Session / Grind Zone (`/session`):** [08_session_grind.png](file:///C:/Users/ASUS/.gemini/antigravity/brain/6c11db50-ab4b-47cc-81f7-7c70484140b3/.system_generated/steps/409/media_0.png) — Pure `#000000` focus mode with `TextDecode`, active set logger, `1px` rest bar, and 1-line music pill.
+| Today | Train — Body Map | Train — Library |
+| :---: | :---: | :---: |
+| ![Today](screenshots/01_today.png) | ![Train Body Map](screenshots/02_train_bodymap.png) | ![Train Library](screenshots/03_train_library.png) |
 
-### Repository Screenshot Archive (`docs/screenshots/`)
-Earlier full-flow reference screenshots are also archived in `docs/screenshots/`:
-`today.png`, `train.png`, `pulse.png`, `progress.png`, `live_session.png`, `awards.png`, `profile.png`, `pr_day.png`, `scan.png`, `03_places.png`, `04_settings.png`, `05_routines.png`, `06_calculators.png`, `07_journal.png`, `08_measures.png`, `11_muscle_timeline.png`, `14_exercise_detail.png`.
+| Train — Routines | Pulse — Feed | Pulse — Reels |
+| :---: | :---: | :---: |
+| ![Train Routines](screenshots/04_train_routines.png) | ![Pulse Feed](screenshots/05_pulse_feed.png) | ![Pulse Reels](screenshots/06_pulse_reels.png) |
+
+| Progress | Appearance Studio | Awards & Medals |
+| :---: | :---: | :---: |
+| ![Progress](screenshots/07_progress.png) | ![Appearance Studio](screenshots/08_appearance_studio.png) | ![Awards](screenshots/09_awards.png) |
+
+| My Places | Settings | Muscle Timeline |
+| :---: | :---: | :---: |
+| ![My Places](screenshots/11_places.png) | ![Settings](screenshots/12_settings.png) | ![Muscle Timeline](screenshots/13_muscle_timeline.png) |
+
+| Training Journal | 12 Calculators | Body Measurements |
+| :---: | :---: | :---: |
+| ![Training Journal](screenshots/14_journal.png) | ![12 Calculators](screenshots/15_calculators.png) | ![Body Measurements](screenshots/16_measures.png) |
+
+| Grind Zone | PR Day | |
+| :---: | :---: | :---: |
+| ![Grind Zone](screenshots/17_grind_zone.png) | ![PR Day](screenshots/18_pr_day.png) | |

@@ -53,17 +53,17 @@ For the full Round 2 PRD, pitch script, and screenshot gallery, see [docs/PRD_AN
 | :---: | :---: | :---: |
 | ![Progress](docs/screenshots/07_progress.png) | ![Appearance Studio](docs/screenshots/08_appearance_studio.png) | ![Awards](docs/screenshots/09_awards.png) |
 
-| Account / Profile | My Places | Settings |
+| My Places | Settings | Muscle Timeline |
 | :---: | :---: | :---: |
-| ![Profile](docs/screenshots/profile.png) | ![My Places](docs/screenshots/11_places.png) | ![Settings](docs/screenshots/12_settings.png) |
+| ![My Places](docs/screenshots/11_places.png) | ![Settings](docs/screenshots/12_settings.png) | ![Muscle Timeline](docs/screenshots/13_muscle_timeline.png) |
 
-| Muscle Timeline | Training Journal | 12 Calculators |
+| Training Journal | 12 Calculators | Body Measurements |
 | :---: | :---: | :---: |
-| ![Muscle Timeline](docs/screenshots/13_muscle_timeline.png) | ![Training Journal](docs/screenshots/14_journal.png) | ![12 Calculators](docs/screenshots/15_calculators.png) |
+| ![Training Journal](docs/screenshots/14_journal.png) | ![12 Calculators](docs/screenshots/15_calculators.png) | ![Body Measurements](docs/screenshots/16_measures.png) |
 
-| Body Measurements | Grind Zone | PR Day |
+| Grind Zone | PR Day | Today |
 | :---: | :---: | :---: |
-| ![Body Measurements](docs/screenshots/16_measures.png) | ![Grind Zone](docs/screenshots/17_grind_zone.png) | ![PR Day](docs/screenshots/18_pr_day.png) |
+| ![Grind Zone](docs/screenshots/17_grind_zone.png) | ![PR Day](docs/screenshots/18_pr_day.png) | ![Today](docs/screenshots/01_today.png) |
 
 ### Performance & Caching
 - **Zero-Flash Cached Tabs:** All 4 primary tabs pre-mount with `#050706` scene backgrounds (`lazy: false`) for instant switching without white flashes.
