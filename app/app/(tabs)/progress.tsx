@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, Line, LinearGradient, Path, Stop, Text as SvgText } from 'react-native-svg';
@@ -27,18 +27,26 @@ export default function ProgressDashboardScreen() {
   const [latestWeight, setLatestWeight] = useState<number>(74.2);
   const [selectedDayLabel, setSelectedDayLabel] = useState<string>('Dec 28 · Push A · 2,145 kg');
   const [historyLimit, setHistoryLimit] = useState(5);
+  const [loadingStats, setLoadingStats] = useState(true);
 
   useEffect(() => {
+    let mounted = true;
+    setLoadingStats(true);
     (async () => {
       const [hm, pr, measures] = await Promise.all([
         progressRepo.getHeatmap84Days(),
         progressRepo.getPrCurve('Bench'),
         progressRepo.getMeasures('weight'),
       ]);
+      if (!mounted) return;
       setHeatmap(hm);
       setPrPoints(pr);
       if (measures[0]) setLatestWeight(measures[0].value);
+      setLoadingStats(false);
     })();
+    return () => {
+      mounted = false;
+    };
   }, [recentSessions.length]);
 
   const totalVolume = recentSessions.reduce((acc, s) => acc + s.totalVolumeKg, 0);
@@ -266,6 +274,14 @@ export default function ProgressDashboardScreen() {
           {/* Bench Est. 1RM Curve */}
           <Rise index={3}>
             <GlassCard style={{ padding: cardPadding, gap: 10 }}>
+              {loadingStats && (
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                  <ActivityIndicator size="small" color={colors.accent} />
+                  <Text style={[TYPOGRAPHY.labelSm, { color: colors.muted }]}>
+                    Loading analytics...
+                  </Text>
+                </View>
+              )}
               <View style={styles.rowBetween}>
                 <View>
                   <Text style={[TYPOGRAPHY.labelSm, { color: colors.muted }]}>

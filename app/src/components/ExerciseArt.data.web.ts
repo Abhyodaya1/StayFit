@@ -5,47 +5,95 @@ export interface ArtEntry {
   frames: string[];
 }
 
-let cachedMap: Record<string, ArtEntry> | null = null;
-let loadPromise: Promise<Record<string, ArtEntry>> | null = null;
+const MAX_CACHE_ENTRIES = 32;
+const lruCache = new Map<string, ArtEntry>();
+const inflight = new Map<string, Promise<ArtEntry | undefined>>();
 
-function loadWebArtMap(): Promise<Record<string, ArtEntry>> {
-  if (cachedMap) return Promise.resolve(cachedMap);
-  if (!loadPromise) {
-    loadPromise = Promise.all([
-      fetch('/data/exerciseArt_0.json').then((r) => (r.ok ? r.json() : {})),
-      fetch('/data/exerciseArt_1.json').then((r) => (r.ok ? r.json() : {})),
-    ])
-      .then(([p0, p1]) => {
-        cachedMap = { ...p0, ...p1 };
-        return cachedMap!;
-      })
-      .catch(() => ({}));
+function touchLru(slug: string, entry: ArtEntry) {
+  if (lruCache.has(slug)) lruCache.delete(slug);
+  lruCache.set(slug, entry);
+  if (lruCache.size > MAX_CACHE_ENTRIES) {
+    const oldest = lruCache.keys().next().value;
+    if (oldest) lruCache.delete(oldest);
   }
-  return loadPromise;
 }
 
-export function useExerciseArtEntry(slug?: string): ArtEntry | undefined {
+function fetchSlugArt(slug: string, signal?: AbortSignal): Promise<ArtEntry | undefined> {
+  const cached = lruCache.get(slug);
+  if (cached) {
+    touchLru(slug, cached);
+    return Promise.resolve(cached);
+  }
+  const existing = inflight.get(slug);
+  if (existing) return existing;
+
+  const safe = slug.replace(/[^a-zA-Z0-9_-]/g, '_');
+  const p = fetch(`/data/art/${safe}.json`, { signal })
+    .then((r) => (r.ok ? r.json() : undefined))
+    .then((data: ArtEntry | undefined) => {
+      if (data && Array.isArray(data.frames)) {
+        touchLru(slug, data);
+        return data;
+      }
+      return undefined;
+    })
+    .catch(() => undefined)
+    .finally(() => {
+      inflight.delete(slug);
+    });
+
+  inflight.set(slug, p);
+  return p;
+}
+
+export function preloadExerciseArt(slugs: string[]): void {
+  for (const s of slugs.slice(0, 4)) {
+    if (s && !lruCache.has(s)) {
+      fetchSlugArt(s).catch(() => {});
+    }
+  }
+}
+
+export function useExerciseArtEntry(slug?: string): {
+  entry: ArtEntry | undefined;
+  loading: boolean;
+} {
   const [entry, setEntry] = useState<ArtEntry | undefined>(() =>
-    slug && cachedMap ? cachedMap[slug] : undefined
+    slug ? lruCache.get(slug) : undefined
+  );
+  const [loading, setLoading] = useState<boolean>(() =>
+    Boolean(slug && !lruCache.has(slug))
   );
 
   useEffect(() => {
     if (!slug) {
       setEntry(undefined);
+      setLoading(false);
       return;
     }
-    if (cachedMap) {
-      setEntry(cachedMap[slug]);
+    const hit = lruCache.get(slug);
+    if (hit) {
+      touchLru(slug, hit);
+      setEntry(hit);
+      setLoading(false);
       return;
     }
+
+    const controller = new AbortController();
     let mounted = true;
-    loadWebArtMap().then((map) => {
-      if (mounted) setEntry(map[slug]);
+    setLoading(true);
+
+    fetchSlugArt(slug, controller.signal).then((res) => {
+      if (!mounted) return;
+      setEntry(res);
+      setLoading(false);
     });
+
     return () => {
       mounted = false;
+      controller.abort();
     };
   }, [slug]);
 
-  return entry;
+  return { entry, loading };
 }

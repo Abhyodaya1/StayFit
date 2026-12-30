@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import Svg, {
   Defs,
   Ellipse,
@@ -10,23 +10,24 @@ import Svg, {
   Stop,
 } from 'react-native-svg';
 import Animated, {
+  cancelAnimation,
   Easing,
   useAnimatedStyle,
+  useReducedMotion,
   useSharedValue,
   withRepeat,
   withSequence,
   withTiming,
 } from 'react-native-reanimated';
 import { Dumbbell } from 'lucide-react-native';
-import { COLORS, RADII, useThemeColors } from '../theme';
+import { COLORS, RADII, TYPOGRAPHY, useThemeColors } from '../theme';
 import { useExerciseArtEntry } from './ExerciseArt.data';
 
 /**
- * Animated vector exercise demo ported from GymMane's assets/art/*.txt
- * Uses tight per-exercise union viewBox bounds, radial spotlight,
- * champagne-gold gradient fill, and subtle onion-skin motion trail.
+ * Animated vector exercise demo with lazy-loaded frame data,
+ * bounded LRU caching, unmount animation cleanup, and loading skeleton.
  */
-export function ExerciseArt({
+export const ExerciseArt = React.memo(function ExerciseArt({
   slug,
   height = 210,
   live = true,
@@ -37,9 +38,10 @@ export function ExerciseArt({
   live?: boolean;
   muted?: boolean;
 }) {
-  const { accent } = useThemeColors();
+  const { accent, muted: mutedText } = useThemeColors();
+  const reducedMotion = useReducedMotion();
   const activeColor = muted ? COLORS.softWhite : accent;
-  const entry = useExerciseArtEntry(slug);
+  const { entry, loading } = useExerciseArtEntry(slug);
   const frames = entry?.frames;
   const viewBox = entry?.viewBox || '0 0 1024 1024';
 
@@ -59,7 +61,11 @@ export function ExerciseArt({
   }, [slug, live, frames?.length]);
 
   useEffect(() => {
-    if (!live) return;
+    if (!live || reducedMotion) {
+      cancelAnimation(pulse);
+      pulse.value = 0;
+      return;
+    }
     pulse.value = withRepeat(
       withSequence(
         withTiming(1, { duration: 1400, easing: Easing.inOut(Easing.sin) }),
@@ -68,11 +74,25 @@ export function ExerciseArt({
       -1,
       true
     );
-  }, [live]);
+    return () => {
+      cancelAnimation(pulse);
+    };
+  }, [live, reducedMotion, pulse]);
 
   const stageMotion = useAnimatedStyle(() => ({
     transform: [{ scale: 1 + pulse.value * 0.018 }],
   }));
+
+  if (loading) {
+    return (
+      <View style={[styles.box, { height, gap: 10 }]}>
+        <ActivityIndicator color={accent} size="small" />
+        <Text style={[TYPOGRAPHY.labelSm, { color: mutedText }]}>
+          Loading form demo...
+        </Text>
+      </View>
+    );
+  }
 
   if (!frames || frames.length === 0) {
     return (
@@ -129,7 +149,7 @@ export function ExerciseArt({
       </Animated.View>
     </View>
   );
-}
+});
 
 const styles = StyleSheet.create({
   box: {

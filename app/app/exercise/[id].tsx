@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArrowLeft, Star } from 'lucide-react-native';
@@ -27,7 +27,16 @@ export default function ExerciseDetailScreen() {
     workoutRepo.getExerciseHistory(id).then(setHistory);
   }, [id]);
 
-  if (!exercise) return null;
+  if (!exercise) {
+    return (
+      <GlassCanvas>
+        <SafeAreaView style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 10 }}>
+          <ActivityIndicator color={colors.accent} />
+          <Text style={[TYPOGRAPHY.bodyMd, { color: colors.muted }]}>Loading exercise...</Text>
+        </SafeAreaView>
+      </GlassCanvas>
+    );
+  }
 
   return (
     <GlassCanvas>

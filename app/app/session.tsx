@@ -26,6 +26,7 @@ import { COLORS, RADII, TYPOGRAPHY, useResponsive, useThemeColors } from '../src
 import { GlassButton, GlassCanvas, GlassCard, GlassPill } from '../src/components/glass';
 import { CrewStatusStrip } from '../src/components/CrewStatusStrip';
 import { ExerciseArt } from '../src/components/ExerciseArt';
+import { preloadExerciseArt } from '../src/components/ExerciseArt.data';
 import { RestGlow } from '../src/components/RestGlow';
 import { CheckmarkDraw, TextDecode } from '../src/components/motion';
 import { exerciseRepo } from '../src/db/repos';
@@ -90,6 +91,15 @@ export default function LiveSessionScreen() {
     setInGrindZone(grindZone);
     return () => setInGrindZone(false);
   }, [grindZone]);
+
+  useEffect(() => {
+    if (!liveSession) return;
+    const upcoming = liveSession.exercises
+      .slice(liveSession.currentIndex, liveSession.currentIndex + 3)
+      .map((e) => e.exercise.art)
+      .filter(Boolean);
+    preloadExerciseArt(upcoming);
+  }, [liveSession?.currentIndex, liveSession?.exercises]);
   const [elapsedSec, setElapsedSec] = useState(0);
   const [restSec, setRestSec] = useState(settings.restDefaultSec || 75);
   const [restRunning, setRestRunning] = useState(false);
