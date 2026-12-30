@@ -1,5 +1,6 @@
 import React from 'react';
 import { Platform, StyleProp, StyleSheet, Text, TouchableOpacity, ViewStyle } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
 import { RADII, TYPOGRAPHY, useThemeColors } from '../../theme';
 
@@ -21,51 +22,65 @@ export function GlassButton({
   disabled = false,
 }: GlassButtonProps) {
   const colors = useThemeColors();
-  const isSolid = variant === 'primary' || variant === 'orchid' || variant === 'lavender';
-  const bg =
-    variant === 'orchid'
-      ? colors.orchid
-      : variant === 'lavender'
-      ? colors.lavender
-      : variant === 'primary'
-      ? colors.lime
-      : colors.glassElevated;
-  const fg = isSolid ? colors.deepPurple : colors.text;
+  const isPrimary = variant === 'primary' || variant === 'orchid';
+
+  const handlePress = () => {
+    if (Platform.OS !== 'web') {
+      Haptics.impactAsync(
+        isPrimary ? Haptics.ImpactFeedbackStyle.Medium : Haptics.ImpactFeedbackStyle.Light
+      ).catch(() => {});
+    }
+    onPress();
+  };
+
+  if (isPrimary) {
+    return (
+      <TouchableOpacity
+        onPress={handlePress}
+        disabled={disabled}
+        activeOpacity={0.86}
+        style={[styles.touchWrap, disabled && styles.disabled, style]}
+      >
+        <LinearGradient
+          colors={[colors.accentStart, colors.accentEnd]}
+          start={{ x: 0, y: 0.5 }}
+          end={{ x: 1, y: 0.5 }}
+          style={styles.base}
+        >
+          {icon}
+          <Text style={[TYPOGRAPHY.labelLg, { color: colors.onGradient }]}>{label}</Text>
+        </LinearGradient>
+      </TouchableOpacity>
+    );
+  }
 
   return (
     <TouchableOpacity
-      onPress={() => {
-        if (Platform.OS !== 'web') {
-          Haptics.impactAsync(
-            isSolid ? Haptics.ImpactFeedbackStyle.Medium : Haptics.ImpactFeedbackStyle.Light
-          ).catch(() => {});
-        }
-        onPress();
-      }}
+      onPress={handlePress}
       disabled={disabled}
       activeOpacity={0.86}
       style={[
         styles.base,
-        {
-          backgroundColor: bg,
-          borderColor: isSolid ? 'transparent' : colors.softEdge,
-          borderWidth: isSolid ? 0 : 0.75,
-        },
+        { backgroundColor: colors.raisedSurface },
         disabled && styles.disabled,
         style,
       ]}
     >
       {icon}
-      <Text style={[TYPOGRAPHY.labelLg, { color: fg }]}>{label}</Text>
+      <Text style={[TYPOGRAPHY.labelLg, { color: colors.text }]}>{label}</Text>
     </TouchableOpacity>
   );
 }
 
 const styles = StyleSheet.create({
+  touchWrap: {
+    borderRadius: RADII.md,
+    overflow: 'hidden',
+  },
   base: {
     height: 46,
     borderRadius: RADII.md,
-    paddingHorizontal: 18,
+    paddingHorizontal: 16,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

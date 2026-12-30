@@ -16,7 +16,7 @@ import {
   X,
   Zap,
 } from 'lucide-react-native';
-import { RADII, TYPOGRAPHY, useResponsive, useThemeColors } from '../../src/theme';
+import { RADII, SPACING, TYPOGRAPHY, useResponsive, useThemeColors } from '../../src/theme';
 import {
   GlassButton,
   GlassCanvas,
@@ -158,11 +158,9 @@ export default function TodayScreen() {
                 {appearance.showStreak !== false && (
                   <GlassPill
                     label={`${settings.streakDays}d`}
-                    active
-                    tone="orchid"
                     icon={
                       <StreakFirePulse>
-                        <Flame size={12} color={colors.deepPurple} />
+                        <Flame size={12} color={colors.accentStart} />
                       </StreakFirePulse>
                     }
                     onPress={() => router.push('/awards')}
@@ -170,7 +168,7 @@ export default function TodayScreen() {
                 )}
                 <GlassPill
                   label={activePlace?.name || 'Local Gym'}
-                  icon={<MapPin size={12} color={colors.lavender} />}
+                  icon={<MapPin size={12} color={colors.muted} />}
                   onPress={() => router.push('/places')}
                 />
               </View>
@@ -286,7 +284,7 @@ export default function TodayScreen() {
                   <GlassButton
                     label="Grind Zone"
                     variant="secondary"
-                    icon={<Zap size={15} color={colors.orchid} />}
+                    icon={<Zap size={15} color={colors.accentStart} />}
                     onPress={() => {
                       if (todayExercises.length > 0) {
                         startLiveSession(
@@ -373,16 +371,16 @@ export default function TodayScreen() {
                     style={[
                       styles.crewActionBtn,
                       {
-                        backgroundColor: canCrewPush ? colors.orchid : colors.glassNeutral,
+                        backgroundColor: colors.raisedSurface,
                         opacity: canCrewPush ? 1 : 0.55,
                       },
                     ]}
                   >
-                    <Flame size={13} color={canCrewPush ? colors.deepPurple : colors.muted} />
+                    <Flame size={13} color={canCrewPush ? colors.accentStart : colors.muted} />
                     <Text
                       style={[
                         TYPOGRAPHY.labelSm,
-                        { color: canCrewPush ? colors.deepPurple : colors.muted },
+                        { color: canCrewPush ? colors.text : colors.muted },
                       ]}
                     >
                       Push (1/d)
@@ -614,9 +612,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderRadius: RADII.xl,
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.sm,
+    borderRadius: RADII.lg,
   },
   rowGap8: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
@@ -707,8 +705,8 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   modalSheet: {
-    padding: 18,
-    gap: 12,
-    borderRadius: RADII.xl,
+    padding: SPACING.lg,
+    gap: SPACING.md,
+    borderRadius: RADII.sheet,
   },
 });

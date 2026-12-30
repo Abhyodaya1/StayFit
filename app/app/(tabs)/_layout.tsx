@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Tabs, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { LinearGradient } from 'expo-linear-gradient';
 import Animated, {
   useAnimatedStyle,
   useReducedMotion,
@@ -10,7 +11,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 import { Home, Dumbbell, Zap, BarChart2 } from 'lucide-react-native';
-import { RADII, TYPOGRAPHY, useThemeColors } from '../../src/theme';
+import { RADII, SPACING, TYPOGRAPHY, useThemeColors } from '../../src/theme';
 import { useAppStore } from '../../src/store/useAppStore';
 import { GlassSurface } from '../../src/components/glass';
 
@@ -64,7 +65,7 @@ function FloatingGlassTabBar({ state, navigation }: any) {
       pointerEvents="box-none"
       style={[
         styles.wrapper,
-        { bottom: Math.max(14, insets.bottom + 8) },
+        { bottom: Math.max(SPACING.md, insets.bottom + SPACING.sm) },
       ]}
     >
       <GlassSurface style={styles.bar} intensity={38}>
@@ -77,19 +78,22 @@ function FloatingGlassTabBar({ state, navigation }: any) {
               pointerEvents="none"
               style={[
                 styles.activeIndicator,
-                {
-                  width: tabWidth,
-                  backgroundColor: colors.glassActiveTab,
-                  borderColor: colors.elevatedEdge,
-                },
+                { width: tabWidth },
                 indicatorAnimStyle,
               ]}
-            />
+            >
+              <LinearGradient
+                colors={[colors.accentStart, colors.accentEnd]}
+                start={{ x: 0, y: 0.5 }}
+                end={{ x: 1, y: 0.5 }}
+                style={StyleSheet.absoluteFill}
+              />
+            </Animated.View>
           )}
 
           {visibleTabs.map(({ name, label, Icon }) => {
             const focused = activeRouteName === name;
-            const fg = focused ? colors.lime : colors.muted;
+            const fg = focused ? colors.onGradient : colors.muted;
             return (
               <TouchableOpacity
                 key={name}
@@ -104,16 +108,16 @@ function FloatingGlassTabBar({ state, navigation }: any) {
                     router.navigate((name === 'index' ? '/(tabs)' : `/(tabs)/${name}`) as any);
                   }
                 }}
-                style={[styles.tabBtn, { opacity: focused ? 1 : 0.72 }]}
+                style={styles.tabBtn}
               >
-                <Icon size={19} color={fg} />
+                <Icon size={18} color={fg} />
                 <Text
                   style={[
                     TYPOGRAPHY.labelSm,
                     {
-                      fontSize: 11,
+                      fontSize: 12,
                       lineHeight: 14,
-                      color: focused ? colors.text : colors.muted,
+                      color: fg,
                     },
                   ]}
                 >
@@ -160,14 +164,14 @@ export default function TabsLayout() {
 const styles = StyleSheet.create({
   wrapper: {
     position: 'absolute',
-    left: 16,
-    right: 16,
+    left: SPACING.lg,
+    right: SPACING.lg,
     alignItems: 'center',
   },
   bar: {
     width: '100%',
     height: 64,
-    borderRadius: RADII.xl,
+    borderRadius: RADII.lg,
   },
   innerRow: {
     flex: 1,
@@ -182,7 +186,7 @@ const styles = StyleSheet.create({
     bottom: 5,
     left: 5,
     borderRadius: RADII.md,
-    borderWidth: 0.75,
+    overflow: 'hidden',
   },
   tabBtn: {
     flex: 1,

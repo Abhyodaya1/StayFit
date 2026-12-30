@@ -193,7 +193,7 @@ export default function LiveSessionScreen() {
 
             <GlassButton
               label="Push Crew · Share Streak"
-              variant="orchid"
+              variant="secondary"
               onPress={() => {
                 triggerYoke('Shared Day Complete streak with Crew!', 25);
                 router.replace('/(tabs)');

@@ -922,6 +922,6 @@ const styles = StyleSheet.create({
   modalSheet: {
     padding: 18,
     gap: 12,
-    borderRadius: RADII.xl,
+    borderRadius: RADII.sheet,
   },
 });

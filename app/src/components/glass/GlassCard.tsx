@@ -1,6 +1,7 @@
 import React from 'react';
 import { StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
-import { RADII, useThemeColors } from '../../theme';
+import { LinearGradient } from 'expo-linear-gradient';
+import { COLORS, RADII, useThemeColors } from '../../theme';
 
 export type GlassVariant = 'resting' | 'elevated' | 'neutral' | 'lavender';
 
@@ -11,47 +12,87 @@ interface GlassCardProps {
 }
 
 /**
- * Architectural rectangular glass cards (radius 10–12px).
- * Uses surface contrast and soft depth instead of heavy borders.
+ * Solid dark cards (#181B1F / #22262B) with faint top-to-bottom luminance gradient.
+ * No explicit borders, no glass. Outer wrapper holds soft shadow; inner View clips.
  */
 export function GlassCard({ children, variant = 'resting', style }: GlassCardProps) {
   const colors = useThemeColors();
+  const isRaised = variant === 'elevated';
+  const isNeutral = variant === 'neutral';
+  const bg = isRaised
+    ? colors.raisedSurface
+    : isNeutral
+    ? colors.glassNeutral
+    : colors.surface;
 
-  const variantStyle: ViewStyle =
-    variant === 'lavender'
-      ? {
-          backgroundColor: colors.lavender,
-          borderWidth: 0,
-        }
-      : variant === 'elevated'
-      ? {
-          backgroundColor: colors.glassElevated,
-          borderColor: colors.elevatedEdge,
-          borderWidth: 0.75,
-          shadowColor: '#000000',
-          shadowOffset: { width: 0, height: 8 },
-          shadowOpacity: 0.35,
-          shadowRadius: 16,
-          elevation: 6,
-        }
-      : variant === 'neutral'
-      ? {
-          backgroundColor: colors.glassNeutral,
-          borderWidth: 0,
-          borderRadius: RADII.md,
-        }
-      : {
-          backgroundColor: colors.glassResting,
-          borderColor: colors.softEdge,
-          borderWidth: 0.5,
-        };
+  const shadowStyle: ViewStyle = isRaised
+    ? {
+        shadowColor: '#000000',
+        shadowOffset: { width: 0, height: 10 },
+        shadowOpacity: 0.36,
+        shadowRadius: 18,
+        elevation: 6,
+      }
+    : {
+        shadowColor: '#000000',
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.22,
+        shadowRadius: 10,
+        elevation: 3,
+      };
 
-  return <View style={[styles.base, variantStyle, style]}>{children}</View>;
+  const flattened = StyleSheet.flatten(style) || {};
+  const {
+    padding,
+    paddingHorizontal,
+    paddingVertical,
+    paddingTop,
+    paddingBottom,
+    paddingLeft,
+    paddingRight,
+    gap,
+    flexDirection,
+    alignItems,
+    justifyContent,
+    ...outerLayout
+  } = flattened as ViewStyle;
+
+  const innerStyle: ViewStyle = {
+    padding,
+    paddingHorizontal,
+    paddingVertical,
+    paddingTop,
+    paddingBottom,
+    paddingLeft,
+    paddingRight,
+    gap,
+    flexDirection,
+    alignItems,
+    justifyContent,
+  };
+
+  return (
+    <View style={[styles.outer, shadowStyle, outerLayout]}>
+      <View style={[styles.inner, { backgroundColor: bg }, innerStyle]}>
+        <LinearGradient
+          pointerEvents="none"
+          colors={[COLORS.cardTopLuminance, COLORS.cardBottomLuminance]}
+          start={{ x: 0.5, y: 0 }}
+          end={{ x: 0.5, y: 1 }}
+          style={StyleSheet.absoluteFill}
+        />
+        {children}
+      </View>
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
-  base: {
-    borderRadius: RADII.xl,
+  outer: {
+    borderRadius: RADII.lg,
+  },
+  inner: {
+    borderRadius: RADII.lg,
     overflow: 'hidden',
   },
 });

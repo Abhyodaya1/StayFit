@@ -61,9 +61,9 @@ export default function ProgressDashboardScreen() {
   const getCellBg = (active: boolean, rIdx: number, cIdx: number) => {
     if (!active) return colors.glassNeutral;
     const hash = (cIdx * 7 + rIdx) % 3;
-    if (hash === 0) return 'rgba(252, 229, 84, 0.35)';
-    if (hash === 1) return 'rgba(252, 229, 84, 0.70)';
-    return colors.accent;
+    if (hash === 0) return 'rgba(255, 106, 61, 0.35)';
+    if (hash === 1) return 'rgba(255, 106, 61, 0.68)';
+    return colors.accentStart;
   };
 
   const rows: boolean[][] = [];
@@ -154,9 +154,9 @@ export default function ProgressDashboardScreen() {
                           styles.tierBar,
                           {
                             backgroundColor: current
-                              ? colors.accent
+                              ? colors.accentStart
                               : unlocked
-                              ? 'rgba(252, 229, 84, 0.35)'
+                              ? 'rgba(255, 106, 61, 0.35)'
                               : colors.glassNeutral,
                           },
                         ]}
@@ -246,9 +246,9 @@ export default function ProgressDashboardScreen() {
                 <View style={styles.legendRow}>
                   <Text style={[TYPOGRAPHY.labelSm, { color: colors.muted, fontSize: 10 }]}>Rest</Text>
                   <View style={[styles.legendDot, { backgroundColor: colors.glassNeutral }]} />
-                  <View style={[styles.legendDot, { backgroundColor: 'rgba(252,229,84,0.35)' }]} />
-                  <View style={[styles.legendDot, { backgroundColor: 'rgba(252,229,84,0.70)' }]} />
-                  <View style={[styles.legendDot, { backgroundColor: colors.accent }]} />
+                  <View style={[styles.legendDot, { backgroundColor: 'rgba(255, 106, 61, 0.35)' }]} />
+                  <View style={[styles.legendDot, { backgroundColor: 'rgba(255, 106, 61, 0.68)' }]} />
+                  <View style={[styles.legendDot, { backgroundColor: colors.accentStart }]} />
                   <Text style={[TYPOGRAPHY.labelSm, { color: colors.muted, fontSize: 10 }]}>PR</Text>
                 </View>
               </View>

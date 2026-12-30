@@ -48,11 +48,10 @@ export function CrewStatusStrip({
           <Text style={[TYPOGRAPHY.labelMd, TYPOGRAPHY.tabular, { color: colors.text }]}>
             {leftPrimaryText ?? (
               <>
-                <Text style={{ color: colors.orchid }}>{settings.streakDays}d</Text>
+                <Text style={{ color: colors.accentStart }}>{settings.streakDays}d</Text>
                 <Text style={{ color: colors.muted }}> · </Text>
-                <Text style={{ color: colors.lavender }}>#3 Crew</Text>
-                <Text style={{ color: colors.muted }}> · </Text>
-                <Text style={{ color: colors.lime }}>{settings.xp.toLocaleString()} XP</Text>
+                <Text style={{ color: colors.text }}>#3 Crew</Text>
+                <Text style={{ color: colors.muted }}> · {settings.xp.toLocaleString()} XP</Text>
               </>
             )}
           </Text>
@@ -71,12 +70,12 @@ export function CrewStatusStrip({
             style={[
               styles.rightPill,
               {
-                backgroundColor: colors.orchid,
+                backgroundColor: colors.raisedSurface,
               },
             ]}
           >
-            <View style={[styles.dot, { backgroundColor: colors.deepPurple }]} />
-            <Text style={[TYPOGRAPHY.labelSm, { color: colors.deepPurple }]}>
+            <View style={[styles.dot, { backgroundColor: colors.accentStart }]} />
+            <Text style={[TYPOGRAPHY.labelSm, { color: colors.text }]}>
               {rightLabel}
             </Text>
           </TouchableOpacity>

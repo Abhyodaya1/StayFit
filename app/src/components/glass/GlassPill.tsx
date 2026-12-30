@@ -1,5 +1,6 @@
 import React from 'react';
 import { Platform, StyleProp, StyleSheet, Text, TextStyle, TouchableOpacity, View, ViewStyle } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
 import { RADII, TYPOGRAPHY, useThemeColors } from '../../theme';
 
@@ -18,20 +19,12 @@ export function GlassPill({
   label,
   children,
   active = false,
-  tone = 'lime',
   onPress,
   style,
   textStyle,
   icon,
 }: GlassPillProps) {
   const colors = useThemeColors();
-  const activeBg =
-    tone === 'orchid'
-      ? colors.orchid
-      : tone === 'lavender'
-      ? colors.lavender
-      : colors.lime;
-  const activeFg = colors.deepPurple;
 
   const content = children ?? (
     <View style={styles.row}>
@@ -40,7 +33,7 @@ export function GlassPill({
         <Text
           style={[
             TYPOGRAPHY.labelSm,
-            { color: active ? activeFg : colors.text },
+            { color: active ? colors.onGradient : colors.text },
             textStyle,
           ]}
         >
@@ -50,13 +43,20 @@ export function GlassPill({
     </View>
   );
 
-  const containerStyle = [
-    styles.base,
-    active
-      ? { backgroundColor: activeBg, borderWidth: 0 }
-      : { backgroundColor: colors.glassNeutral, borderColor: colors.softEdge, borderWidth: 0.5 },
-    style,
-  ];
+  const pillNode = active ? (
+    <LinearGradient
+      colors={[colors.accentStart, colors.accentEnd]}
+      start={{ x: 0, y: 0.5 }}
+      end={{ x: 1, y: 0.5 }}
+      style={[styles.base, style]}
+    >
+      {content}
+    </LinearGradient>
+  ) : (
+    <View style={[styles.base, { backgroundColor: colors.raisedSurface }, style]}>
+      {content}
+    </View>
+  );
 
   if (onPress) {
     return (
@@ -68,22 +68,24 @@ export function GlassPill({
           onPress();
         }}
         activeOpacity={0.82}
-        style={containerStyle}
+        style={styles.selfStart}
       >
-        {content}
+        {pillNode}
       </TouchableOpacity>
     );
   }
 
-  return <View style={containerStyle}>{content}</View>;
+  return <View style={styles.selfStart}>{pillNode}</View>;
 }
 
 const styles = StyleSheet.create({
+  selfStart: {
+    alignSelf: 'flex-start',
+  },
   base: {
     borderRadius: RADII.md,
     paddingHorizontal: 12,
     paddingVertical: 7,
-    alignSelf: 'flex-start',
   },
   row: {
     flexDirection: 'row',

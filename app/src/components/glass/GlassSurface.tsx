@@ -1,19 +1,22 @@
-import React from 'react';
-import { Platform, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { AccessibilityInfo, Platform, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 import { BlurView } from 'expo-blur';
 import { RADII, useThemeColors } from '../../theme';
 
 let GlassViewComp: any = null;
 let checkLiquidGlass: (() => boolean) | null = null;
+let checkGlassApi: (() => boolean) | null = null;
 try {
   // Optional iOS 26+ liquid glass
   // eslint-disable-next-line @typescript-eslint/no-var-requires
   const mod = require('expo-glass-effect');
   GlassViewComp = mod.GlassView;
   checkLiquidGlass = mod.isLiquidGlassAvailable;
+  checkGlassApi = mod.isGlassEffectAPIAvailable;
 } catch {
   GlassViewComp = null;
   checkLiquidGlass = null;
+  checkGlassApi = null;
 }
 
 interface GlassSurfaceProps {
@@ -24,10 +27,12 @@ interface GlassSurfaceProps {
 }
 
 /**
- * Cross-platform Liquid Glass surface:
- * - iOS 26+: expo-glass-effect (GlassView)
- * - Other iOS & Android: expo-blur (BlurView with experimentalBlurMethod="dimezisBlurView")
- * - Web / fallback: translucent surface with backdropFilter blur + razor-thin specular edge
+ * Floating glass layer (tab bar, sheets, header buttons):
+ * - Reduce Transparency: solid #181B1F
+ * - iOS 26+: GlassView (after checking isLiquidGlassAvailable() & isGlassEffectAPIAvailable())
+ * - Older iOS & Android: BlurView
+ * - Web: translucent surface fallback
+ * Never sets opacity < 1 on GlassView.
  */
 export function GlassSurface({
   children,
@@ -36,17 +41,50 @@ export function GlassSurface({
   tintColor,
 }: GlassSurfaceProps) {
   const colors = useThemeColors();
-  const blurAmount = intensity ?? colors.blurIntensity;
-  const useLiquid =
-    Platform.OS === 'ios' &&
-    GlassViewComp &&
-    typeof checkLiquidGlass === 'function' &&
-    checkLiquidGlass();
+  const [reduceTransparency, setReduceTransparency] = useState(false);
 
-  if (useLiquid) {
+  useEffect(() => {
+    let mounted = true;
+    AccessibilityInfo.isReduceTransparencyEnabled?.()
+      .then((val) => {
+        if (mounted) setReduceTransparency(Boolean(val));
+      })
+      .catch(() => {});
+    const sub = AccessibilityInfo.addEventListener?.('reduceTransparencyChanged', (val: boolean) => {
+      setReduceTransparency(Boolean(val));
+    });
+    return () => {
+      mounted = false;
+      sub?.remove?.();
+    };
+  }, []);
+
+  if (reduceTransparency) {
+    return (
+      <View
+        style={[
+          styles.base,
+          { backgroundColor: colors.surface },
+          style,
+        ]}
+      >
+        {children}
+      </View>
+    );
+  }
+
+  const blurAmount = intensity ?? colors.blurIntensity;
+  const canUseLiquidGlass =
+    Platform.OS === 'ios' &&
+    Boolean(GlassViewComp) &&
+    typeof checkLiquidGlass === 'function' &&
+    checkLiquidGlass() &&
+    (typeof checkGlassApi !== 'function' || checkGlassApi());
+
+  if (canUseLiquidGlass) {
     return (
       <GlassViewComp
-        style={[styles.base, { borderColor: colors.softEdge }, style]}
+        style={[styles.base, style]}
         glassEffectStyle="regular"
         tintColor={tintColor}
       >
@@ -63,10 +101,7 @@ export function GlassSurface({
         experimentalBlurMethod="dimezisBlurView"
         style={[
           styles.base,
-          {
-            backgroundColor: colors.glassFallback,
-            borderColor: colors.softEdge,
-          },
+          { backgroundColor: colors.glassFallback },
           style,
         ]}
       >
@@ -82,6 +117,7 @@ export function GlassSurface({
         {
           backgroundColor: colors.glassFallback,
           borderColor: colors.softEdge,
+          borderWidth: 0.5,
           // @ts-ignore web backdropFilter
           backdropFilter: `blur(${blurAmount}px)`,
         },
@@ -95,8 +131,7 @@ export function GlassSurface({
 
 const styles = StyleSheet.create({
   base: {
-    borderRadius: RADII.xl,
-    borderWidth: 0.75,
+    borderRadius: RADII.sheet,
     overflow: 'hidden',
   },
 });
