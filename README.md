@@ -37,6 +37,34 @@ Most fitness apps fail Gen Z for two opposite reasons:
 
 For the full Round 2 PRD, pitch script, and screenshot gallery, see [docs/PRD_AND_SUBMISSION_PITCH.md](docs/PRD_AND_SUBMISSION_PITCH.md) and [docs/INVESTOR_PITCH_REPORT.md](docs/INVESTOR_PITCH_REPORT.md).
 
+---
+
+## Complete UI Screenshot Gallery (All 18 Screens)
+
+| Today | Train — Body Map | Train — Library |
+| :---: | :---: | :---: |
+| ![Today](docs/screenshots/01_today.png) | ![Train Body Map](docs/screenshots/02_train_bodymap.png) | ![Train Library](docs/screenshots/03_train_library.png) |
+
+| Train — Routines | Pulse — Feed | Pulse — Reels |
+| :---: | :---: | :---: |
+| ![Train Routines](docs/screenshots/04_train_routines.png) | ![Pulse Feed](docs/screenshots/05_pulse_feed.png) | ![Pulse Reels](docs/screenshots/06_pulse_reels.png) |
+
+| Progress | Appearance Studio | Awards & Medals |
+| :---: | :---: | :---: |
+| ![Progress](docs/screenshots/07_progress.png) | ![Appearance Studio](docs/screenshots/08_appearance_studio.png) | ![Awards](docs/screenshots/09_awards.png) |
+
+| Account / Profile | My Places | Settings |
+| :---: | :---: | :---: |
+| ![Profile](docs/screenshots/profile.png) | ![My Places](docs/screenshots/11_places.png) | ![Settings](docs/screenshots/12_settings.png) |
+
+| Muscle Timeline | Training Journal | 12 Calculators |
+| :---: | :---: | :---: |
+| ![Muscle Timeline](docs/screenshots/13_muscle_timeline.png) | ![Training Journal](docs/screenshots/14_journal.png) | ![12 Calculators](docs/screenshots/15_calculators.png) |
+
+| Body Measurements | Grind Zone | PR Day |
+| :---: | :---: | :---: |
+| ![Body Measurements](docs/screenshots/16_measures.png) | ![Grind Zone](docs/screenshots/17_grind_zone.png) | ![PR Day](docs/screenshots/18_pr_day.png) |
+
 ### Performance & Caching
 - **Zero-Flash Cached Tabs:** All 4 primary tabs pre-mount with `#050706` scene backgrounds (`lazy: false`) for instant switching without white flashes.
 - **Lazy Per-Slug Exercise Demos:** 464 animated exercise demonstrations are split into `~54 KB` per-slug JSONs (`/data/art/<slug>.json`) with a 32-entry LRU cache, `AbortController` cleanup, and 40-entry SQLite query caching (`3.9 MB` main JS bundle).

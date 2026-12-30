@@ -117,36 +117,28 @@ Beginners don't quit fitness because they lack willpower; they quit because exis
 
 ---
 
-## 7. UI Screenshots & Live Session Recordings
+## 7. UI Screenshots (All 18 Screens — `#050706` / `#B7FF00` Build)
 
-### Fresh `#050706` / `#B7FF00` Capture Set
-- **Today (`/`):** [01_today.png](file:///C:/Users/ASUS/.gemini/antigravity/brain/6c11db50-ab4b-47cc-81f7-7c70484140b3/.system_generated/steps/365/media_0.png)
-- **Train — Body Map (`/train`):** [02_train_bodymap.png](file:///C:/Users/ASUS/.gemini/antigravity/brain/6c11db50-ab4b-47cc-81f7-7c70484140b3/.system_generated/steps/370/media_0.png)
-- **Train — Library (`/train`):** [03_train_library.png](file:///C:/Users/ASUS/.gemini/antigravity/brain/6c11db50-ab4b-47cc-81f7-7c70484140b3/.system_generated/steps/374/media_0.png)
-- **Pulse (`/pulse`):** [04_pulse.png](file:///C:/Users/ASUS/.gemini/antigravity/brain/6c11db50-ab4b-47cc-81f7-7c70484140b3/.system_generated/steps/378/media_0.png)
-- **Progress (`/progress`):** [05_progress.png](file:///C:/Users/ASUS/.gemini/antigravity/brain/6c11db50-ab4b-47cc-81f7-7c70484140b3/.system_generated/steps/382/media_0.png)
-- **Appearance Studio (`/personalize`):** [06_personalize.png](file:///C:/Users/ASUS/.gemini/antigravity/brain/6c11db50-ab4b-47cc-81f7-7c70484140b3/.system_generated/steps/391/media_0.png)
-- **Awards & Medals (`/awards`):** [07_awards.png](file:///C:/Users/ASUS/.gemini/antigravity/brain/6c11db50-ab4b-47cc-81f7-7c70484140b3/.system_generated/steps/400/media_0.png)
-- **Grind Zone (`/session`):** [08_session_grind.png](file:///C:/Users/ASUS/.gemini/antigravity/brain/6c11db50-ab4b-47cc-81f7-7c70484140b3/.system_generated/steps/409/media_0.png)
-- **Browser Walkthrough Recordings:** [recording_4.mp4](file:///C:/Users/ASUS/.gemini/antigravity/brain/6c11db50-ab4b-47cc-81f7-7c70484140b3/recording_4.mp4), [recording_5.mp4](file:///C:/Users/ASUS/.gemini/antigravity/brain/6c11db50-ab4b-47cc-81f7-7c70484140b3/recording_5.mp4), [recording_6.mp4](file:///C:/Users/ASUS/.gemini/antigravity/brain/6c11db50-ab4b-47cc-81f7-7c70484140b3/recording_6.mp4)
+| Today | Train — Body Map | Train — Library |
+| :---: | :---: | :---: |
+| ![Today](screenshots/01_today.png) | ![Train Body Map](screenshots/02_train_bodymap.png) | ![Train Library](screenshots/03_train_library.png) |
 
-### Repository Screenshot Archive (`docs/screenshots/`)
-| Screen | File |
-|---|---|
-| Today | [today.png](docs/screenshots/today.png) |
-| Train | [train.png](docs/screenshots/train.png) |
-| Pulse | [pulse.png](docs/screenshots/pulse.png) |
-| Progress | [progress.png](docs/screenshots/progress.png) |
-| Live Session | [live_session.png](docs/screenshots/live_session.png) |
-| PR Day | [pr_day.png](docs/screenshots/pr_day.png) |
-| Awards | [awards.png](docs/screenshots/awards.png) |
-| Profile | [profile.png](docs/screenshots/profile.png) |
-| Equipment Scan | [scan.png](docs/screenshots/scan.png) |
-| Places | [03_places.png](docs/screenshots/03_places.png) |
-| Settings | [04_settings.png](docs/screenshots/04_settings.png) |
-| Routines | [05_routines.png](docs/screenshots/05_routines.png) |
-| 12 Calculators | [06_calculators.png](docs/screenshots/06_calculators.png) |
-| Journal | [07_journal.png](docs/screenshots/07_journal.png) |
-| Body Measures | [08_measures.png](docs/screenshots/08_measures.png) |
-| Muscle Timeline | [11_muscle_timeline.png](docs/screenshots/11_muscle_timeline.png) |
-| Exercise Detail | [14_exercise_detail.png](docs/screenshots/14_exercise_detail.png) |
+| Train — Routines | Pulse — Feed | Pulse — Reels |
+| :---: | :---: | :---: |
+| ![Train Routines](screenshots/04_train_routines.png) | ![Pulse Feed](screenshots/05_pulse_feed.png) | ![Pulse Reels](screenshots/06_pulse_reels.png) |
+
+| Progress | Appearance Studio | Awards & Medals |
+| :---: | :---: | :---: |
+| ![Progress](screenshots/07_progress.png) | ![Appearance Studio](screenshots/08_appearance_studio.png) | ![Awards](screenshots/09_awards.png) |
+
+| Account / Profile | My Places | Settings |
+| :---: | :---: | :---: |
+| ![Profile](screenshots/profile.png) | ![My Places](screenshots/11_places.png) | ![Settings](screenshots/12_settings.png) |
+
+| Muscle Timeline | Training Journal | 12 Calculators |
+| :---: | :---: | :---: |
+| ![Muscle Timeline](screenshots/13_muscle_timeline.png) | ![Training Journal](screenshots/14_journal.png) | ![12 Calculators](screenshots/15_calculators.png) |
+
+| Body Measurements | Grind Zone | PR Day |
+| :---: | :---: | :---: |
+| ![Body Measurements](screenshots/16_measures.png) | ![Grind Zone](screenshots/17_grind_zone.png) | ![PR Day](screenshots/18_pr_day.png) |
